@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Tenancy\TenantManager;
+use App\Http\Middleware\EnsureTenantMember;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,3 +12,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function (TenantManager $tenants) {
     return view('tenant.home', ['tenant' => $tenants->current()]);
 })->name('tenant.home');
+
+// Charity dashboard: members only.
+Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(function () {
+    Route::get('/dashboard', function (TenantManager $tenants) {
+        return view('tenant.dashboard', ['tenant' => $tenants->current()]);
+    })->name('tenant.dashboard');
+});

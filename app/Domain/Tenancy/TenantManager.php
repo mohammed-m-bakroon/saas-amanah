@@ -8,6 +8,9 @@ use App\Domain\Tenancy\Models\Tenant;
 /**
  * Holds the tenant for the current request or job. Registered as a singleton,
  * so everything in one request/job sees the same tenant.
+ *
+ * It also keeps spatie/laravel-permission's team id in sync, so role checks
+ * always run against the bound tenant (and match nothing when none is bound).
  */
 class TenantManager
 {
@@ -15,12 +18,12 @@ class TenantManager
 
     public function set(Tenant $tenant): void
     {
-        $this->current = $tenant;
+        $this->bind($tenant);
     }
 
     public function forget(): void
     {
-        $this->current = null;
+        $this->bind(null);
     }
 
     public function check(): bool
@@ -61,12 +64,19 @@ class TenantManager
     public function runAs(?Tenant $tenant, callable $callback): mixed
     {
         $previous = $this->current;
-        $this->current = $tenant;
+        $this->bind($tenant);
 
         try {
             return $callback();
         } finally {
-            $this->current = $previous;
+            $this->bind($previous);
         }
+    }
+
+    private function bind(?Tenant $tenant): void
+    {
+        $this->current = $tenant;
+
+        setPermissionsTeamId($tenant?->id);
     }
 }

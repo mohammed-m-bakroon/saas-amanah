@@ -4,14 +4,28 @@ Multi-tenant SaaS for nonprofits (charities). A charity registers, gets `{subdom
 site + dashboard, and pays a monthly subscription. Portfolio/CV project: 1 developer, 8-week MVP.
 Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Working name "Amanah" is temporary.
 
-## Status (updated 2026-11-28)
+## Status (updated 2026-11-29)
 
 - **Week 1 is DONE**: scaffold, CI, tenancy core, isolation tests. CI green, `main` protected.
-- **Next: Week 2 — FR-01..FR-05** (see PLAN.md): charity registration (name, email, subdomain; reserved words in
-  `config/tenancy.php`), email verification gating activation (`pending` → `active`), onboarding wizard (logo,
-  colors, currency, default locale), team invitations by email with roles (Owner / Admin / Accountant via
-  spatie/laravel-permission in teams mode keyed by `tenant_id`), optional tenant switcher (FR-05, Should).
-  AR/EN + RTL from the start. Acceptance: new charity reaches its dashboard on its subdomain in < 5 minutes.
+- **Week 2 is split into 3 PRs**:
+  1. `week-2/registration` (built): Livewire 3, AR/EN + RTL layout, FR-01 registration, FR-02 verification →
+     `active`, login/logout, tenant `/dashboard` (auth + verified + `EnsureTenantMember`). Acceptance test:
+     `tests/Feature/Accounts/CharitySignupFlowTest.php`.
+  2. `week-2/onboarding`: FR-03 wizard (logo, colors, currency, default locale).
+  3. `week-2/team`: FR-04 invitations (signed URL, expiry) + Policies, FR-05 tenant switcher.
+
+## Accounts (app/Domain/Accounts)
+
+- Users are **global**; membership is the `tenant_user` pivot (`User::tenants()`, `isMemberOf()`).
+- Roles: spatie teams mode, `team_foreign_key = tenant_id`. Owner/Admin/Accountant (`TenantRole` enum) are
+  **global role rows** (tenant_id null, created by a migration); assignments in `model_has_roles` carry tenant_id.
+  `TenantManager` calls `setPermissionsTeamId()` on every set/forget/runAs, so role checks follow the bound tenant.
+  Assign roles inside `runAs($tenant, function () { ... })`.
+- Auth pages live on the central domain; `SESSION_DOMAIN=.lvh.me` shares the login with subdomains.
+  `User::homeUrl()` decides where to go after login/verification.
+- Locale: `SetLocale` (session → user.locale → tenant settings.locale → app.locale); languages in
+  `config/app.php` `supported_locales` / `rtl_locales`; strings in `lang/ar.json`, `lang/ar/*.php`.
+  Livewire persistent middleware: ResolveTenant + SetLocale (AppServiceProvider).
 - PLAN.md checkboxes for Week 1 are partly stale (Docker, local subdomains, branch protection are done now).
 
 ## Stack & decisions (already made — don't re-litigate)

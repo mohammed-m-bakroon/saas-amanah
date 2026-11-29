@@ -82,6 +82,16 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    /*
+    | UI languages (NFR-07). Add a language here plus lang/{code}.json.
+    */
+    'supported_locales' => [
+        'en' => 'English',
+        'ar' => 'العربية',
+    ],
+
+    'rtl_locales' => ['ar'],
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*
