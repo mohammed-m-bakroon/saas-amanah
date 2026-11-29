@@ -7,6 +7,8 @@
 | Add the model here in the same PR that creates it.
 */
 
+use App\Domain\Accounts\Enums\TenantRole;
+use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,14 @@ dataset('tenantModels', [
     'Note (fixture)' => [
         Note::class,
         fn (): Model => Note::create(['body' => fake()->sentence()]),
+    ],
+    'Invitation' => [
+        Invitation::class,
+        fn (): Model => Invitation::create([
+            'email' => fake()->unique()->safeEmail(),
+            'role' => TenantRole::Accountant,
+            'expires_at' => now()->addDay(),
+        ]),
     ],
     // 'Campaign' => [Campaign::class, fn () => Campaign::factory()->create()],   ← Week 5
 ]);

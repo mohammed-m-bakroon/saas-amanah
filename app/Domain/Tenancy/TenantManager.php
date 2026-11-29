@@ -4,6 +4,7 @@ namespace App\Domain\Tenancy;
 
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Holds the tenant for the current request or job. Registered as a singleton,
@@ -78,5 +79,9 @@ class TenantManager
         $this->current = $tenant;
 
         setPermissionsTeamId($tenant?->id);
+
+        // route('tenant.*') works wherever a tenant is bound (requests, Livewire,
+        // queued jobs) without passing the subdomain, and fails when none is.
+        URL::defaults(['subdomain' => $tenant?->subdomain]);
     }
 }

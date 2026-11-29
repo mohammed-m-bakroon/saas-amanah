@@ -45,6 +45,26 @@
                 @endforeach
 
                 @auth
+                    {{-- FR-05: tenant switcher, only for people in more than one charity. --}}
+                    @php($myCharities = auth()->user()->tenants()->orderBy('name')->get())
+                    @if ($myCharities->count() > 1)
+                        <details class="relative">
+                            <summary class="cursor-pointer list-none text-gray-600 hover:text-gray-900">{{ __('Switch charity') }} ▾</summary>
+                            <ul class="absolute end-0 z-40 mt-2 w-56 rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+                                @foreach ($myCharities as $charity)
+                                    <li>
+                                        <a href="{{ $charity->url('dashboard') }}"
+                                            @if ($currentTenant?->is($charity)) aria-current="page" @endif
+                                            @class([
+                                                'block px-4 py-2 hover:bg-gray-50',
+                                                'font-semibold text-[var(--brand-primary)]' => $currentTenant?->is($charity),
+                                            ])>{{ $charity->name }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </details>
+                    @endif
+
                     <span class="text-gray-600">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

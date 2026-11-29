@@ -30,6 +30,9 @@ Route::middleware('auth')->group(function () {
         ->name('verification.send');
 
     Route::post('/logout', LogoutController::class)->name('logout');
+
+    // FR-05: pick a charity when the user belongs to several.
+    Route::view('/charities', 'charities')->middleware('verified')->name('charities');
 });
 
 // Unknown URLs still pass through the session and SetLocale, so the 404 page is translated.

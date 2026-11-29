@@ -65,9 +65,9 @@ Money: always integer minor units (halalas/cents).
 - [x] FR-01 Register charity: name, email, subdomain (validate reserved words: www, app, admin, api)
 - [x] FR-02 Email verification gates tenant activation (`status = pending → active`)
 - [x] FR-03 Onboarding wizard (Livewire, multi-step): logo upload, brand colors, currency, default locale
-- [ ] FR-04 Team invitations by email (signed URL, expiry) with role: Owner / Admin / Accountant
-- [ ] spatie/permission in teams mode keyed by `tenant_id` (installed, Owner role assigned at signup); Policies per resource
-- [ ] FR-05 *(Should)* tenant switcher for users in multiple tenants
+- [x] FR-04 Team invitations by email (signed URL, expiry) with role: Owner / Admin / Accountant
+- [x] spatie/permission in teams mode keyed by `tenant_id`; `TenantPolicy` (settings, team, invite-as, remove member)
+- [x] FR-05 *(Should)* tenant switcher for users in multiple tenants
 - [x] AR/EN + RTL layout base (`dir` from locale), translation files from day one (NFR-07)
 
 **Acceptance:** new charity reaches its dashboard on its subdomain in < 5 min (Pest browser/feature test of the full flow).

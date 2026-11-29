@@ -11,7 +11,17 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   1. `week-2/registration` (merged, PR #2): Livewire 3, AR/EN + RTL layout, FR-01 registration, FR-02
      verification → `active`, login/logout, tenant `/dashboard` (auth + verified + `EnsureTenantMember`).
      Acceptance test: `tests/Feature/Accounts/CharitySignupFlowTest.php`.
-  2. `week-2/onboarding` (built): FR-03 wizard `App\Livewire\Tenant\OnboardingWizard` at `/onboarding`
+  3. `week-2/team` (built): FR-04 `Invitation` model (tenant-scoped) + `InviteMember` / `AcceptInvitation` /
+     `RemoveMember` actions, Team page `App\Livewire\Tenant\TeamMembers` at `/team` (invite form = rows of
+     email + role, "Add another member" adds a row, max `tenancy.invitation_batch_limit` = 20 rows; all rows are
+     validated first with errors under each row, nothing is sent until all are valid; the user chose rows over a
+     paste box), accept link
+     `InvitationController` at `/invitations/{invitation}` (signed; signature never expires, expiry =
+     `expires_at` → friendly 410 page; resend extends the same link). Policies in `TenantPolicy`: Owner invites
+     any role, Admin not Owner; nobody removes themselves; only Owners remove Owners; never the last Owner.
+     FR-05: header "Switch charity" menu + central `/charities` chooser (`User::homeUrl()` sends multi-charity
+     users there). **Week 2 is complete once this PR is merged.**
+  2. `week-2/onboarding` (merged, PR #3): FR-03 wizard `App\Livewire\Tenant\OnboardingWizard` at `/onboarding`
      (logo → colors → currency → locale, saved per step). `tenants.onboarded_at`; `EnsureTenantOnboarded` sends
      Owner/Admin from the dashboard to the wizard until done. `TenantPolicy::updateSettings` (Owner/Admin, bound
      tenant only). Branding = settings JSON (`logo_path`, `primary_color`, `secondary_color`, `currency`,
@@ -77,6 +87,15 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - Livewire replays persistent middleware (ResolveTenant…) in its own pipeline *before* the action runs, so
   middleware must not undo state in `finally`. ResolveTenant only binds; the tenant is unbound by an
   `app()->terminating()` hook (TenancyServiceProvider). Regression: `tests/Feature/Tenancy/LivewireOnSubdomainTest`.
+- `TenantManager::bind()` also sets `URL::defaults(['subdomain' => ...])`, so `route('tenant.*')` works wherever a
+  tenant is bound (requests, Livewire, jobs) and throws when none is. Don't set URL defaults anywhere else.
+- `ResolveTenant` is in the middleware priority list before `SubstituteBindings` (bootstrap/app.php), so route
+  model binding of tenant models (`{invitation}`, later `{campaign}`) goes through the tenant scope → 404 for
+  other charities' ids.
+- Shared test helper `addMember($tenant, TenantRole::X)` in tests/Pest.php.
+- Plain (non-Livewire) HTML forms must be tested with `submitHtmlForm($url, [...])` (tests/Pest.php): it reads the
+  real form from the page and fails if a field has no `name`. `$this->post()` with hand-made data hid a bug where
+  `<x-field>` printed no `name` attribute, so the invitation sign-up form always said "required".
 - `Livewire::test()` skips persistent middleware and each call is a separate request: for tenant components use
   `livewireAsTenant($tenant, Component::class)`; for the real browser path use `livewireSnapshot()` +
   `livewireUpdate()` (tests/Pest.php). Every new tenant Livewire component gets at least one real-endpoint test.
