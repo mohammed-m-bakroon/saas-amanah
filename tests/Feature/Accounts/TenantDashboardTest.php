@@ -3,6 +3,7 @@
 use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 
 beforeEach(function () {
     $this->tenant = Tenant::factory()->create(['name' => 'Sawt Charity', 'subdomain' => 'sawt']);
@@ -38,8 +39,12 @@ it('sends unverified members to the verification notice', function () {
         ->assertRedirect('http://amanah.test/email/verify');
 });
 
-it('generates tenant route URLs without passing the subdomain', function () {
-    $this->get('http://sawt.amanah.test/');
-
-    expect(route('tenant.dashboard'))->toBe('http://sawt.amanah.test/dashboard');
+it('generates tenant route URLs for the bound tenant without passing the subdomain', function () {
+    expect(asTenant($this->tenant, fn () => route('tenant.dashboard')))->toBe('http://sawt.amanah.test/dashboard');
 });
+
+it('refuses to generate tenant route URLs when no tenant is bound', function () {
+    $this->get('http://sawt.amanah.test/');   // binds, then unbinds when the request ends
+
+    route('tenant.dashboard');
+})->throws(UrlGenerationException::class);

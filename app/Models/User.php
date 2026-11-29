@@ -77,9 +77,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             return route('verification.notice');
         }
 
-        $tenant = $this->tenants()->orderBy('tenants.id')->first();
+        $tenants = $this->tenants()->orderBy('tenants.id')->limit(2)->get();
 
-        return $tenant?->url('dashboard') ?? route('home');
+        return match ($tenants->count()) {
+            0 => route('home'),
+            1 => $tenants->first()->url('dashboard'),
+            default => route('charities'), // FR-05: let them choose
+        };
     }
 
     /**

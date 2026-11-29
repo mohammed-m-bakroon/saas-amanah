@@ -7,17 +7,62 @@ use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
 
+/**
+ * Who may change a charity and its team.
+ *
+ * Role checks run against the bound tenant (spatie team id), so every ability
+ * refuses to judge any tenant other than the current one.
+ */
 class TenantPolicy
 {
     public function __construct(private readonly TenantManager $tenants) {}
 
     /**
      * Branding, currency, language (FR-03): Owner and Admin.
-     *
-     * Role checks run against the bound tenant (spatie team id), so the policy
-     * refuses to judge any tenant other than the current one.
      */
     public function updateSettings(User $user, Tenant $tenant): bool
+    {
+        return $this->isManager($user, $tenant);
+    }
+
+    /**
+     * Team page, invitations (FR-04): Owner and Admin.
+     */
+    public function manageTeam(User $user, Tenant $tenant): bool
+    {
+        return $this->isManager($user, $tenant);
+    }
+
+    /**
+     * Owners may invite any role; Admins may not create Owners.
+     */
+    public function inviteAs(User $user, Tenant $tenant, TenantRole $role): bool
+    {
+        if (! $this->isManager($user, $tenant)) {
+            return false;
+        }
+
+        return $role !== TenantRole::Owner || $user->hasRole(TenantRole::Owner->value);
+    }
+
+    /**
+     * Never yourself, never the last Owner, and only Owners remove Owners.
+     */
+    public function removeMember(User $user, Tenant $tenant, User $member): bool
+    {
+        if (! $this->isManager($user, $tenant) || $user->is($member) || ! $member->isMemberOf($tenant)) {
+            return false;
+        }
+
+        if (! $member->hasRole(TenantRole::Owner->value)) {
+            return true;
+        }
+
+        return $user->hasRole(TenantRole::Owner->value)
+            && $tenant->users()->role(TenantRole::Owner->value)->count() > 1;
+    }
+
+    private function isManager(User $user, Tenant $tenant): bool
     {
         return $this->tenants->id() === $tenant->id
             && $user->isMemberOf($tenant)

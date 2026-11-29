@@ -6,7 +6,6 @@ use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -32,9 +31,6 @@ class ResolveTenant
 
         // Controllers get the tenant from TenantManager, not from a route parameter.
         $request->route()?->forgetParameter('subdomain');
-
-        // route('tenant.*') works inside a tenant request without passing the subdomain.
-        URL::defaults(['subdomain' => $tenant->subdomain]);
 
         // No unbinding here: Livewire replays this middleware in a separate pipeline
         // *before* running the component action, so a `finally { forget() }` would

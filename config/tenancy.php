@@ -28,4 +28,14 @@ return [
 
     'default_currency' => 'USD',
 
+    /*
+    | How long a team invitation link stays valid (FR-04).
+    */
+    'invitation_expires_days' => 7,
+
+    /*
+    | Most addresses one "Send invitations" may contain (spam / mail limits).
+    */
+    'invitation_batch_limit' => 20,
+
 ];

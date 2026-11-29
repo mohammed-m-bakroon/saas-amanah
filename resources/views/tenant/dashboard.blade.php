@@ -10,9 +10,14 @@
 
     <div class="flex items-center justify-between gap-4">
         <h1 class="text-2xl font-bold">{{ __('Welcome to your dashboard') }}</h1>
-        @can('updateSettings', $tenant)
-            <a href="{{ route('tenant.onboarding') }}" class="text-sm font-medium text-[var(--brand-primary)] underline">{{ __('Branding & settings') }}</a>
-        @endcan
+        <div class="flex gap-4">
+            @can('manageTeam', $tenant)
+                <a href="{{ route('tenant.team') }}" class="text-sm font-medium text-[var(--brand-primary)] underline">{{ __('Team') }}</a>
+            @endcan
+            @can('updateSettings', $tenant)
+                <a href="{{ route('tenant.onboarding') }}" class="text-sm font-medium text-[var(--brand-primary)] underline">{{ __('Branding & settings') }}</a>
+            @endcan
+        </div>
     </div>
 
     <dl class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
