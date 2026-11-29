@@ -2,31 +2,41 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Tenancy\Models\Tenant;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+/**
+ * Users are global: one account can belong to several charities (tenant_user).
+ * Roles are per charity (spatie teams mode, team = tenant_id).
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string|null $locale
+ */
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
-     *
      * @var list<string>
      */
     protected $fillable = [
         'name',
         'email',
         'password',
+        'locale',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
      * @var list<string>
      */
     protected $hidden = [
@@ -35,8 +45,6 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -45,5 +53,40 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * @return BelongsToMany<Tenant, $this>
+     */
+    public function tenants(): BelongsToMany
+    {
+        return $this->belongsToMany(Tenant::class)->withTimestamps();
+    }
+
+    public function isMemberOf(Tenant $tenant): bool
+    {
+        return $this->tenants()->whereKey($tenant->getKey())->exists();
+    }
+
+    /**
+     * Where to send the user after login or verification.
+     */
+    public function homeUrl(): string
+    {
+        if (! $this->hasVerifiedEmail()) {
+            return route('verification.notice');
+        }
+
+        $tenant = $this->tenants()->orderBy('tenants.id')->first();
+
+        return $tenant?->url('dashboard') ?? route('home');
+    }
+
+    /**
+     * Notifications (verification, invitations, receipts) go out in this language.
+     */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
     }
 }

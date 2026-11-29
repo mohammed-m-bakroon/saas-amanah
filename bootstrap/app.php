@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\LocaleController;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\SetLocale;
+use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -14,18 +18,29 @@ return Application::configure(basePath: dirname(__DIR__))
             $central = config('tenancy.central_domain');
 
             // Platform: marketing, registration, Super Admin.
-            Route::middleware('web')
+            Route::middleware(['web', SetLocale::class])
                 ->domain($central)
                 ->group(base_path('routes/web.php'));
 
             // Charities: {subdomain}.amanah.app
-            Route::middleware(['web', ResolveTenant::class])
+            Route::middleware(['web', ResolveTenant::class, SetLocale::class])
                 ->domain('{subdomain}.'.$central)
                 ->group(base_path('routes/tenant.php'));
+
+            // Language switcher on any host (central or charity).
+            Route::middleware('web')
+                ->get('/locale/{locale}', LocaleController::class)
+                ->name('locale.switch');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Login lives on the central domain; route() returns its absolute URL.
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(function (Request $request) {
+            $user = $request->user();
+
+            return $user instanceof User ? $user->homeUrl() : route('home');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

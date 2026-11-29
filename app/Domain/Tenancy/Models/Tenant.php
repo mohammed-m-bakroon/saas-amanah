@@ -3,9 +3,12 @@
 namespace App\Domain\Tenancy\Models;
 
 use App\Domain\Tenancy\Enums\TenantStatus;
+use App\Models\User;
+use App\Support\Locale;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -49,6 +52,24 @@ class Tenant extends Model
     protected static function newFactory(): TenantFactory
     {
         return TenantFactory::new();
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /**
+     * The charity's default language for its public site and dashboard.
+     */
+    public function locale(): string
+    {
+        $locale = $this->settings['locale'] ?? null;
+
+        return Locale::isSupported($locale) ? $locale : (string) config('app.locale');
     }
 
     public function url(string $path = '/'): string
