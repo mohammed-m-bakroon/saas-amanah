@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Models\User;
+use App\Support\FieldNames;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -58,7 +59,7 @@ class Login extends Component
      */
     public function validationAttributes(): array
     {
-        return ['email' => __('Email'), 'password' => __('Password')];
+        return FieldNames::for(['email' => 'Email', 'password' => 'Password']);
     }
 
     public function render(): View

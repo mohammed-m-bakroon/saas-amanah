@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Domain\Accounts\Actions\RegisterCharity;
+use App\Support\FieldNames;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -53,13 +54,13 @@ class Register extends Component
      */
     public function validationAttributes(): array
     {
-        return [
-            'charity_name' => __('Charity name'),
-            'subdomain' => __('Site address'),
-            'name' => __('Your name'),
-            'email' => __('Email'),
-            'password' => __('Password'),
-        ];
+        return FieldNames::for([
+            'charity_name' => 'Charity name',
+            'subdomain' => 'Site address',
+            'name' => 'Your name',
+            'email' => 'Email',
+            'password' => 'Password',
+        ]);
     }
 
     public function render(): View

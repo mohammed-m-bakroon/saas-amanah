@@ -31,3 +31,6 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', LogoutController::class)->name('logout');
 });
+
+// Unknown URLs still pass through the session and SetLocale, so the 404 page is translated.
+Route::fallback(fn () => abort(404));

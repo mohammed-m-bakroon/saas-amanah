@@ -8,9 +8,12 @@
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Livewire\Auth\Register;
+use App\Livewire\Tenant\OnboardingWizard;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 it('takes a new charity from registration to its dashboard', function () {
@@ -48,9 +51,24 @@ it('takes a new charity from registration to its dashboard', function () {
 
     expect($tenant->fresh()->status)->toBe(TenantStatus::Active);
 
-    // 4. The dashboard on the charity's own subdomain.
+    // 4. First visit: the onboarding wizard (FR-03).
+    $this->get('http://fajr.amanah.test/dashboard')
+        ->assertRedirect('http://fajr.amanah.test/onboarding');
+
+    Storage::fake(Tenant::LOGO_DISK);
+    livewireAsTenant($tenant, OnboardingWizard::class)
+        ->call('next')->assertHasErrors(['logo' => 'required'])
+        ->set('logo', UploadedFile::fake()->image('logo.png'))->call('next')  // logo
+        ->set('primary_color', '#0f766e')->call('next')  // colors
+        ->set('currency', 'SAR')->call('next')           // currency
+        ->set('locale', 'ar')->call('next')              // language
+        ->assertRedirect('http://fajr.amanah.test/dashboard');
+
+    // 5. The dashboard on the charity's own subdomain, with its branding.
     $this->get('http://fajr.amanah.test/dashboard')
         ->assertOk()
         ->assertSee('Fajr Foundation')
-        ->assertSee('Owner');
+        ->assertSee('Owner')
+        ->assertSee('SAR')
+        ->assertSee('--brand-primary: #0f766e', false);
 });

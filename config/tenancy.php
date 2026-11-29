@@ -15,4 +15,17 @@ return [
         'www', 'app', 'admin', 'api', 'mail', 'static', 'assets', 'cdn', 'status', 'help', 'support',
     ],
 
+    /*
+    | Currencies a charity can collect donations in (FR-03), with the number of
+    | minor-unit digits. Money is always stored as integer minor units, so KWD
+    | (3 digits) stores 1.000 KWD as 1000 while USD stores 1.00 USD as 100.
+    */
+    'currencies' => [
+        'USD' => 2, 'EUR' => 2, 'GBP' => 2,
+        'SAR' => 2, 'AED' => 2, 'QAR' => 2, 'EGP' => 2, 'MAD' => 2, 'TRY' => 2,
+        'KWD' => 3, 'BHD' => 3, 'OMR' => 3, 'JOD' => 3,
+    ],
+
+    'default_currency' => 'USD',
+
 ];
