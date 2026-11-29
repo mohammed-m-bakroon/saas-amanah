@@ -64,7 +64,7 @@ Money: always integer minor units (halalas/cents).
 - [x] `users` (+ `locale`), `tenant_user (tenant_id, user_id)` migrations: roles live only in spatie (no `role` column)
 - [x] FR-01 Register charity: name, email, subdomain (validate reserved words: www, app, admin, api)
 - [x] FR-02 Email verification gates tenant activation (`status = pending → active`)
-- [ ] FR-03 Onboarding wizard (Livewire, multi-step): logo upload, brand colors, currency, default locale
+- [x] FR-03 Onboarding wizard (Livewire, multi-step): logo upload, brand colors, currency, default locale
 - [ ] FR-04 Team invitations by email (signed URL, expiry) with role: Owner / Admin / Accountant
 - [ ] spatie/permission in teams mode keyed by `tenant_id` (installed, Owner role assigned at signup); Policies per resource
 - [ ] FR-05 *(Should)* tenant switcher for users in multiple tenants

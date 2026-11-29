@@ -8,10 +8,15 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 
 - **Week 1 is DONE**: scaffold, CI, tenancy core, isolation tests. CI green, `main` protected.
 - **Week 2 is split into 3 PRs**:
-  1. `week-2/registration` (built): Livewire 3, AR/EN + RTL layout, FR-01 registration, FR-02 verification →
-     `active`, login/logout, tenant `/dashboard` (auth + verified + `EnsureTenantMember`). Acceptance test:
-     `tests/Feature/Accounts/CharitySignupFlowTest.php`.
-  2. `week-2/onboarding`: FR-03 wizard (logo, colors, currency, default locale).
+  1. `week-2/registration` (merged, PR #2): Livewire 3, AR/EN + RTL layout, FR-01 registration, FR-02
+     verification → `active`, login/logout, tenant `/dashboard` (auth + verified + `EnsureTenantMember`).
+     Acceptance test: `tests/Feature/Accounts/CharitySignupFlowTest.php`.
+  2. `week-2/onboarding` (built): FR-03 wizard `App\Livewire\Tenant\OnboardingWizard` at `/onboarding`
+     (logo → colors → currency → locale, saved per step). `tenants.onboarded_at`; `EnsureTenantOnboarded` sends
+     Owner/Admin from the dashboard to the wizard until done. `TenantPolicy::updateSettings` (Owner/Admin, bound
+     tenant only). Branding = settings JSON (`logo_path`, `primary_color`, `secondary_color`, `currency`,
+     `locale`) read through `Tenant` accessors (colors validated as #rrggbb again on output → CSS vars
+     `--brand-primary/secondary`). Currencies + minor-unit digits in `config/tenancy.php`.
   3. `week-2/team`: FR-04 invitations (signed URL, expiry) + Policies, FR-05 tenant switcher.
 
 ## Accounts (app/Domain/Accounts)
@@ -69,6 +74,24 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   Use a block closure `function () { Job::dispatch(); }`.
 - Pest dataset closures are resolved against the test's parameter list — tests using the dataset must accept both
   `(string $model, Closure $make)`.
+- Livewire replays persistent middleware (ResolveTenant…) in its own pipeline *before* the action runs, so
+  middleware must not undo state in `finally`. ResolveTenant only binds; the tenant is unbound by an
+  `app()->terminating()` hook (TenancyServiceProvider). Regression: `tests/Feature/Tenancy/LivewireOnSubdomainTest`.
+- `Livewire::test()` skips persistent middleware and each call is a separate request: for tenant components use
+  `livewireAsTenant($tenant, Component::class)`; for the real browser path use `livewireSnapshot()` +
+  `livewireUpdate()` (tests/Pest.php). Every new tenant Livewire component gets at least one real-endpoint test.
+- Errors: `resources/views/errors/*` (via `<x-error-page>`, standalone: no auth/tenant/DB). Failed Livewire
+  requests show a translated banner (`resources/js/livewire-errors.js`, messages in `data-error-messages` on the
+  layout body); 419 reloads; 5xx keeps the debug modal when APP_DEBUG. Each domain has a `Route::fallback` so
+  unknown URLs get a translated 404. New user-facing strings → `lang/ar.json`.
+- Never run PHP in the container as root (`docker compose exec laravel.test ...` / `sail exec`): it leaves
+  root-owned files in `storage/` and `vendor/pestphp/pest/.temp` that break later test runs. Use
+  `sail php ...` / `sail test` (coverage: `sail php -d pcov.enabled=1 vendor/bin/pest --coverage --min=80`).
+- Logos are on the `public` disk: run `sail artisan storage:link` once per checkout.
+- In Pest files with `use Livewire\Livewire;`, a return type `Livewire\Features\...` resolves to
+  `Livewire\Livewire\Features\...`; import `Livewire\Features\SupportTesting\Testable` instead.
+- Git: run it inside WSL (`wsl -d Ubuntu --cd ~/code/saas-amanah -- git ...`); Windows git rejects the
+  `\\wsl.localhost` path (dubious ownership). `gh` is not installed: PRs are opened from the browser.
 - `artisan db:show` fails on MariaDB (performance_schema) — irrelevant now that Docker MySQL is used.
 
 ## Workflow

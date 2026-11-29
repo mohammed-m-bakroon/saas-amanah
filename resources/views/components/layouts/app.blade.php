@@ -11,11 +11,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' · ' : '' }}{{ $brand }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Charity branding (FR-03). Tenant::primaryColor() only ever returns #rrggbb. --}}
+    <style>
+        :root {
+            --brand-primary: {{ $currentTenant?->primaryColor() ?? \App\Domain\Tenancy\Models\Tenant::DEFAULT_PRIMARY_COLOR }};
+            --brand-secondary: {{ $currentTenant?->secondaryColor() ?? \App\Domain\Tenancy\Models\Tenant::DEFAULT_SECONDARY_COLOR }};
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
-    <header class="border-b border-gray-200 bg-white">
+<body class="min-h-screen bg-gray-50 text-gray-900 antialiased"
+    data-debug="{{ config('app.debug') ? '1' : '0' }}"
+    data-error-messages="{{ json_encode([
+        403 => __('You do not have permission to do that.'),
+        404 => __('This page is no longer available. Please refresh it.'),
+        429 => __('Too many requests. Please wait a moment and try again.'),
+        'default' => __('Something went wrong. Please try again.'),
+        'close' => __('Close'),
+    ], JSON_UNESCAPED_UNICODE) }}">
+    <header class="border-b-4 border-[var(--brand-secondary)] bg-white">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-            <a href="{{ $currentTenant ? $currentTenant->url() : route('home') }}" class="text-lg font-bold text-emerald-800">
+            <a href="{{ $currentTenant ? $currentTenant->url() : route('home') }}" class="flex items-center gap-3 text-lg font-bold text-[var(--brand-primary)]">
+                @if ($currentTenant?->logoUrl())
+                    <img src="{{ $currentTenant->logoUrl() }}" alt="" class="h-9 w-auto">
+                @endif
                 {{ $brand }}
             </a>
 

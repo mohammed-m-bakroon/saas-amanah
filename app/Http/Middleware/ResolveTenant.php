@@ -36,11 +36,11 @@ class ResolveTenant
         // route('tenant.*') works inside a tenant request without passing the subdomain.
         URL::defaults(['subdomain' => $tenant->subdomain]);
 
-        try {
-            return $next($request);
-        } finally {
-            $this->tenants->forget();
-        }
+        // No unbinding here: Livewire replays this middleware in a separate pipeline
+        // *before* running the component action, so a `finally { forget() }` would
+        // unbind the tenant too early. TenancyServiceProvider unbinds when the
+        // request terminates instead.
+        return $next($request);
     }
 
     private function subdomainFrom(string $host): ?string

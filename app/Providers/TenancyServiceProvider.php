@@ -17,5 +17,10 @@ class TenancyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(QueueTenancy::class)->register();
+
+        // Every request (including Livewire /livewire/update) ends with no tenant bound.
+        $this->app->terminating(function (): void {
+            $this->app->make(TenantManager::class)->forget();
+        });
     }
 }
