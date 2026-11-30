@@ -12,6 +12,9 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-2xl font-bold text-foreground">{{ __('Welcome to your dashboard') }}</h1>
         <nav class="flex gap-4" aria-label="{{ __('Dashboard') }}">
+            @can('viewCampaigns', $tenant)
+                <a href="{{ route('tenant.campaigns') }}" class="{{ $link }}">{{ __('Campaigns') }}</a>
+            @endcan
             @can('manageTeam', $tenant)
                 <a href="{{ route('tenant.team') }}" class="{{ $link }}">{{ __('Team') }}</a>
             @endcan

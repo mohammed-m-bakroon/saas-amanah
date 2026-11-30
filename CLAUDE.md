@@ -29,6 +29,17 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      `--brand-primary/secondary`). Currencies + minor-unit digits in `config/tenancy.php`.
   3. `week-2/team`: FR-04 invitations (signed URL, expiry) + Policies, FR-05 tenant switcher.
 
+- **Week 5 (campaigns) is split into 2 PRs**:
+  1. `week-5/campaigns` (built, based on `ui/design-system`): `App\Domain\Campaigns` — `Campaign` model
+     (spatie/translatable `title`/`description`, **both AR and EN required**), `CampaignStatus` enum with forward-only
+     `transitionTo()` (draft → published → completed → archived; can't publish past `ends_at`; only drafts can be
+     deleted; completed/archived not editable). `status`/`raised_amount` not mass assignable; `currency` copied from
+     the tenant at creation. `App\Support\Money` (typed amount ↔ minor units, Arabic digits, `format()` via intl).
+     Livewire `Tenant\Campaigns` (`/campaigns`) + `Tenant\CampaignForm` (`/campaigns/create`, `/campaigns/{campaign}/edit`).
+     `TenantPolicy::viewCampaigns` (every member, incl. Accountant) / `manageCampaigns` (Owner/Admin).
+     `<x-progress-bar>` for FR-13.
+  2. Next: public charity page listing published campaigns + progress (FR-13). Plan limits (FR-09) wait for billing.
+
 ## Accounts (app/Domain/Accounts)
 
 - Users are **global**; membership is the `tenant_user` pivot (`User::tenants()`, `isMemberOf()`).

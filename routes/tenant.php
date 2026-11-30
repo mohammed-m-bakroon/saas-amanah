@@ -4,6 +4,8 @@ use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
+use App\Livewire\Tenant\CampaignForm;
+use App\Livewire\Tenant\Campaigns;
 use App\Livewire\Tenant\OnboardingWizard;
 use App\Livewire\Tenant\TeamMembers;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +37,11 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
 
         // FR-04. Owner/Admin only, checked in the component.
         Route::get('/team', TeamMembers::class)->name('tenant.team');
+
+        // FR-11/12. Every member sees the list; Owner/Admin manage (checked in the components).
+        Route::get('/campaigns', Campaigns::class)->name('tenant.campaigns');
+        Route::get('/campaigns/create', CampaignForm::class)->name('tenant.campaigns.create');
+        Route::get('/campaigns/{campaign}/edit', CampaignForm::class)->name('tenant.campaigns.edit');
     });
 });
 
