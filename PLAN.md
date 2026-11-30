@@ -91,7 +91,7 @@ Money: always integer minor units (halalas/cents).
 - [x] FR-11 CRUD bilingual (spatie/translatable), image upload
 - [x] FR-12 State machine: draft → published → completed → archived (enum + guarded transitions)
 - [ ] FR-13 Progress bar from stored `raised_amount` (no `SUM()`); live update via Livewire polling (or Reverb later)
-- [ ] Public charity page listing published campaigns with tenant branding
+- [x] Public charity page listing published campaigns with tenant branding
 - [ ] Plan limit enforced on publishing (FR-09)
 
 **Acceptance:** published campaign shows on public page; drafts never do.

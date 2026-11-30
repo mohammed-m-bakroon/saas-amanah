@@ -168,5 +168,13 @@
     "Remove the image?": "هل تريد إزالة الصورة؟",
     "Remove image": "إزالة الصورة",
     "Save as draft": "حفظ كمسودة",
-    "Save changes": "حفظ التغييرات"
+    "Save changes": "حفظ التغييرات",
+    "Donations for :charity are run on :platform.": "تبرعات :charity تتم عبر منصة :platform.",
+    ":count campaign is raising donations now.|:count campaigns are raising donations now.": "{1} حملة واحدة تجمع التبرعات الآن.|{2} حملتان تجمعان التبرعات الآن.|[3,10] :count حملات تجمع التبرعات الآن.|[11,*] :count حملة تجمع التبرعات الآن.",
+    "Campaigns of :charity": "حملات :charity",
+    "No campaigns are open right now": "لا توجد حملات مفتوحة حاليًا",
+    ":charity has no active campaigns at the moment. Please check back soon.": "لا توجد لدى :charity حملات نشطة في الوقت الحالي. عُد إلينا قريبًا.",
+    "raised of :goal": "تم جمعها من أصل :goal",
+    "Ends on :date": "تنتهي في :date",
+    "More campaigns": "حملات أخرى"
 }

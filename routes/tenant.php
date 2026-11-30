@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Middleware\EnsureTenantMember;
@@ -15,8 +16,12 @@ use Illuminate\Support\Facades\Route;
 | ResolveTenant, so a tenant is always bound.
 */
 
+// Public charity site: published campaigns only (FR-13). Drafts never show.
 Route::get('/', function (TenantManager $tenants) {
-    return view('tenant.home', ['tenant' => $tenants->current()]);
+    return view('tenant.home', [
+        'tenant' => $tenants->current(),
+        'campaigns' => Campaign::query()->published()->latest()->get(),
+    ]);
 })->name('tenant.home');
 
 // FR-04: link from the invitation email. Signed (host included) and expiring.
