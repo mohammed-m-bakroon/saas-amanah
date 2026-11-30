@@ -9,6 +9,7 @@
 
 use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
+use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +28,10 @@ dataset('tenantModels', [
             'expires_at' => now()->addDay(),
         ]),
     ],
-    // 'Campaign' => [Campaign::class, fn () => Campaign::factory()->create()],   ← Week 5
+    'Campaign' => [
+        Campaign::class,
+        fn (): Model => Campaign::factory()->create(),
+    ],
 ]);
 
 beforeEach(function () {

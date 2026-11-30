@@ -34,6 +34,22 @@ class TenantPolicy
     }
 
     /**
+     * Campaign list (FR-11): every member, so Accountants can follow campaigns.
+     */
+    public function viewCampaigns(User $user, Tenant $tenant): bool
+    {
+        return $this->tenants->id() === $tenant->id && $user->isMemberOf($tenant);
+    }
+
+    /**
+     * Create, edit, publish, complete, archive campaigns (FR-11, FR-12): Owner and Admin.
+     */
+    public function manageCampaigns(User $user, Tenant $tenant): bool
+    {
+        return $this->isManager($user, $tenant);
+    }
+
+    /**
      * Owners may invite any role; Admins may not create Owners.
      */
     public function inviteAs(User $user, Tenant $tenant, TenantRole $role): bool

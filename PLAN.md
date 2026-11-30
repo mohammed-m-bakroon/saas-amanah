@@ -87,9 +87,9 @@ Money: always integer minor units (halalas/cents).
 
 ## Week 5 — Campaigns (FR-11 → FR-13)
 
-- [ ] `campaigns` (tenant_id, title/description json, image, goal_amount, raised_amount, status, ends_at), index `(tenant_id, status)`
-- [ ] FR-11 CRUD bilingual (spatie/translatable), image upload
-- [ ] FR-12 State machine: draft → published → completed → archived (enum + guarded transitions)
+- [x] `campaigns` (tenant_id, title/description json, image, goal_amount, raised_amount, currency, status, ends_at), index `(tenant_id, status)`
+- [x] FR-11 CRUD bilingual (spatie/translatable), image upload
+- [x] FR-12 State machine: draft → published → completed → archived (enum + guarded transitions)
 - [ ] FR-13 Progress bar from stored `raised_amount` (no `SUM()`); live update via Livewire polling (or Reverb later)
 - [ ] Public charity page listing published campaigns with tenant branding
 - [ ] Plan limit enforced on publishing (FR-09)
