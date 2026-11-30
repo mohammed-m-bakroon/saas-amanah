@@ -116,7 +116,18 @@ describe('saving', function () {
             ->set('whatsapp', '12')
             ->set('email', 'not-an-email')
             ->call('save')
-            ->assertHasErrors(['phone', 'whatsapp', 'email']);
+            ->assertHasErrors(['phone', 'whatsapp', 'email'])
+            ->assertSeeHtml('aria-describedby="phone-error"')
+            ->assertSeeHtml('id="phone-error"')
+            ->assertSee('Some fields need your attention.');
+    });
+
+    it('shows the other language\'s error under its own input', function () {
+        sitePageAs($this->owner)
+            ->set('headline.en', 'Only English')
+            ->call('save')
+            ->assertSeeHtml('id="headline-ar-error"')
+            ->assertDontSeeHtml('id="headline-en-error"');
     });
 
     it('refuses tampered section lists', function () {

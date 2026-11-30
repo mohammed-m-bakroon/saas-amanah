@@ -9,6 +9,7 @@ use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Livewire\Tenant\Campaigns;
 
 beforeEach(function () {
     $this->tenant = Tenant::factory()->create(['name' => 'Sawt Charity', 'subdomain' => 'sawt', 'settings' => ['locale' => 'en']]);
@@ -45,7 +46,23 @@ describe('sidebar', function () {
             ->assertDontSee('http://sawt.amanah.test/team')
             ->assertDontSee('http://sawt.amanah.test/onboarding')
             ->assertDontSee('New campaign')
-            ->assertDontSee('Pending invitations');
+            ->assertDontSee('Ready to start a new campaign?')
+            ->assertDontSee('invitations pending')
+            ->assertSee('Accountant');
+    });
+
+    it('groups the menu and shows the member\'s role', function () {
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')
+            ->assertSeeInOrder(['Menu', 'Overview', 'Campaigns', 'Your charity', 'Site', 'Team'])
+            ->assertSee('Ready to start a new campaign?')
+            ->assertSee('Owner')
+            ->assertSee('>OO<', false);
+    });
+
+    it('sends the header search to the campaigns list', function () {
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')
+            ->assertSee('action="http://sawt.amanah.test/campaigns"', false)
+            ->assertSee('name="search"', false);
     });
 
     it('marks the current page', function () {
@@ -90,7 +107,7 @@ describe('overview', function () {
         expect(statFrom($html, 'Published campaigns'))->toBe('2')
             ->and(statFrom($html, 'Drafts'))->toBe('1')
             ->and(statFrom($html, 'Team members'))->toBe('2')
-            ->and(statFrom($html, 'Pending invitations'))->toBe('1');
+            ->and($html)->toContain('1 invitation pending');
     });
 
     it('lists recent campaigns but not archived ones', function () {
@@ -102,10 +119,74 @@ describe('overview', function () {
             ->assertDontSee('Old archived');
     });
 
+    it('lists what needs attention', function () {
+        $ended = campaignWithStatus($this->tenant, CampaignStatus::Published, 'Ended appeal');
+        $soon = campaignWithStatus($this->tenant, CampaignStatus::Published, 'Ramadan meals');
+        asTenant($this->tenant, function () use ($ended, $soon) {
+            $ended->forceFill(['ends_at' => now()->subDay()])->save();
+            $soon->forceFill(['ends_at' => now()->addDays(3)])->save();
+            Invitation::create(['email' => 'old@example.com', 'role' => TenantRole::Accountant, 'expires_at' => now()->subDay()]);
+        });
+
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')
+            ->assertSee('“Ended appeal” has ended')
+            ->assertSee('“Ramadan meals” ends soon')
+            ->assertSee('1 ends this week')
+            ->assertSee('1 invitation has expired')
+            ->assertSee('Your public site is still plain');
+    });
+
+    it('nudges a charity with only drafts to publish', function () {
+        campaignWithStatus($this->tenant, CampaignStatus::Draft);
+
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')->assertSee('You have 1 draft waiting');
+    });
+
+    it('is all clear when nothing needs attention', function () {
+        $this->tenant->mergeSettings(['site' => ['headline' => ['ar' => 'أ', 'en' => 'A']]]);
+
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')->assertSee('All clear.');
+    });
+
+    it('shows accountants no alerts they cannot act on', function () {
+        $ended = campaignWithStatus($this->tenant, CampaignStatus::Published, 'Ended appeal');
+        asTenant($this->tenant, fn () => $ended->forceFill(['ends_at' => now()->subDay()])->save());
+
+        $this->actingAs(addMember($this->tenant, TenantRole::Accountant))->get('http://sawt.amanah.test/dashboard')
+            ->assertDontSee('has ended')
+            ->assertDontSee('Your public site is still plain')
+            ->assertSee('All clear.');
+    });
+
     it('invites managers to create a first campaign', function () {
         $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')
             ->assertSee('No campaigns yet')
             ->assertSee('http://sawt.amanah.test/campaigns/create');
+    });
+});
+
+describe('campaign search', function () {
+    beforeEach(function () {
+        asTenant($this->tenant, fn () => Campaign::factory()->create(['title' => ['ar' => 'كسوة الشتاء', 'en' => 'Winter clothes']]));
+        asTenant($this->tenant, fn () => Campaign::factory()->create(['title' => ['ar' => 'إفطار صائم', 'en' => 'Ramadan meals']]));
+    });
+
+    it('finds campaigns by a word in either language', function (string $search) {
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/campaigns?search='.urlencode($search))
+            ->assertOk()
+            ->assertSee('1 campaign matches')
+            ->assertSee('Winter clothes')
+            ->assertDontSee('Ramadan meals');
+    })->with(['winter', 'الشتاء']);
+
+    it('says so when nothing matches, and clears the search', function () {
+        $this->actingAs($this->owner);
+
+        livewireAsTenant($this->tenant, Campaigns::class, ['search' => 'zakat'])
+            ->assertSee('No campaigns match your search')
+            ->call('clearSearch')
+            ->assertSee('Winter clothes')
+            ->assertSee('Ramadan meals');
     });
 });
 
