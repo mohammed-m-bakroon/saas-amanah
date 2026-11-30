@@ -322,6 +322,12 @@ describe('branding', function () {
             ->assertDontSee('<script>alert(1)</script>', false);
     });
 
+    it('uses Amanah\'s own colors, not a charity default, on the platform domain', function () {
+        $this->get('http://amanah.test/login')
+            ->assertSee('--brand-primary: var(--color-primary)', false)
+            ->assertDontSee(Tenant::DEFAULT_PRIMARY_COLOR, false);
+    });
+
     it('falls back to the default currency when none is set', function () {
         expect(Tenant::factory()->make(['settings' => []])->currency())->toBe('USD');
     });

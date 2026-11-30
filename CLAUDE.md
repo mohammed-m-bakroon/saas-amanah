@@ -20,7 +20,7 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      `expires_at` → friendly 410 page; resend extends the same link). Policies in `TenantPolicy`: Owner invites
      any role, Admin not Owner; nobody removes themselves; only Owners remove Owners; never the last Owner.
      FR-05: header "Switch charity" menu + central `/charities` chooser (`User::homeUrl()` sends multi-charity
-     users there). **Week 2 is complete once this PR is merged.**
+     users there). Merged as PR #4 → **Week 2 is complete** (2026-11-30). Laravel Boost added in PR #5.
   2. `week-2/onboarding` (merged, PR #3): FR-03 wizard `App\Livewire\Tenant\OnboardingWizard` at `/onboarding`
      (logo → colors → currency → locale, saved per step). `tenants.onboarded_at`; `EnsureTenantOnboarded` sends
      Owner/Admin from the dashboard to the wizard until done. `TenantPolicy::updateSettings` (Owner/Admin, bound
@@ -65,6 +65,20 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - Routing (`bootstrap/app.php`): `routes/web.php` on the central domain, `routes/tenant.php` on
   `{subdomain}.{central}` behind `ResolveTenant`.
 - `TenantStatus` enum: pending, active, read_only, suspended.
+
+## UI / design system
+
+- Source of truth: `design-system/amanah/MASTER.md` (made with the ui-ux-pro-max skill; its "Amanah adjustments"
+  table overrides the generated values). Tokens are Tailwind `@theme` colors in `resources/css/app.css`: use
+  `bg-primary`, `text-muted-foreground`, `border-input`, `bg-accent` (main conversion CTA only)… never raw hex or
+  `emerald-*`/`gray-*` in new views. Font: IBM Plex Sans Arabic (Bunny Fonts).
+- Components: `<x-button variant="primary|accent|secondary" loading>` (`loading` = Livewire spinner),
+  `<x-field ... hint="">`. Global 3px `:focus-visible` outline and reduced-motion rule live in app.css.
+- `--brand-primary/secondary` = charity colors on a tenant subdomain, Amanah `--color-primary` on the platform domain.
+- Dashboard UI (buttons, links, inputs) always uses Amanah tokens (`primary`), never `--brand-*`: a charity can
+  pick a color that fails contrast with white text. `--brand-*` only colors the header, logo text and wizard step bar.
+- Redesign status (`ui/design-system`): every existing view uses the tokens; no `emerald`/`gray`/`ml-`/`mr-` left.
+  Icons are inline Heroicons SVGs (`aria-hidden`), never emoji or "✕" text.
 
 ## Tests & quality
 
