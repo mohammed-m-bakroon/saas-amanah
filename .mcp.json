@@ -1,0 +1,17 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "wsl",
+            "args": [
+                "-d",
+                "Ubuntu",
+                "--cd",
+                "/home/momostafa/code/saas-amanah",
+                "--",
+                "vendor/bin/sail",
+                "artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
