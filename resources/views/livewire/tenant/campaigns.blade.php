@@ -4,20 +4,11 @@
 
     $canManage = auth()->user()->can('manageCampaigns', $this->tenant);
     $link = 'inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-2';
-    $badge = [
-        CampaignStatus::Draft->value => 'bg-muted text-foreground',
-        CampaignStatus::Published->value => 'bg-success-bg text-success',
-        CampaignStatus::Completed->value => 'bg-primary/10 text-primary-hover',
-        CampaignStatus::Archived->value => 'border border-border text-muted-foreground',
-    ];
 @endphp
 
-<div class="mx-auto max-w-4xl space-y-6">
+<div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-foreground">{{ __('Campaigns') }}</h1>
-            <a href="{{ route('tenant.dashboard') }}" class="{{ $link }} text-primary hover:text-primary-hover">{{ __('Dashboard') }}</a>
-        </div>
+        <h1 class="text-2xl font-bold text-foreground">{{ __('Campaigns') }}</h1>
         @if ($canManage)
             <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                 <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -61,7 +52,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <h2 class="text-lg font-semibold text-foreground">{{ $campaign->title }}</h2>
-                            <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold {{ $badge[$campaign->status->value] }}">{{ $campaign->status->label() }}</span>
+                            <x-campaign-status :status="$campaign->status" />
                         </div>
 
                         <x-progress-bar class="mt-3" :value="$campaign->progressPercent()" :label="__('Donations raised')" />

@@ -4,11 +4,8 @@
     $link = 'inline-flex min-h-11 items-center font-medium underline underline-offset-2';
 @endphp
 
-<div class="mx-auto max-w-3xl space-y-8">
-    <div class="flex items-center justify-between gap-4">
-        <h1 class="text-2xl font-bold text-foreground">{{ __('Team') }}</h1>
-        <a href="{{ route('tenant.dashboard') }}" class="{{ $link }} text-sm text-primary hover:text-primary-hover">{{ __('Dashboard') }}</a>
-    </div>
+<div class="max-w-3xl space-y-8">
+    <h1 class="text-2xl font-bold text-foreground">{{ __('Team') }}</h1>
 
     @if ($status)
         <p class="rounded-md border border-success/20 bg-success-bg p-3 text-sm text-success" role="status">{{ $status }}</p>

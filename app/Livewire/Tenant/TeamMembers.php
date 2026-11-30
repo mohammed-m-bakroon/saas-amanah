@@ -14,6 +14,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
@@ -23,6 +24,7 @@ use Livewire\Component;
  * @property-read Collection<int, User> $members
  * @property-read Collection<int, Invitation> $invitations
  */
+#[Layout('components.layouts.dashboard')]
 class TeamMembers extends Component
 {
     /**

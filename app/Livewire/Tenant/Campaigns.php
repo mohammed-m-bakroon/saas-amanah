@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
@@ -20,6 +21,7 @@ use Livewire\Component;
  * @property-read Tenant $tenant
  * @property-read Collection<int, Campaign> $campaigns
  */
+#[Layout('components.layouts.dashboard')]
 class Campaigns extends Component
 {
     public ?string $status = null;

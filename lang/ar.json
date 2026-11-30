@@ -176,5 +176,18 @@
     ":charity has no active campaigns at the moment. Please check back soon.": "لا توجد لدى :charity حملات نشطة في الوقت الحالي. عُد إلينا قريبًا.",
     "raised of :goal": "تم جمعها من أصل :goal",
     "Ends on :date": "تنتهي في :date",
-    "More campaigns": "حملات أخرى"
+    "More campaigns": "حملات أخرى",
+    "Overview": "نظرة عامة",
+    "Main menu": "القائمة الرئيسية",
+    "Close menu": "إغلاق القائمة",
+    "Open menu": "فتح القائمة",
+    "View public site": "عرض الموقع العام",
+    "Published campaigns": "الحملات المنشورة",
+    "Drafts": "المسودات",
+    "Team members": "أعضاء الفريق",
+    "Welcome back, :name.": "مرحبًا بعودتك، :name.",
+    "Recent campaigns": "أحدث الحملات",
+    "All campaigns": "كل الحملات",
+    "Your public site": "موقعك العام",
+    "Donors see your published campaigns here.": "يرى المتبرعون حملاتك المنشورة هنا."
 }

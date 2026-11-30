@@ -95,6 +95,12 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - `--brand-primary/secondary` = charity colors on a tenant subdomain, Amanah `--color-primary` on the platform domain.
 - Dashboard UI (buttons, links, inputs) always uses Amanah tokens (`primary`), never `--brand-*`: a charity can
   pick a color that fails contrast with white text. `--brand-*` only colors the header, logo text and wizard step bar.
+- **Layouts:** `<x-layouts.dashboard>` = charity dashboard shell (sidebar menu filtered by policies, off-canvas on
+  phones via `resources/js/dashboard-nav.js`, tenant switcher in the sidebar); every tenant dashboard page uses it
+  (Livewire: `#[Layout('components.layouts.dashboard')]`). `<x-layouts.public>` = charity public site.
+  `<x-layouts.app>` = central domain (auth, `/charities`, invitations). Shared `<head>`: `partials/head`.
+  New dashboard pages → add a menu item in the dashboard layout's `$nav` with its policy.
+  Overview = `Tenant\DashboardController`. Shared bits: `<x-icon name>` (Heroicons), `<x-campaign-status>`.
 - Redesign status (`ui/design-system`): every existing view uses the tokens; no `emerald`/`gray`/`ml-`/`mr-` left.
   Icons are inline Heroicons SVGs (`aria-hidden`), never emoji or "✕" text.
 

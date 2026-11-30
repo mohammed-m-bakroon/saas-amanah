@@ -5,7 +5,7 @@
     $existingImage = $this->campaign?->imageUrl();
 @endphp
 
-<div class="mx-auto max-w-2xl">
+<div class="max-w-2xl">
     <a href="{{ route('tenant.campaigns') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Campaigns') }}</a>
     <h1 class="text-2xl font-bold text-foreground">{{ $campaignId === null ? __('New campaign') : __('Edit campaign') }}</h1>
     <p class="mt-1 text-muted-foreground">{{ __('Fill in the title and description in every language.') }}</p>

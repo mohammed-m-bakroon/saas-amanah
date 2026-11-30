@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -24,6 +25,7 @@ use RuntimeException;
  *
  * @property-read Tenant $tenant
  */
+#[Layout('components.layouts.dashboard')]
 class OnboardingWizard extends Component
 {
     use WithFileUploads;

@@ -10,7 +10,7 @@
     $control = 'mt-2 block min-h-11 w-full rounded-md border bg-card px-3 py-2 text-base text-foreground';
 @endphp
 
-<div class="mx-auto max-w-xl">
+<div class="max-w-xl">
     <h1 class="text-2xl font-bold text-foreground">{{ __('Set up your charity') }}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{{ __('Step :current of :total', ['current' => $step, 'total' => count($labels)]) }}</p>
 
