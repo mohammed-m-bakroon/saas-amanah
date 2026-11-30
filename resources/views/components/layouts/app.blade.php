@@ -7,20 +7,7 @@
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ \App\Support\Locale::direction($locale) }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ? $title.' · ' : '' }}{{ $brand }}</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=ibm-plex-sans-arabic:400,500,600,700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    {{-- Charity branding (FR-03) on a charity's subdomain; Amanah's own colors on the platform domain.
-         Tenant::primaryColor() only ever returns #rrggbb. --}}
-    <style>
-        :root {
-            --brand-primary: {{ $currentTenant?->primaryColor() ?? 'var(--color-primary)' }};
-            --brand-secondary: {{ $currentTenant?->secondaryColor() ?? 'var(--color-primary)' }};
-        }
-    </style>
+    @include('partials.head', ['pageTitle' => ($title ? $title.' · ' : '').$brand])
 </head>
 <body class="min-h-screen bg-background text-base leading-relaxed text-foreground antialiased"
     data-debug="{{ config('app.debug') ? '1' : '0' }}"

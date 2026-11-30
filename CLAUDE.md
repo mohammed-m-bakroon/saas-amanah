@@ -38,7 +38,14 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      Livewire `Tenant\Campaigns` (`/campaigns`) + `Tenant\CampaignForm` (`/campaigns/create`, `/campaigns/{campaign}/edit`).
      `TenantPolicy::viewCampaigns` (every member, incl. Accountant) / `manageCampaigns` (Owner/Admin).
      `<x-progress-bar>` for FR-13.
-  2. Next: public charity page listing published campaigns + progress (FR-13). Plan limits (FR-09) wait for billing.
+     Merged as PR #7.
+  2. `week-5/public-page` (built): public charity home `/` on the subdomain (`tenant.home`, guests allowed) →
+     `<x-layouts.public>` (brand band in the charity color, language switch, footer) listing **published** campaigns
+     only, newest featured wide. Shared `<head>` is `resources/views/partials/head.blade.php` (both layouts).
+     `Tenant::brandTextColor()` picks dark/white text for the brand color by WCAG contrast → CSS var
+     `--brand-on-primary`. Percent is shown as text next to `<x-progress-bar fill="...">` (light brand colors).
+     No Donate button and no live polling yet: both come with donations in Week 6. Plan limits (FR-09) wait for billing.
+  - Weeks 3–4 (subscriptions) were **skipped for now**, not done: they need a Stripe test account + CLI + plan prices.
 
 ## Accounts (app/Domain/Accounts)
 
