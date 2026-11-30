@@ -5,7 +5,59 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/*
+ * Amanah design tokens — see design-system/amanah/MASTER.md (contrast ratios are documented there).
+ * Use the utilities (bg-primary, text-muted-foreground, border-input…), never raw hex in views.
+ * Charity branding (--brand-primary / --brand-secondary) is separate and set by the layout.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-primary: #0e7490;
+    --color-primary-hover: #155e75;
+    --color-on-primary: #ffffff;
+    --color-accent: #c2410c;
+    --color-accent-hover: #9a3412;
+    --color-on-accent: #ffffff;
+    --color-background: #f8fafc;
+    --color-foreground: #0f172a;
+    --color-card: #ffffff;
+    --color-muted: #f1f5f9;
+    --color-muted-foreground: #475569;
+    --color-border: #e2e8f0;
+    --color-input: #64748b;
+    --color-destructive: #dc2626;
+    --color-success: #065f46;
+    --color-success-bg: #ecfdf5;
+    --color-ring: #0e7490;
+}
+
+@layer base {
+    /* One visible focus style for every control (keyboard users). */
+    :focus-visible {
+        outline: 3px solid var(--color-ring);
+        outline-offset: 2px;
+    }
+
+    [aria-invalid='true']:focus-visible {
+        outline-color: var(--color-destructive);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
 }

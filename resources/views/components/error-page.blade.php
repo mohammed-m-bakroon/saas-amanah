@@ -15,16 +15,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ $code }} · {{ __($title) }}</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=ibm-plex-sans-arabic:400,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
 </head>
-<body class="flex min-h-screen items-center justify-center bg-gray-50 px-4 text-gray-900 antialiased">
+<body class="flex min-h-screen items-center justify-center bg-background px-4 leading-relaxed text-foreground antialiased">
     <main class="max-w-md text-center">
-        <p class="text-6xl font-bold text-emerald-700" dir="ltr">{{ $code }}</p>
+        <p class="text-6xl font-bold text-primary" dir="ltr">{{ $code }}</p>
         <h1 class="mt-4 text-2xl font-bold">{{ __($title) }}</h1>
-        <p class="mt-2 text-gray-600">{{ __($message) }}</p>
-        <div class="mt-8 flex justify-center gap-3">
-            <a href="javascript:history.back()" class="rounded-md border border-gray-300 bg-white px-4 py-2 font-medium text-gray-800 hover:bg-gray-50">{{ __('Go back') }}</a>
-            <a href="{{ config('app.url') }}" class="rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800">{{ __('Home') }}</a>
+        <p class="mt-2 text-muted-foreground">{{ __($message) }}</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="javascript:history.back()" class="inline-flex min-h-11 items-center rounded-md border border-input bg-card px-4 py-2 font-semibold text-foreground transition-colors duration-150 hover:bg-muted">{{ __('Go back') }}</a>
+            <a href="{{ config('app.url') }}" class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">{{ __('Home') }}</a>
         </div>
     </main>
 </body>
