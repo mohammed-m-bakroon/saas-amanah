@@ -39,6 +39,25 @@ describe('access', function () {
             ->assertSee('Olivia Owner');
     })->with([TenantRole::Owner, TenantRole::Admin]);
 
+    it('lists members and invitations in tables with role badges', function () {
+        addMember($this->tenant, TenantRole::Accountant, ['name' => 'Adam Accountant']);
+        asTenant($this->tenant, fn () => Invitation::create(['email' => 'late@example.com', 'role' => TenantRole::Admin, 'expires_at' => now()->subDay()]));
+
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/team')
+            ->assertSeeInOrder(['<table', 'Name', 'Role', 'Joined', 'Adam Accountant', 'Accountant', 'Olivia Owner', 'Owner'], false)
+            ->assertSee('2 people have access to this dashboard.')
+            ->assertSeeInOrder(['late@example.com', 'Admin', 'Expired', 'Resend']);
+    });
+
+    it('shows the error under the invite row that has it', function () {
+        teamPageAs($this->owner)
+            ->set('invites.0.email', 'not-an-email')
+            ->call('invite')
+            ->assertSeeHtml('aria-invalid="true"')
+            ->assertSeeHtml('aria-describedby="invite-0-email-error"')
+            ->assertSeeHtml('id="invite-0-email-error"');
+    });
+
     it('is forbidden to accountants', function () {
         $this->actingAs(addMember($this->tenant, TenantRole::Accountant))
             ->get('http://sawt.amanah.test/team')

@@ -99,7 +99,20 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   phones via `resources/js/dashboard-nav.js`, tenant switcher in the sidebar); every tenant dashboard page uses it
   (Livewire: `#[Layout('components.layouts.dashboard')]`). `<x-layouts.public>` = charity public site.
   `<x-layouts.app>` = central domain (auth, `/charities`, invitations). Shared `<head>`: `partials/head`.
-  New dashboard pages → add a menu item in the dashboard layout's `$nav` with its policy.
+  New dashboard pages → add a menu item to a group in the dashboard layout's `$groups` with its policy.
+  Shell v2 (`ui/dashboard-v2`): grouped sidebar ("Menu" / "Your charity") with an accent bar on the active item,
+  a "New campaign" call-to-action card (manageCampaigns), top bar with campaign search (GET `/campaigns?search=`,
+  `#[Url]` on `Tenant\Campaigns`, matches the title in any language) and the user's initials + role. Overview has
+  stat cards with a real footer fact and a "Needs attention" list built in `DashboardController::alerts()` (each
+  alert only for people who can act on it). Warning color: `text-warning` / `bg-warning-bg`. No notification
+  bell until notifications exist.
+- **Forms & tables (Filament look, no Filament package):** dashboard forms use `<x-form.section heading description>`
+  (heading beside a card on wide screens), `<x-form.input>` (prefix / suffix / prefix-icon), `<x-form.textarea>`,
+  `<x-form.select>`, `<x-form.file>` (drop area + preview), `<x-form.toggle>` (role="switch"), `<x-form.actions>`
+  (sticky footer), `<x-page-header title description breadcrumbs>` with an `actions` slot. The error key defaults to
+  the `wire:model` value; errors/hints are linked with aria-describedby `{id}-error` / `{id}-hint`. Lists of records
+  are tables (ring card, `bg-muted/60` header, row actions with icons) with `<x-badge color>`.
+  `<x-field>` stays for plain (non-Livewire) HTML forms because it prints `name`.
   Overview = `Tenant\DashboardController`. Shared bits: `<x-icon name>` (Heroicons), `<x-campaign-status>`.
 - **Public site content** (`ui/site-builder`, on top of `ui/dashboard-shell`): `App\Domain\Tenancy\SiteContent` reads
   `tenants.settings['site']` defensively (`Tenant::site()`): cover photo, headline/intro/about/address (per language,

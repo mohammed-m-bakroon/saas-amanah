@@ -28,7 +28,21 @@
         @endif
     </div>
 
-    @if ($this->campaigns->isEmpty())
+    @if (trim($search) !== '')
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2">
+            <p class="text-sm text-foreground" role="status">
+                {{ trans_choice(':count campaign matches “:search”.|:count campaigns match “:search”.', $this->campaigns->count(), ['search' => trim($search)]) }}
+            </p>
+            <button type="button" wire:click="clearSearch" class="{{ $link }} text-primary hover:text-primary-hover">{{ __('Clear search') }}</button>
+        </div>
+    @endif
+
+    @if ($this->campaigns->isEmpty() && trim($search) !== '')
+        <div class="rounded-lg border border-dashed border-input bg-card p-10 text-center">
+            <h2 class="text-lg font-semibold text-foreground">{{ __('No campaigns match your search') }}</h2>
+            <p class="mt-1 text-muted-foreground">{{ __('Try another word, in Arabic or English.') }}</p>
+        </div>
+    @elseif ($this->campaigns->isEmpty())
         <div class="rounded-lg border border-dashed border-input bg-card p-10 text-center">
             <h2 class="text-lg font-semibold text-foreground">{{ __('No campaigns yet') }}</h2>
             <p class="mt-1 text-muted-foreground">

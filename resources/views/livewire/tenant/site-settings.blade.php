@@ -1,174 +1,111 @@
 @php
     use App\Support\Locale;
 
-    $card = 'space-y-5 rounded-lg border border-border bg-card p-6';
-    $control = 'mt-1 block min-h-11 w-full rounded-md border bg-card px-3 py-2 text-base text-foreground';
     $existingCover = $this->tenant->site()->coverUrl();
+    $preview = ! $errors->has('cover') && $cover?->isPreviewable() ? $cover->temporaryUrl() : $existingCover;
+    $impactDescription = __('Up to three numbers that show your work, for example "1,200" and "families helped".');
 @endphp
 
-<div class="max-w-3xl">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-foreground">{{ __('Site') }}</h1>
-            <p class="mt-1 text-muted-foreground">{{ __('Choose what donors see on your public site. Empty sections are hidden automatically.') }}</p>
-        </div>
-        <a href="{{ $this->tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 font-medium text-primary underline underline-offset-2 hover:text-primary-hover">
-            <x-icon name="external" class="rtl:-scale-x-100" />
-            {{ __('View public site') }}
-        </a>
-    </div>
+<div class="max-w-5xl">
+    <x-page-header :title="__('Site')" :description="__('Choose what donors see on your public site. Empty sections are hidden automatically.')">
+        <x-slot:actions>
+            <a href="{{ $this->tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-card px-4 py-2 font-semibold text-foreground shadow-sm ring-1 ring-foreground/15 transition-colors duration-150 hover:bg-muted">
+                <x-icon name="external" class="size-4 rtl:-scale-x-100" />
+                {{ __('View public site') }}
+            </a>
+        </x-slot:actions>
+    </x-page-header>
 
-    <form wire:submit="save" class="mt-6 space-y-6">
-        {{-- Hero --}}
-        <section class="{{ $card }}" aria-labelledby="hero-heading">
-            <div>
-                <h2 id="hero-heading" class="text-lg font-semibold text-foreground">{{ __('Top of the page') }}</h2>
-                <p class="text-sm text-muted-foreground">{{ __('The first thing visitors see: a cover photo, a headline and a short introduction.') }}</p>
-            </div>
-
-            <div>
-                <label for="cover" class="block text-sm font-medium text-foreground">{{ __('Cover photo') }}</label>
-                <p id="cover-hint" class="text-sm text-muted-foreground">{{ __('A wide photo of your work, at least 1600 pixels wide. PNG, JPG or WebP, up to 5 MB.') }}</p>
-
-                @php
-                    $preview = ! $errors->has('cover') && $cover?->isPreviewable() ? $cover->temporaryUrl() : $existingCover;
-                @endphp
-                @if ($preview)
-                    <img src="{{ $preview }}" alt="{{ __('Cover photo preview') }}" class="mt-3 aspect-[21/9] w-full rounded-md border border-border object-cover">
-                @endif
-
-                <input id="cover" type="file" wire:model="cover" accept="image/png,image/jpeg,image/webp"
-                    @error('cover') aria-invalid="true" aria-describedby="cover-error" @else aria-describedby="cover-hint" @enderror
-                    @class([
-                        'mt-3 block w-full rounded-md border bg-card p-2 text-sm text-foreground file:me-3 file:min-h-9 file:rounded-md file:border-0 file:bg-muted file:px-3 file:font-medium file:text-foreground hover:file:bg-border',
-                        'border-destructive' => $errors->has('cover'),
-                        'border-input' => ! $errors->has('cover'),
-                    ])>
-                <p wire:loading wire:target="cover" class="mt-1 text-sm text-muted-foreground" role="status">{{ __('Uploading…') }}</p>
-                @error('cover') <p id="cover-error" class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
-
+    <form wire:submit="save" class="mt-8 space-y-8">
+        <x-form.section :heading="__('Top of the page')" :description="__('The first thing visitors see: a cover photo, a headline and a short introduction.')">
+            <x-form.file id="cover" :label="__('Cover photo')" wire:model="cover" aspect="aspect-[21/9]"
+                :hint="__('A wide photo of your work, at least 1600 pixels wide. PNG, JPG or WebP, up to 5 MB.')"
+                :preview="$preview" :preview-alt="__('Cover photo preview')">
                 @if ($existingCover && ! $cover)
                     <button type="button" wire:click="removeCover" wire:confirm="{{ __('Remove the cover photo?') }}"
-                        class="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-destructive underline underline-offset-2">{{ __('Remove cover photo') }}</button>
+                        class="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-destructive hover:underline">
+                        <x-icon name="trash" class="size-4" />
+                        {{ __('Remove cover photo') }}
+                    </button>
                 @endif
-            </div>
+            </x-form.file>
 
             <x-translated-field name="headline" :label="__('Headline')" :max="120" :hint="__('One short sentence about what you do. Your charity name is shown above it.')" />
             <x-translated-field name="intro" :label="__('Introduction')" multiline :rows="2" :max="300" />
-        </section>
+        </x-form.section>
 
-        {{-- About --}}
-        <section class="{{ $card }}" aria-labelledby="about-heading">
-            <h2 id="about-heading" class="text-lg font-semibold text-foreground">{{ __('About') }}</h2>
-            <x-translated-field name="about" :label="__('About text')" multiline :rows="6" :max="3000" :hint="__('Your mission and the people you help. Line breaks are kept.')" />
-        </section>
+        <x-form.section :heading="__('About')" :description="__('Your mission and the people you help. Line breaks are kept.')">
+            <x-translated-field name="about" :label="__('About text')" multiline :rows="6" :max="3000" />
+        </x-form.section>
 
-        {{-- Impact numbers --}}
-        <section class="{{ $card }}" aria-labelledby="impact-heading">
-            <div>
-                <h2 id="impact-heading" class="text-lg font-semibold text-foreground">{{ __('Impact numbers') }}</h2>
-                <p class="text-sm text-muted-foreground">{{ __('Up to three numbers that show your work, for example "1,200" and "families helped".') }}</p>
-            </div>
-
+        <x-form.section :heading="__('Impact numbers')" :description="$impactDescription">
             @foreach ($stats as $i => $stat)
-                @php($valueError = $errors->first("stats.$i.value"))
-                <fieldset class="grid gap-3 border-t border-border pt-4 first-of-type:border-t-0 first-of-type:pt-0 md:grid-cols-[8rem_1fr_1fr]" wire:key="stat-{{ $i }}">
+                <fieldset wire:key="stat-{{ $i }}" @class(['grid gap-4 md:grid-cols-[9rem_1fr_1fr]', 'border-t border-border pt-6' => ! $loop->first])>
                     <legend class="sr-only">{{ __('Number :number', ['number' => $i + 1]) }}</legend>
-                    <div>
-                        <label for="stat-{{ $i }}-value" class="block text-sm text-muted-foreground">{{ __('Number') }}</label>
-                        <input id="stat-{{ $i }}-value" type="text" wire:model="stats.{{ $i }}.value" maxlength="12" dir="ltr" placeholder="1,200"
-                            @if ($valueError) aria-invalid="true" aria-describedby="stat-{{ $i }}-value-error" @endif
-                            @class([$control, 'border-destructive' => $valueError, 'border-input' => ! $valueError])>
-                        @if ($valueError) <p id="stat-{{ $i }}-value-error" class="mt-1 text-sm text-destructive">{{ $valueError }}</p> @endif
-                    </div>
+                    <x-form.input :id="'stat-'.$i.'-value'" :label="__('Number')" wire:model="stats.{{ $i }}.value" maxlength="12" dir="ltr" placeholder="1,200" />
                     @foreach ($locales as $locale => $nativeName)
-                        @php($labelError = $errors->first("stats.$i.label.$locale"))
                         <div lang="{{ $locale }}" dir="{{ Locale::direction($locale) }}">
-                            <label for="stat-{{ $i }}-label-{{ $locale }}" class="block text-sm text-muted-foreground">{{ __('Label') }} ({{ $nativeName }})</label>
-                            <input id="stat-{{ $i }}-label-{{ $locale }}" type="text" wire:model="stats.{{ $i }}.label.{{ $locale }}" maxlength="40"
-                                @if ($labelError) aria-invalid="true" aria-describedby="stat-{{ $i }}-label-{{ $locale }}-error" @endif
-                                @class([$control, 'border-destructive' => $labelError, 'border-input' => ! $labelError])>
-                            @if ($labelError) <p id="stat-{{ $i }}-label-{{ $locale }}-error" class="mt-1 text-sm text-destructive">{{ $labelError }}</p> @endif
+                            <x-form.input :id="'stat-'.$i.'-label-'.$locale" :label="__('Label').' ('.$nativeName.')'" wire:model="stats.{{ $i }}.label.{{ $locale }}" maxlength="40" />
                         </div>
                     @endforeach
                 </fieldset>
             @endforeach
-        </section>
+        </x-form.section>
 
-        {{-- Contact & social --}}
-        <section class="{{ $card }}" aria-labelledby="contact-heading">
-            <h2 id="contact-heading" class="text-lg font-semibold text-foreground">{{ __('Contact & social links') }}</h2>
-
-            <div class="grid gap-4 md:grid-cols-3">
-                @foreach (['phone' => [__('Phone'), 'tel', '+966 11 123 4567'], 'whatsapp' => [__('WhatsApp'), 'tel', '+966 50 123 4567'], 'email' => [__('Email'), 'email', 'info@example.org']] as $field => [$label, $type, $placeholder])
-                    <div>
-                        <label for="{{ $field }}" class="block text-sm font-medium text-foreground">{{ $label }}</label>
-                        <input id="{{ $field }}" type="{{ $type }}" wire:model="{{ $field }}" dir="ltr" placeholder="{{ $placeholder }}" autocomplete="off"
-                            @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
-                            @class([$control, 'border-destructive' => $errors->has($field), 'border-input' => ! $errors->has($field)])>
-                        @error($field) <p id="{{ $field }}-error" class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
-                    </div>
-                @endforeach
+        <x-form.section :heading="__('Contact & social links')" :description="__('Shown at the bottom of your site. Leave empty what you do not use.')">
+            <div class="grid gap-6 md:grid-cols-3">
+                <x-form.input id="phone" type="tel" :label="__('Phone')" wire:model="phone" prefix-icon="phone" dir="ltr" placeholder="+966 11 123 4567" autocomplete="off" />
+                <x-form.input id="whatsapp" type="tel" :label="__('WhatsApp')" wire:model="whatsapp" prefix-icon="chat" dir="ltr" placeholder="+966 50 123 4567" autocomplete="off" />
+                <x-form.input id="email" type="email" :label="__('Email')" wire:model="email" prefix-icon="mail" dir="ltr" placeholder="info@example.org" autocomplete="off" />
             </div>
 
             <x-translated-field name="address" :label="__('Address')" :max="200" />
 
             <fieldset class="space-y-3">
-                <legend class="text-sm font-medium text-foreground">{{ __('Social links') }}</legend>
-                <div class="grid gap-4 md:grid-cols-2">
+                <legend class="text-sm font-medium leading-6 text-foreground">{{ __('Social links') }}</legend>
+                <div class="grid gap-4 md:grid-cols-2" dir="ltr">
                     @foreach ($networks as $network => $networkName)
-                        <div>
-                            <label for="social-{{ $network }}" class="block text-sm text-muted-foreground">{{ $networkName }}</label>
-                            <input id="social-{{ $network }}" type="url" wire:model="social.{{ $network }}" dir="ltr" placeholder="https://" autocomplete="off"
-                                @error("social.$network") aria-invalid="true" aria-describedby="social-{{ $network }}-error" @enderror
-                                @class([$control, 'border-destructive' => $errors->has("social.$network"), 'border-input' => ! $errors->has("social.$network")])>
-                            @error("social.$network") <p id="social-{{ $network }}-error" class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
-                        </div>
+                        <x-form.input :id="'social-'.$network" type="url" :label="$networkName" wire:model="social.{{ $network }}" prefix-icon="globe" placeholder="https://{{ $network }}.com/…" autocomplete="off" />
                     @endforeach
                 </div>
             </fieldset>
-        </section>
+        </x-form.section>
 
-        {{-- Section order and visibility --}}
-        <section class="{{ $card }}" aria-labelledby="sections-heading">
-            <div>
-                <h2 id="sections-heading" class="text-lg font-semibold text-foreground">{{ __('Sections') }}</h2>
-                <p class="text-sm text-muted-foreground">{{ __('Turn sections on or off and set their order. The top of the page always comes first.') }}</p>
-            </div>
-
-            <ol class="divide-y divide-border rounded-md border border-border">
+        <x-form.section :heading="__('Sections')" :description="__('Turn sections on or off and set their order. The top of the page always comes first.')">
+            <ol class="divide-y divide-border overflow-hidden rounded-lg ring-1 ring-foreground/10">
                 @foreach ($sections as $i => $section)
-                    <li class="flex flex-wrap items-center gap-3 px-4 py-2" wire:key="section-{{ $section['key'] }}">
-                        <label class="flex min-h-11 flex-1 cursor-pointer items-center gap-3">
-                            <input type="checkbox" wire:model="sections.{{ $i }}.visible" class="size-5 accent-primary">
-                            <span class="font-medium text-foreground">{{ $this->sectionLabel($section['key']) }}</span>
-                        </label>
+                    @php($sectionName = $this->sectionLabel($section['key']))
+                    <li class="flex flex-wrap items-center gap-3 bg-card px-4 py-1" wire:key="section-{{ $section['key'] }}">
+                        <span class="w-6 text-center text-sm font-medium text-muted-foreground" aria-hidden="true">{{ $i + 1 }}</span>
+                        <div class="flex-1">
+                            <x-form.toggle :id="'section-'.$section['key']" :label="$sectionName" wire:model="sections.{{ $i }}.visible" />
+                        </div>
                         <div class="flex gap-1">
                             <button type="button" wire:click="moveUp({{ $i }})" @disabled($i === 0)
-                                aria-label="{{ __('Move :section up', ['section' => $this->sectionLabel($section['key'])]) }}"
-                                class="inline-flex size-11 items-center justify-center rounded-md border border-input bg-card text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40">
+                                aria-label="{{ __('Move :section up', ['section' => $sectionName]) }}"
+                                class="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30">
                                 <x-icon name="chevron-down" class="rotate-180" />
                             </button>
                             <button type="button" wire:click="moveDown({{ $i }})" @disabled($i === count($sections) - 1)
-                                aria-label="{{ __('Move :section down', ['section' => $this->sectionLabel($section['key'])]) }}"
-                                class="inline-flex size-11 items-center justify-center rounded-md border border-input bg-card text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40">
+                                aria-label="{{ __('Move :section down', ['section' => $sectionName]) }}"
+                                class="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30">
                                 <x-icon name="chevron-down" />
                             </button>
                         </div>
                     </li>
                 @endforeach
             </ol>
-        </section>
+        </x-form.section>
 
-        <div class="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:-mx-8 lg:px-8">
-            <div aria-live="polite" class="me-auto">
+        <x-form.actions>
+            <x-button loading wire:target="save,cover">{{ __('Save changes') }}</x-button>
+            <div aria-live="polite">
                 @if ($status)
-                    <p class="text-sm font-medium text-success" role="status">{{ $status }}</p>
+                    <p class="flex items-center gap-1 text-sm font-medium text-success" role="status"><x-icon name="check-circle" class="size-5" />{{ $status }}</p>
                 @elseif ($errors->any())
-                    <p class="text-sm font-medium text-destructive" role="alert">{{ __('Some fields need your attention. Check the messages above.') }}</p>
+                    <p class="flex items-center gap-1 text-sm font-medium text-destructive" role="alert"><x-icon name="warning" class="size-5" />{{ __('Some fields need your attention. Check the messages above.') }}</p>
                 @endif
             </div>
-            <x-button wire:loading.attr="disabled" wire:target="save,cover">{{ __('Save changes') }}</x-button>
-        </div>
+        </x-form.actions>
     </form>
 </div>

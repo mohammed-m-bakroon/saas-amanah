@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
@@ -28,6 +29,10 @@ class Campaigns extends Component
 
     public ?string $error = null;
 
+    /** Filled by the search box in the dashboard header (?search=…). */
+    #[Url(except: '')]
+    public string $search = '';
+
     public function mount(): void
     {
         $this->authorize('viewCampaigns', $this->tenant);
@@ -43,6 +48,7 @@ class Campaigns extends Component
 
     /**
      * Working campaigns first (draft, published), then finished ones; newest first inside each group.
+     * The search matches the title in any language, so an Arabic or English word both find it.
      *
      * @return Collection<int, Campaign>
      */
@@ -50,10 +56,21 @@ class Campaigns extends Component
     public function campaigns(): Collection
     {
         $order = array_flip(array_column(CampaignStatus::cases(), 'value'));
+        $needle = trim($this->search);
 
         return Campaign::query()->latest()->get()
+            ->when($needle !== '', fn (Collection $campaigns): Collection => $campaigns->filter(
+                fn (Campaign $campaign): bool => collect($campaign->getTranslations('title'))
+                    ->contains(fn (mixed $title): bool => is_string($title) && mb_stripos($title, $needle) !== false)
+            ))
             ->sortBy(fn (Campaign $campaign): int => $order[$campaign->status->value], SORT_NUMERIC)
             ->values();
+    }
+
+    public function clearSearch(): void
+    {
+        $this->search = '';
+        unset($this->campaigns);
     }
 
     public function publish(int $campaignId): void

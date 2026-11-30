@@ -5,19 +5,30 @@ namespace App\Http\Controllers\Tenant;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 /**
- * The charity's overview page: a few counts and the latest campaigns.
+ * The charity's overview page: counts, the latest campaigns and a "needs attention" list.
  * Donation KPIs (FR-22) join this page once donations exist.
  */
 class DashboardController extends Controller
 {
-    public function __invoke(TenantManager $tenants): View
+    /** Campaigns ending within this many days are listed under "Needs attention". */
+    public const ENDING_SOON_DAYS = 7;
+
+    private const MAX_CAMPAIGN_ALERTS = 4;
+
+    public function __invoke(Request $request, TenantManager $tenants): View
     {
         $tenant = $tenants->current() ?? abort(404);
+        /** @var User $user */
+        $user = $request->user();
 
         /** @var array<string, int> $byStatus */
         $byStatus = Campaign::query()
@@ -27,10 +38,14 @@ class DashboardController extends Controller
             ->map(fn (mixed $total): int => (int) $total)
             ->all();
 
+        $publishedCount = $byStatus[CampaignStatus::Published->value] ?? 0;
+        $draftCount = $byStatus[CampaignStatus::Draft->value] ?? 0;
+
         return view('tenant.dashboard', [
             'tenant' => $tenant,
-            'publishedCount' => $byStatus[CampaignStatus::Published->value] ?? 0,
-            'draftCount' => $byStatus[CampaignStatus::Draft->value] ?? 0,
+            'publishedCount' => $publishedCount,
+            'draftCount' => $draftCount,
+            'endingSoonCount' => $this->endingSoon()->count(),
             'memberCount' => $tenant->users()->count(),
             'pendingInvitationCount' => Invitation::query()->whereNull('accepted_at')->where('expires_at', '>', now())->count(),
             'recentCampaigns' => Campaign::query()
@@ -38,6 +53,87 @@ class DashboardController extends Controller
                 ->latest()
                 ->limit(5)
                 ->get(),
+            'alerts' => $this->alerts($tenant, $user, $publishedCount, $draftCount),
         ]);
+    }
+
+    /**
+     * What an Owner/Admin should look at now. Each alert only shows to people who can act on it.
+     *
+     * @return list<array{tone: 'warning'|'info', title: string, body: string, url: string, action: string}>
+     */
+    private function alerts(Tenant $tenant, User $user, int $publishedCount, int $draftCount): array
+    {
+        $alerts = [];
+
+        if ($user->can('manageCampaigns', $tenant)) {
+            $ended = Campaign::query()->published()->whereNotNull('ends_at')->where('ends_at', '<', now())
+                ->orderBy('ends_at')->limit(self::MAX_CAMPAIGN_ALERTS)->get();
+            foreach ($ended as $campaign) {
+                $alerts[] = [
+                    'tone' => 'warning',
+                    'title' => __('“:title” has ended', ['title' => $campaign->title]),
+                    'body' => __('Its end date has passed, but donors still see it. Mark it as completed.'),
+                    'url' => route('tenant.campaigns'),
+                    'action' => __('Go to campaigns'),
+                ];
+            }
+
+            foreach ($this->endingSoon()->limit(self::MAX_CAMPAIGN_ALERTS)->get() as $campaign) {
+                $alerts[] = [
+                    'tone' => 'info',
+                    'title' => __('“:title” ends soon', ['title' => $campaign->title]),
+                    'body' => __('It ends on :date. Share it once more before then.', ['date' => $campaign->ends_at?->translatedFormat('j F Y')]),
+                    'url' => route('tenant.campaigns.edit', $campaign),
+                    'action' => __('Edit campaign'),
+                ];
+            }
+
+            if ($publishedCount === 0 && $draftCount > 0) {
+                $alerts[] = [
+                    'tone' => 'info',
+                    'title' => trans_choice('You have :count draft waiting|You have :count drafts waiting', $draftCount),
+                    'body' => __('Donors cannot see drafts. Publish one to start collecting donations.'),
+                    'url' => route('tenant.campaigns'),
+                    'action' => __('Go to campaigns'),
+                ];
+            }
+        }
+
+        if ($user->can('manageTeam', $tenant)) {
+            $expired = Invitation::query()->whereNull('accepted_at')->where('expires_at', '<=', now())->count();
+            if ($expired > 0) {
+                $alerts[] = [
+                    'tone' => 'warning',
+                    'title' => trans_choice(':count invitation has expired|:count invitations have expired', $expired),
+                    'body' => __('These people can no longer join. Resend the invitation from the Team page.'),
+                    'url' => route('tenant.team'),
+                    'action' => __('Open team'),
+                ];
+            }
+        }
+
+        $site = $tenant->site();
+        if ($user->can('updateSettings', $tenant) && $site->coverPath() === null && $site->text('headline') === '') {
+            $alerts[] = [
+                'tone' => 'info',
+                'title' => __('Your public site is still plain'),
+                'body' => __('Add a cover photo and a headline so donors know who you are.'),
+                'url' => route('tenant.site'),
+                'action' => __('Edit site'),
+            ];
+        }
+
+        return $alerts;
+    }
+
+    /**
+     * @return Builder<Campaign>
+     */
+    private function endingSoon(): Builder
+    {
+        return Campaign::query()->published()
+            ->whereBetween('ends_at', [now(), now()->addDays(self::ENDING_SOON_DAYS)])
+            ->orderBy('ends_at');
     }
 }
