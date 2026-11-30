@@ -12,6 +12,7 @@
     $nav = array_filter([
         ['route' => 'tenant.dashboard', 'active' => 'tenant.dashboard', 'icon' => 'home', 'label' => __('Overview'), 'show' => true],
         ['route' => 'tenant.campaigns', 'active' => 'tenant.campaigns*', 'icon' => 'megaphone', 'label' => __('Campaigns'), 'show' => $user->can('viewCampaigns', $currentTenant)],
+        ['route' => 'tenant.site', 'active' => 'tenant.site', 'icon' => 'globe', 'label' => __('Site'), 'show' => $user->can('updateSettings', $currentTenant)],
         ['route' => 'tenant.team', 'active' => 'tenant.team', 'icon' => 'users', 'label' => __('Team'), 'show' => $user->can('manageTeam', $currentTenant)],
         ['route' => 'tenant.onboarding', 'active' => 'tenant.onboarding', 'icon' => 'swatch', 'label' => __('Branding & settings'), 'show' => $user->can('updateSettings', $currentTenant)],
     ], fn (array $item): bool => $item['show']);

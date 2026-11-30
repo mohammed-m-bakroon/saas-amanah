@@ -101,6 +101,13 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   `<x-layouts.app>` = central domain (auth, `/charities`, invitations). Shared `<head>`: `partials/head`.
   New dashboard pages → add a menu item in the dashboard layout's `$nav` with its policy.
   Overview = `Tenant\DashboardController`. Shared bits: `<x-icon name>` (Heroicons), `<x-campaign-status>`.
+- **Public site content** (`ui/site-builder`, on top of `ui/dashboard-shell`): `App\Domain\Tenancy\SiteContent` reads
+  `tenants.settings['site']` defensively (`Tenant::site()`): cover photo, headline/intro/about/address (per language,
+  fallback to the other), up to 3 impact numbers, phone/WhatsApp/email, social links (https + host allow-list per
+  network, checked on save AND on output), section order/visibility (`about, impact, campaigns, contact`; hero always
+  first). Edited on `/site` (`Tenant\SiteSettings`, Owner/Admin via `updateSettings`). Texts optional, but one language
+  filled ⇒ the other required. Public home renders `tenant/site/{section}.blade.php` in the charity's order; empty
+  sections skip themselves. `<x-translated-field>` = one text in every language.
 - Redesign status (`ui/design-system`): every existing view uses the tokens; no `emerald`/`gray`/`ml-`/`mr-` left.
   Icons are inline Heroicons SVGs (`aria-hidden`), never emoji or "✕" text.
 

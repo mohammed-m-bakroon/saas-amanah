@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureTenantOnboarded;
 use App\Livewire\Tenant\CampaignForm;
 use App\Livewire\Tenant\Campaigns;
 use App\Livewire\Tenant\OnboardingWizard;
+use App\Livewire\Tenant\SiteSettings;
 use App\Livewire\Tenant\TeamMembers;
 use Illuminate\Support\Facades\Route;
 
@@ -19,8 +20,11 @@ use Illuminate\Support\Facades\Route;
 
 // Public charity site: published campaigns only (FR-13). Drafts never show.
 Route::get('/', function (TenantManager $tenants) {
+    $tenant = $tenants->current() ?? abort(404);
+
     return view('tenant.home', [
-        'tenant' => $tenants->current(),
+        'tenant' => $tenant,
+        'site' => $tenant->site(),
         'campaigns' => Campaign::query()->published()->latest()->get(),
     ]);
 })->name('tenant.home');
@@ -46,6 +50,9 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
         Route::get('/campaigns', Campaigns::class)->name('tenant.campaigns');
         Route::get('/campaigns/create', CampaignForm::class)->name('tenant.campaigns.create');
         Route::get('/campaigns/{campaign}/edit', CampaignForm::class)->name('tenant.campaigns.edit');
+
+        // Public site content. Owner/Admin, checked in the component.
+        Route::get('/site', SiteSettings::class)->name('tenant.site');
     });
 });
 

@@ -3,6 +3,7 @@
 namespace App\Domain\Tenancy\Models;
 
 use App\Domain\Tenancy\Enums\TenantStatus;
+use App\Domain\Tenancy\SiteContent;
 use App\Models\User;
 use App\Support\Locale;
 use Database\Factories\TenantFactory;
@@ -139,6 +140,14 @@ class Tenant extends Model
         $onDark = ($luminance + 0.05) / (self::luminance(self::DARK_TEXT_COLOR) + 0.05);
 
         return $onDark > $onWhite ? self::DARK_TEXT_COLOR : '#ffffff';
+    }
+
+    /**
+     * Public site content (cover, texts, impact numbers, contact, section order).
+     */
+    public function site(): SiteContent
+    {
+        return SiteContent::fromSettings($this->settings);
     }
 
     public function logoPath(): ?string

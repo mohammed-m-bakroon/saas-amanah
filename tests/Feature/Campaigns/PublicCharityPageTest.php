@@ -106,6 +106,77 @@ it('escapes campaign text', function () {
         ->assertSee('&lt;script&gt;', false);
 });
 
+describe('site content', function () {
+    beforeEach(function () {
+        $this->tenant->mergeSettings(['site' => [
+            'cover_path' => 'tenants/1/site/cover.jpg',
+            'headline' => ['ar' => 'كسوة لكل أسرة', 'en' => 'Warm clothes for every family'],
+            'intro' => ['ar' => 'مقدمة', 'en' => 'We help families in winter.'],
+            'about' => ['ar' => 'عن الجمعية', 'en' => "Founded in 2010.\nRun by volunteers."],
+            'stats' => [['value' => '1,200', 'label' => ['ar' => 'أسرة', 'en' => 'families helped']]],
+            'phone' => '+966 11 123 4567',
+            'whatsapp' => '966501234567',
+            'email' => 'info@sawt.org',
+            'social' => ['instagram' => 'https://www.instagram.com/sawt'],
+        ]]);
+    });
+
+    it('shows the cover, headline, about, numbers and contact', function () {
+        publicCampaign($this->tenant, 'Winter clothes');
+
+        $this->get('http://sawt.amanah.test/')
+            ->assertOk()
+            ->assertSee('tenants/1/site/cover.jpg')
+            ->assertSee('<h1 class="text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight">Warm clothes for every family</h1>', false)
+            ->assertSee('We help families in winter.')
+            ->assertSee('href="#campaigns"', false)
+            ->assertSee("Founded in 2010.\nRun by volunteers.")
+            ->assertSee('1,200')
+            ->assertSee('families helped')
+            ->assertSee('https://wa.me/966501234567')
+            ->assertSee('tel:+966111234567', false)
+            ->assertSee('mailto:info@sawt.org', false)
+            ->assertSee('https://www.instagram.com/sawt');
+    });
+
+    it('follows the charity\'s section order and hides switched-off sections', function () {
+        publicCampaign($this->tenant, 'Winter clothes');
+        $settings = $this->tenant->settings;
+        $settings['site']['sections'] = [
+            ['key' => 'contact', 'visible' => true],
+            ['key' => 'campaigns', 'visible' => true],
+            ['key' => 'about', 'visible' => false],
+            ['key' => 'impact', 'visible' => true],
+        ];
+        $this->tenant->update(['settings' => $settings]);
+
+        $this->get('http://sawt.amanah.test/')
+            ->assertSeeInOrder(['Contact us', 'Our campaigns', 'families helped'])
+            ->assertDontSee('Founded in 2010.');
+    });
+
+    it('falls back to the brand color and charity name without a cover or headline', function () {
+        $this->tenant->update(['settings' => ['locale' => 'en']]);
+
+        $this->get('http://sawt.amanah.test/')
+            ->assertSee('<h1 class="text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight">Sawt Charity</h1>', false)
+            ->assertSee('bg-[var(--brand-primary)] text-[var(--brand-on-primary)]', false)
+            ->assertDontSee('Contact us')
+            ->assertDontSee('About Sawt Charity')
+            ->assertDontSee('href="#campaigns"', false);
+    });
+
+    it('escapes site texts', function () {
+        $settings = $this->tenant->settings;
+        $settings['site']['about'] = ['ar' => 'x', 'en' => '<img src=x onerror=alert(1)>'];
+        $this->tenant->update(['settings' => $settings]);
+
+        $this->get('http://sawt.amanah.test/')
+            ->assertDontSee('<img src=x onerror=alert(1)>', false)
+            ->assertSee('&lt;img src=x onerror=alert(1)&gt;', false);
+    });
+});
+
 describe('readable text on the brand color', function () {
     it('picks dark or white text by contrast', function (string $brand, string $text) {
         $tenant = Tenant::factory()->make(['settings' => ['primary_color' => $brand]]);
