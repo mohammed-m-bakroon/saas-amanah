@@ -2,6 +2,7 @@
 
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\TenantManager;
+use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
@@ -36,9 +37,7 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
     Route::get('/onboarding', OnboardingWizard::class)->name('tenant.onboarding');
 
     Route::middleware(EnsureTenantOnboarded::class)->group(function () {
-        Route::get('/dashboard', function (TenantManager $tenants) {
-            return view('tenant.dashboard', ['tenant' => $tenants->current()]);
-        })->name('tenant.dashboard');
+        Route::get('/dashboard', DashboardController::class)->name('tenant.dashboard');
 
         // FR-04. Owner/Admin only, checked in the component.
         Route::get('/team', TeamMembers::class)->name('tenant.team');

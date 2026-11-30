@@ -12,6 +12,7 @@ use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -25,6 +26,7 @@ use RuntimeException;
  * @property-read Tenant $tenant
  * @property-read Campaign|null $campaign
  */
+#[Layout('components.layouts.dashboard')]
 class CampaignForm extends Component
 {
     use WithFileUploads;
