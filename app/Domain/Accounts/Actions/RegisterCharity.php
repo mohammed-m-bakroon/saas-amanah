@@ -13,7 +13,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * FR-01: a charity signs up with its name, subdomain and an owner account.
+ * FR-01: a charity signs up with its name, subdomain and an owner account,
+ * and starts its free trial (FR-07).
  * The tenant starts as `pending` and is activated when the owner verifies
  * their email (FR-02, see ActivateTenantsOnVerification).
  */
@@ -54,6 +55,8 @@ final class RegisterCharity
                 'subdomain' => $data['subdomain'],
                 'status' => TenantStatus::Pending,
                 'settings' => ['locale' => $locale],
+                // FR-07: free trial, no card needed.
+                'trial_ends_at' => now()->addDays((int) config('billing.trial_days')),
             ]);
 
             $user = User::create([

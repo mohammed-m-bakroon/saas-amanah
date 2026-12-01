@@ -9,6 +9,7 @@
 
 use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
+use App\Domain\Billing\Models\Subscription;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
@@ -31,6 +32,14 @@ dataset('tenantModels', [
     'Campaign' => [
         Campaign::class,
         fn (): Model => Campaign::factory()->create(),
+    ],
+    'Subscription' => [
+        Subscription::class,
+        fn (): Model => Subscription::create([
+            'type' => 'default',
+            'stripe_id' => 'sub_'.uniqid(),
+            'stripe_status' => 'active',
+        ]),
     ],
 ]);
 

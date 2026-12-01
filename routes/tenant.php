@@ -6,6 +6,7 @@ use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
+use App\Livewire\Tenant\Billing;
 use App\Livewire\Tenant\CampaignForm;
 use App\Livewire\Tenant\Campaigns;
 use App\Livewire\Tenant\OnboardingWizard;
@@ -53,6 +54,9 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
 
         // Public site content. Owner/Admin, checked in the component.
         Route::get('/site', SiteSettings::class)->name('tenant.site');
+
+        // FR-06 → FR-08: plan, Checkout, Customer Portal. Owners only, checked in the component.
+        Route::get('/billing', Billing::class)->name('tenant.billing');
     });
 });
 

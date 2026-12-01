@@ -8,10 +8,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Stripe\ApiRequestor;
+use Tests\Fixtures\FakeStripeClient;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->afterEach(fn () => ApiRequestor::setHttpClient(null))
     ->in('Feature');
 
 /**
@@ -102,6 +105,40 @@ function submitHtmlForm(string $pageUrl, array $values): TestResponse
     }
 
     return test()->post(html_entity_decode($form->getAttribute('action')), array_merge($fields, $values));
+}
+
+/**
+ * Route every Stripe API call of this test to a fake (see Tests\Fixtures\FakeStripeClient).
+ *
+ * @param  array<string, array<string, mixed>|callable(array<string, mixed>): array<string, mixed>>  $routes
+ */
+function fakeStripe(array $routes = []): FakeStripeClient
+{
+    config(['cashier.secret' => 'sk_test_fake', 'cashier.key' => 'pk_test_fake']);
+
+    $client = new FakeStripeClient($routes);
+    ApiRequestor::setHttpClient($client);
+
+    return $client;
+}
+
+/**
+ * Send a Stripe webhook event to the central domain, signed like Stripe signs it.
+ *
+ * @param  array<string, mixed>  $object  the event's data.object
+ */
+function stripeWebhook(string $type, array $object, ?string $secret = 'whsec_test'): TestResponse
+{
+    config(['cashier.webhook.secret' => 'whsec_test']);
+
+    $payload = (string) json_encode(['id' => 'evt_'.uniqid(), 'object' => 'event', 'type' => $type, 'data' => ['object' => $object]]);
+    $timestamp = time();
+    $signature = hash_hmac('sha256', "$timestamp.$payload", (string) $secret);
+
+    return test()->call('POST', 'http://amanah.test/stripe/webhook', server: [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_STRIPE_SIGNATURE' => "t=$timestamp,v1=$signature",
+    ], content: $payload);
 }
 
 /*

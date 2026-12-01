@@ -24,6 +24,9 @@ class DashboardController extends Controller
 
     private const MAX_CAMPAIGN_ALERTS = 4;
 
+    /** Owners are reminded this many days before the free trial ends. */
+    private const TRIAL_WARNING_DAYS = 3;
+
     public function __invoke(Request $request, TenantManager $tenants): View
     {
         $tenant = $tenants->current() ?? abort(404);
@@ -65,6 +68,10 @@ class DashboardController extends Controller
     private function alerts(Tenant $tenant, User $user, int $publishedCount, int $draftCount): array
     {
         $alerts = [];
+
+        if ($user->can('manageBilling', $tenant) && ($billing = $this->billingAlert($tenant)) !== null) {
+            $alerts[] = $billing;
+        }
 
         if ($user->can('manageCampaigns', $tenant)) {
             $ended = Campaign::query()->published()->whereNotNull('ends_at')->where('ends_at', '<', now())
@@ -125,6 +132,51 @@ class DashboardController extends Controller
         }
 
         return $alerts;
+    }
+
+    /**
+     * A failed payment, or a free trial that is about to end or has ended without a plan.
+     *
+     * @return array{tone: string, title: string, body: string, url: string, action: string}|null
+     */
+    private function billingAlert(Tenant $tenant): ?array
+    {
+        $subscription = $tenant->subscription();
+        $url = route('tenant.billing');
+
+        if ($subscription?->valid()) {
+            return $subscription->pastDue() ? [
+                'tone' => 'warning',
+                'title' => __('Your last payment failed'),
+                'body' => __('Update your card to keep your plan.'),
+                'url' => $url,
+                'action' => __('Open billing'),
+            ] : null;
+        }
+
+        if ($tenant->hasExpiredGenericTrial()) {
+            return [
+                'tone' => 'warning',
+                'title' => __('Your free trial has ended'),
+                'body' => __('Choose a plan to keep running your campaigns.'),
+                'url' => $url,
+                'action' => __('Choose a plan'),
+            ];
+        }
+
+        if ($tenant->onGenericTrial() && $tenant->trial_ends_at?->lte(now()->addDays(self::TRIAL_WARNING_DAYS))) {
+            $days = max(1, (int) ceil(now()->diffInDays($tenant->trial_ends_at)));
+
+            return [
+                'tone' => 'info',
+                'title' => trans_choice('Your free trial ends in :count day|Your free trial ends in :count days', $days),
+                'body' => __('Choose a plan now and you keep the remaining trial days.'),
+                'url' => $url,
+                'action' => __('Choose a plan'),
+            ];
+        }
+
+        return null;
     }
 
     /**

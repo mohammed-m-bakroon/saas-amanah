@@ -50,6 +50,17 @@ class TenantPolicy
     }
 
     /**
+     * Plan, payment method, invoices, cancelling (FR-06 → FR-08): Owners only, because
+     * it spends the charity's money.
+     */
+    public function manageBilling(User $user, Tenant $tenant): bool
+    {
+        return $this->tenants->id() === $tenant->id
+            && $user->isMemberOf($tenant)
+            && $user->hasRole(TenantRole::Owner->value);
+    }
+
+    /**
      * Owners may invite any role; Admins may not create Owners.
      */
     public function inviteAs(User $user, Tenant $tenant, TenantRole $role): bool

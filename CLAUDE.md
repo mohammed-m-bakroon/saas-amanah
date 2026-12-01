@@ -45,7 +45,36 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      `Tenant::brandTextColor()` picks dark/white text for the brand color by WCAG contrast → CSS var
      `--brand-on-primary`. Percent is shown as text next to `<x-progress-bar fill="...">` (light brand colors).
      No Donate button and no live polling yet: both come with donations in Week 6. Plan limits (FR-09) wait for billing.
-  - Weeks 3–4 (subscriptions) were **skipped for now**, not done: they need a Stripe test account + CLI + plan prices.
+- **Weeks 3–4 (subscriptions)** — `week-3/subscriptions` (built): Cashier 16 with **`Tenant` as the Billable**
+  (the charity pays). See "Billing" below. Still to do in later PRs: FR-09 plan limits, FR-10 past_due → read-only
+  after 7 days + daily scheduled check.
+
+## Billing (app/Domain/Billing)
+
+- Plans + placeholder prices (Starter $19 / Pro $49 / Enterprise $99, yearly = 10×) and limits in `config/billing.php`;
+  `Plan` value object. Stripe objects use **fixed ids, nothing in .env**: product `amanah_{plan}`, price lookup key
+  `amanah_{plan}_{monthly|yearly}`. `sail artisan billing:sync-plans` creates/updates them (changed amount → new price,
+  old one archived). `StripePrices` resolves lookup key → price id (cached 1 h).
+- FR-07: `RegisterCharity` sets `trial_ends_at` = 14 days (Cashier generic trial, no card). Trial limits = `trial_plan` (pro).
+- `Tenant::currentPlan()`: valid subscription → plan by Stripe product; generic trial → trial plan; else null.
+  `Cashier::keepPastDueSubscriptionsActive()` so past_due keeps the plan during the FR-10 grace period.
+- `App\Domain\Billing\Models\Subscription` extends Cashier's and uses `BelongsToTenant` (tenant_id, not user_id);
+  Cashier's migrations are not used (`2026_12_01_000000_create_billing_tables` replaces them; `tenants.stripe_customer_id`
+  was renamed `stripe_id`).
+- Webhooks: `Cashier::ignoreRoutes()`; `POST /stripe/webhook` on the **central domain only**, no session/CSRF
+  (bootstrap/app.php) → `Webhooks\StripeWebhookController` finds the charity by Stripe customer and runs Cashier's
+  handler inside `TenantManager::runAs()`; unknown customers are acknowledged and ignored. Signature checked when
+  `STRIPE_WEBHOOK_SECRET` is set.
+- `/billing` (`Tenant\Billing`, `TenantPolicy::manageBilling` = **Owners only**): status card, monthly/yearly toggle,
+  plan cards; choose → `StartCheckout` (Stripe Checkout, remaining trial days carried over); subscribed → Customer
+  Portal for change/cancel/card/invoices. Overview alerts the Owner 3 days before the trial ends, when it ended, and
+  on a failed payment.
+- Tests never hit Stripe: `fakeStripe([...routes])` (tests/Pest.php → `Tests\Fixtures\FakeStripeClient`, plugged into
+  stripe-php) runs the real Cashier code; `stripeWebhook($type, $object)` posts a correctly signed event.
+  stripe-php sends booleans as `'true'`/`'false'` strings.
+- Local Stripe: test keys in `.env`; Stripe CLI is in `~/.local/bin/stripe` (installed without sudo);
+  `stripe listen --forward-to http://lvh.me/stripe/webhook`. The Customer Portal must be saved once in the
+  Stripe dashboard (test mode) before "Manage subscription" works.
 
 ## Accounts (app/Domain/Accounts)
 

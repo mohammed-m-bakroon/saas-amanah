@@ -2,6 +2,7 @@
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Billing\Plan;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\SiteContent;
 use App\Models\User;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Cashier\Billable;
 
 /**
  * @property int $id
@@ -19,7 +21,9 @@ use Illuminate\Support\Facades\Storage;
  * @property string $subdomain
  * @property TenantStatus $status
  * @property string|null $plan
- * @property string|null $stripe_customer_id
+ * @property string|null $stripe_id Stripe customer (Cashier)
+ * @property string|null $pm_type
+ * @property string|null $pm_last_four
  * @property string|null $stripe_account_id
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $onboarded_at
@@ -27,6 +31,9 @@ use Illuminate\Support\Facades\Storage;
  */
 class Tenant extends Model
 {
+    /** The charity is Cashier's customer: it pays the subscription, not a user (FR-06). */
+    use Billable;
+
     /** @use HasFactory<TenantFactory> */
     use HasFactory;
 
@@ -78,6 +85,23 @@ class Tenant extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /**
+     * The plan whose limits apply now: the subscribed plan (also while a payment is
+     * past due, see FR-10), the trial plan during the free trial, otherwise none.
+     */
+    public function currentPlan(): ?Plan
+    {
+        $subscription = $this->subscription();
+
+        if ($subscription?->valid()) {
+            $product = $subscription->items->first()?->getAttribute('stripe_product');
+
+            return Plan::forProduct(is_string($product) ? $product : null);
+        }
+
+        return $this->onGenericTrial() ? Plan::find((string) config('billing.trial_plan')) : null;
     }
 
     public function isOnboarded(): bool
