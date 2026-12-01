@@ -1,4 +1,4 @@
-{{-- Form footer: buttons start-aligned under the last section (Filament-style), sticky so Save is always in reach. --}}
-<div {{ $attributes->class('sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-muted/95 px-4 py-3 backdrop-blur lg:-mx-8 lg:px-8') }}>
+{{-- Form footer (dashboard v3): a floating card under the last section, sticky so Save is always in reach. --}}
+<div {{ $attributes->class('sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-2xl bg-card/95 px-4 py-3 shadow-lg ring-1 ring-foreground/5 backdrop-blur') }}>
     {{ $slot }}
 </div>

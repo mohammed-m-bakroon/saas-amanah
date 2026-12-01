@@ -33,6 +33,20 @@
     --color-warning: #b45309;
     --color-warning-bg: #fffbeb;
     --color-ring: #0e7490;
+    --color-canvas: #f3f4f6;
+    --color-info: #1d4ed8;
+}
+
+/*
+ * Charity dashboard (dashboard v3): orange is the main color there, so active menu items, buttons,
+ * links and focus rings all follow it through the same utilities (bg-primary, text-primary…).
+ * #C2410C keeps white text at 5.18:1 (the Dribbble reference's brighter orange fails WCAG).
+ * Auth pages and the charity's public site keep the teal tokens above.
+ */
+.theme-dashboard {
+    --color-primary: #c2410c;
+    --color-primary-hover: #9a3412;
+    --color-ring: #c2410c;
 }
 
 @layer base {

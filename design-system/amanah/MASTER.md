@@ -30,6 +30,14 @@ Tailwind tokens in `resources/css/app.css` (`@theme`) — use `bg-primary`, `tex
 | `input` | `#64748B` | Form-control borders must reach 3:1 (WCAG 1.4.11); 4.76:1. `#A5F3FC` was 1.25:1 |
 | `destructive` | `#DC2626` | 4.83:1 on white |
 | `ring` | `#0E7490` | Global 3px `:focus-visible` outline |
+| `canvas` | `#F3F4F6` | Dashboard page background behind the floating white cards |
+| `info` | `#1D4ED8` | Edit row actions in tables (6.7:1 on white) |
+
+**Charity dashboard (v3):** the body has `.theme-dashboard`, which makes `primary` / `primary-hover` / `ring`
+orange (`#C2410C` / `#9A3412`) on dashboard pages only. Layout: grey `canvas`, floating white sidebar card,
+separate top-bar card, page content in white `rounded-2xl` cards, outlined status pills with a dot
+(`<x-badge>`), tables with a light header and coloured icon actions (info = edit, primary = state change,
+destructive = delete).
 
 - **Font:** IBM Plex Sans Arabic for both languages (Lexend / Source Sans 3 have no Arabic glyphs).
   Loaded from Bunny Fonts (GDPR-friendly Google Fonts mirror).

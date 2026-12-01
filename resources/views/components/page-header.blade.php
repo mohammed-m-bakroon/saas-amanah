@@ -24,9 +24,9 @@
                 </ol>
             </nav>
         @endif
-        <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{{ $title }}</h1>
+        <h1 class="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{{ $title }}</h1>
         @if ($description)
-            <p class="mt-1 text-muted-foreground">{{ $description }}</p>
+            <p class="mt-1 text-sm text-muted-foreground">{{ $description }}</p>
         @endif
     </div>
     @isset($actions)

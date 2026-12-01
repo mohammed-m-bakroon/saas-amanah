@@ -3,11 +3,11 @@
 @php
     use App\Domain\Campaigns\Enums\CampaignStatus;
 
-    $classes = match ($status) {
-        CampaignStatus::Draft => 'bg-muted text-foreground',
-        CampaignStatus::Published => 'bg-success-bg text-success',
-        CampaignStatus::Completed => 'bg-primary/10 text-primary-hover',
-        CampaignStatus::Archived => 'border border-border text-muted-foreground',
+    $color = match ($status) {
+        CampaignStatus::Draft => 'gray',
+        CampaignStatus::Published => 'success',
+        CampaignStatus::Completed => 'primary',
+        CampaignStatus::Archived => 'warning',
     };
 @endphp
-<span {{ $attributes->class(['inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold', $classes]) }}>{{ $status->label() }}</span>
+<x-badge :color="$color" {{ $attributes->class('shrink-0') }}>{{ $status->label() }}</x-badge>

@@ -9,17 +9,17 @@
     $initials = fn (string $name): string => collect(preg_split('/\s+/u', trim($name)) ?: [])->filter()->take(2)
         ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 
-    $tableCard = 'overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-foreground/5';
-    $th = 'px-4 py-3 text-start text-sm font-semibold text-foreground';
+    $tableCard = 'overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5';
+    $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
     $td = 'px-4 py-3 text-sm';
-    $rowAction = 'inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm font-medium transition-colors duration-150';
+    $rowAction = 'inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150';
 @endphp
 
 <div class="max-w-5xl space-y-8">
     <x-page-header :title="__('Team')" :description="__('Invite the people who run your charity and choose what each one can do.')" />
 
     @if ($status)
-        <p class="flex items-center gap-2 rounded-lg bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+        <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
             <x-icon name="check-circle" class="size-5" />{{ $status }}
         </p>
     @endif
@@ -82,8 +82,8 @@
         </div>
 
         <div class="overflow-x-auto border-t border-border">
-            <table class="w-full min-w-[40rem] divide-y divide-border">
-                <thead class="bg-muted/60">
+            <table class="w-full min-w-[40rem]">
+                <thead class="border-b border-border bg-canvas/70">
                     <tr>
                         <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Name') }}</th>
                         <th scope="col" class="{{ $th }}">{{ __('Role') }}</th>
@@ -94,7 +94,7 @@
                 <tbody class="divide-y divide-border">
                     @foreach ($this->members as $member)
                         @php($role = $this->roleOf($member))
-                        <tr class="transition-colors duration-75 hover:bg-muted/40" wire:key="member-{{ $member->id }}">
+                        <tr class="transition-colors duration-75 hover:bg-canvas/50" wire:key="member-{{ $member->id }}">
                             <td class="{{ $td }} sm:ps-6">
                                 <div class="flex items-center gap-3">
                                     <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary-hover" aria-hidden="true">{{ $initials($member->name) }}</span>
@@ -136,14 +136,14 @@
 
         @if ($this->invitations->isEmpty())
             <div class="flex flex-col items-center border-t border-border px-6 py-12 text-center">
-                <span class="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><x-icon name="envelope-open" class="size-6" /></span>
+                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-hover"><x-icon name="envelope-open" class="size-6" /></span>
                 <p class="mt-3 font-medium text-foreground">{{ __('No pending invitations.') }}</p>
                 <p class="mt-1 text-sm text-muted-foreground">{{ __('Invitations you send appear here until they are accepted.') }}</p>
             </div>
         @else
             <div class="overflow-x-auto border-t border-border">
-                <table class="w-full min-w-[40rem] divide-y divide-border">
-                    <thead class="bg-muted/60">
+                <table class="w-full min-w-[40rem]">
+                    <thead class="border-b border-border bg-canvas/70">
                         <tr>
                             <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Email') }}</th>
                             <th scope="col" class="{{ $th }}">{{ __('Role') }}</th>
@@ -153,7 +153,7 @@
                     </thead>
                     <tbody class="divide-y divide-border">
                         @foreach ($this->invitations as $invitation)
-                            <tr class="transition-colors duration-75 hover:bg-muted/40" wire:key="invitation-{{ $invitation->id }}">
+                            <tr class="transition-colors duration-75 hover:bg-canvas/50" wire:key="invitation-{{ $invitation->id }}">
                                 <td class="{{ $td }} font-medium text-foreground sm:ps-6" dir="ltr">{{ $invitation->email }}</td>
                                 <td class="{{ $td }}"><x-badge :color="$roleColor($invitation->role)">{{ $invitation->role->label() }}</x-badge></td>
                                 <td class="{{ $td }}">

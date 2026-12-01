@@ -26,14 +26,15 @@
         ], fn (array $item): bool => $item['show']),
     ]);
 
-    $navLink = 'relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150';
+    $navLink = 'flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150';
+    $iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors duration-150 hover:bg-canvas hover:text-foreground';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ \App\Support\Locale::direction($locale) }}">
 <head>
     @include('partials.head', ['pageTitle' => ($title ? $title.' · ' : '').$currentTenant->name])
 </head>
-<body class="min-h-screen bg-muted text-base leading-relaxed text-foreground antialiased"
+<body class="theme-dashboard min-h-screen bg-canvas text-base leading-relaxed text-foreground antialiased"
     data-debug="{{ config('app.debug') ? '1' : '0' }}"
     data-error-messages="{{ json_encode([
         403 => __('You do not have permission to do that.'),
@@ -50,26 +51,27 @@
     <div data-sidebar-backdrop hidden class="fixed inset-0 z-30 bg-foreground/40 lg:hidden"></div>
 
     <aside id="sidebar" data-sidebar aria-label="{{ __('Main menu') }}"
-        class="fixed inset-y-0 start-0 z-40 flex w-72 flex-col border-e border-border bg-card transition-transform duration-200
+        class="fixed inset-y-0 start-0 z-40 flex w-72 flex-col bg-card shadow-xl transition-transform duration-200
                max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full
-               max-lg:data-[open]:visible max-lg:data-[open]:translate-x-0">
-        <div class="flex h-16 shrink-0 items-center gap-3 border-b border-border px-5">
+               max-lg:data-[open]:visible max-lg:data-[open]:translate-x-0
+               lg:inset-y-4 lg:start-4 lg:w-64 lg:rounded-2xl lg:shadow-sm lg:ring-1 lg:ring-foreground/5">
+        <div class="flex h-20 shrink-0 items-center gap-3 px-5">
             @if ($currentTenant->logoUrl())
                 <img src="{{ $currentTenant->logoUrl() }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5">
             @else
                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary)] font-bold text-[var(--brand-on-primary)]" aria-hidden="true">{{ mb_substr($currentTenant->name, 0, 1) }}</span>
             @endif
-            <p class="min-w-0 flex-1 truncate font-bold text-foreground">{{ $currentTenant->name }}</p>
-            <button type="button" data-sidebar-close class="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden" aria-label="{{ __('Close menu') }}">
+            <p class="min-w-0 flex-1 truncate font-bold text-primary-hover">{{ $currentTenant->name }}</p>
+            <button type="button" data-sidebar-close class="{{ $iconButton }} lg:hidden" aria-label="{{ __('Close menu') }}">
                 <x-icon name="close" />
             </button>
         </div>
 
-        <div class="flex flex-1 flex-col overflow-y-auto px-4 py-4">
+        <div class="flex flex-1 flex-col overflow-y-auto px-4 pb-4">
             {{-- FR-05: tenant switcher, only for people in more than one charity. --}}
             @if ($myCharities->count() > 1)
                 <details class="relative mb-4">
-                    <summary class="flex min-h-11 list-none items-center justify-between gap-2 rounded-lg border border-border px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    <summary class="flex min-h-11 list-none items-center justify-between gap-2 rounded-xl bg-canvas px-3 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
                         {{ __('Switch charity') }}
                         <x-icon name="chevron-down" class="size-4" />
                     </summary>
@@ -79,7 +81,7 @@
                                 <a href="{{ $charity->url('dashboard') }}"
                                     @if ($currentTenant->is($charity)) aria-current="page" @endif
                                     @class([
-                                        'block px-4 py-3 text-sm hover:bg-muted',
+                                        'block px-4 py-3 text-sm hover:bg-canvas',
                                         'font-semibold text-primary' => $currentTenant->is($charity),
                                     ])>{{ $charity->name }}</a>
                             </li>
@@ -99,9 +101,9 @@
                                     <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
                                         @class([
                                             $navLink,
-                                            // Active: tinted background plus an accent bar on the start edge of the sidebar.
-                                            'bg-primary/10 font-semibold text-primary-hover before:absolute before:inset-y-2 before:-start-4 before:w-1 before:rounded-e-full before:bg-primary' => $active,
-                                            'text-muted-foreground hover:bg-muted hover:text-foreground' => ! $active,
+                                            // Active: a soft orange pill (dashboard v3).
+                                            'bg-primary/10 font-semibold text-primary-hover' => $active,
+                                            'text-muted-foreground hover:bg-canvas hover:text-foreground' => ! $active,
                                         ])>
                                         <x-icon :name="$item['icon']" />
                                         {{ $item['label'] }}
@@ -115,19 +117,19 @@
 
             <div class="mt-auto space-y-4 pt-6">
                 @if ($canManageCampaigns && ! request()->routeIs('tenant.campaigns.create'))
-                    <div class="rounded-xl bg-primary p-4 text-on-primary">
-                        <p class="font-semibold leading-snug">{{ __('Ready to start a new campaign?') }}</p>
-                        <p class="mt-1 text-sm opacity-90">{{ __('Write it in both languages and publish when you are ready.') }}</p>
-                        <a href="{{ route('tenant.campaigns.create') }}" class="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-card px-3 text-sm font-semibold text-primary-hover transition-colors duration-150 hover:bg-muted focus-visible:outline-white">
+                    <div class="rounded-xl bg-canvas p-4">
+                        <p class="font-semibold leading-snug text-foreground">{{ __('Ready to start a new campaign?') }}</p>
+                        <p class="mt-1 text-sm text-muted-foreground">{{ __('Write it in both languages and publish when you are ready.') }}</p>
+                        <a href="{{ route('tenant.campaigns.create') }}" class="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                             <x-icon name="plus" class="size-4" />
                             {{ __('New campaign') }}
                         </a>
                     </div>
                 @endif
 
-                <ul class="space-y-1 border-t border-border pt-4">
+                <ul class="space-y-1 border-t border-border pt-3">
                     <li>
-                        <a href="{{ $currentTenant->url() }}" class="{{ $navLink }} text-muted-foreground hover:bg-muted hover:text-foreground">
+                        <a href="{{ $currentTenant->url() }}" class="{{ $navLink }} text-muted-foreground hover:bg-canvas hover:text-foreground">
                             <x-icon name="external" class="rtl:-scale-x-100" />
                             {{ __('View public site') }}
                         </a>
@@ -135,7 +137,7 @@
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="{{ $navLink }} w-full text-muted-foreground hover:bg-muted hover:text-foreground">
+                            <button type="submit" class="{{ $navLink }} w-full text-muted-foreground hover:bg-canvas hover:text-foreground">
                                 <x-icon name="logout" class="rtl:-scale-x-100" />
                                 {{ __('Log out') }}
                             </button>
@@ -147,42 +149,48 @@
     </aside>
 
     <div class="lg:ps-72">
-        <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-card px-4 lg:px-8">
-            <button type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false"
-                class="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-muted lg:hidden" aria-label="{{ __('Open menu') }}">
-                <x-icon name="menu" class="size-6" />
-            </button>
+        {{-- Top bar: its own floating card (dashboard v3); the canvas strip above it hides content scrolling under it. --}}
+        <div class="sticky top-0 z-20 bg-canvas px-4 pt-4 lg:pe-4 lg:ps-0">
+            <header class="flex h-16 items-center gap-3 rounded-2xl bg-card px-3 shadow-sm ring-1 ring-foreground/5 sm:px-4">
+                <button type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false"
+                    class="{{ $iconButton }} text-foreground lg:hidden" aria-label="{{ __('Open menu') }}">
+                    <x-icon name="menu" class="size-6" />
+                </button>
 
-            @if ($canSeeCampaigns)
-                <form method="GET" action="{{ route('tenant.campaigns') }}" role="search" class="relative w-full max-w-sm">
-                    <label for="global-search" class="sr-only">{{ __('Search campaigns') }}</label>
-                    <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <input id="global-search" type="search" name="search" value="{{ request()->routeIs('tenant.campaigns') ? request('search') : '' }}"
-                        placeholder="{{ __('Search campaigns…') }}" autocomplete="off"
-                        class="block min-h-11 w-full rounded-lg border border-input bg-muted/60 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground">
-                </form>
-            @endif
+                @if ($canSeeCampaigns)
+                    <form method="GET" action="{{ route('tenant.campaigns') }}" role="search" class="relative w-full max-w-xs">
+                        <label for="global-search" class="sr-only">{{ __('Search campaigns') }}</label>
+                        <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <input id="global-search" type="search" name="search" value="{{ request()->routeIs('tenant.campaigns') ? request('search') : '' }}"
+                            placeholder="{{ __('Search campaigns…') }}" autocomplete="off"
+                            class="block min-h-11 w-full rounded-xl border-0 bg-canvas pe-3 ps-9 text-sm text-foreground ring-1 ring-transparent placeholder:text-muted-foreground focus:bg-card focus:ring-input">
+                    </form>
+                @endif
 
-            <div class="ms-auto flex shrink-0 items-center gap-4">
-                <nav class="hidden text-sm sm:block" aria-label="{{ __('Language') }}">
-                    @foreach (\App\Support\Locale::supported() as $code => $nativeName)
-                        @if ($code !== $locale)
-                            <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}" class="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground">{{ $nativeName }}</a>
-                        @endif
-                    @endforeach
-                </nav>
+                <div class="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
+                    <nav class="hidden sm:block" aria-label="{{ __('Language') }}">
+                        @foreach (\App\Support\Locale::supported() as $code => $nativeName)
+                            @if ($code !== $locale)
+                                <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}"
+                                    class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground ring-1 ring-border transition-colors duration-150 hover:bg-canvas hover:text-foreground">
+                                    <x-icon name="globe" class="size-4" />{{ $nativeName }}
+                                </a>
+                            @endif
+                        @endforeach
+                    </nav>
 
-                <div class="flex items-center gap-3 border-s border-border ps-4">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ $initials }}</span>
-                    <div class="hidden min-w-0 leading-tight md:block">
-                        <p class="text-xs text-muted-foreground">{{ $role?->label() ?? '—' }}</p>
-                        <p class="max-w-40 truncate text-sm font-semibold text-foreground">{{ $user->name }}</p>
+                    <div class="flex items-center gap-3 border-s border-border ps-3">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ $initials }}</span>
+                        <div class="hidden min-w-0 leading-tight md:block">
+                            <p class="max-w-40 truncate text-sm font-semibold text-foreground">{{ $user->name }}</p>
+                            <p class="text-xs text-muted-foreground">{{ $role?->label() ?? '—' }}</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </header>
+            </header>
+        </div>
 
-        <main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 focus:outline-none lg:px-8">
+        <main id="main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-6 focus:outline-none lg:pe-4 lg:ps-0">
             {{ $slot }}
         </main>
     </div>

@@ -25,19 +25,19 @@
     </x-page-header>
 
     @if ($justSubscribed && ! $hasSubscription)
-        <p class="flex items-center gap-2 rounded-lg bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+        <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
             <x-icon name="check-circle" class="size-5" />{{ __('Thank you! Your payment went through. Your plan appears here in a moment — refresh the page if it does not.') }}
         </p>
     @endif
 
     @if ($error)
-        <p class="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
+        <p class="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
             <x-icon name="warning" class="size-5" />{{ $error }}
         </p>
     @endif
 
     {{-- Where the charity stands --}}
-    <section class="flex items-start gap-4 rounded-xl p-5 ring-1 {{ $toneClasses[$summary['tone']] }}" aria-labelledby="billing-status">
+    <section class="flex items-start gap-4 rounded-2xl p-5 ring-1 {{ $toneClasses[$summary['tone']] }}" aria-labelledby="billing-status">
         <x-icon :name="$summary['icon']" class="mt-0.5 size-6 shrink-0" />
         <div>
             <h2 id="billing-status" class="font-semibold">{{ $summary['title'] }}</h2>
@@ -53,13 +53,13 @@
                 <p class="text-sm text-muted-foreground">{{ __('Every plan includes your donation site, Arabic and English, and unlimited donors.') }}</p>
             </div>
 
-            <div class="inline-flex rounded-lg bg-card p-1 shadow-sm ring-1 ring-foreground/5" role="radiogroup" aria-label="{{ __('Billing period') }}">
+            <div class="inline-flex rounded-xl bg-card p-1 ring-1 ring-foreground/5" role="radiogroup" aria-label="{{ __('Billing period') }}">
                 @foreach (\App\Domain\Billing\Enums\BillingInterval::cases() as $option)
                     @php($checked = $selectedInterval === $option)
                     <button type="button" role="radio" aria-checked="{{ $checked ? 'true' : 'false' }}"
                         wire:click="$set('interval', '{{ $option->value }}')"
                         @class([
-                            'inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-150',
+                            'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors duration-150',
                             'bg-primary text-on-primary' => $checked,
                             'text-muted-foreground hover:text-foreground' => ! $checked,
                         ])>
@@ -78,7 +78,7 @@
             @foreach ($plans as $plan)
                 @php($isCurrent = $currentPlan?->key === $plan->key && $hasSubscription)
                 <li wire:key="plan-{{ $plan->key }}" @class([
-                    'flex flex-col rounded-xl bg-card p-6 shadow-sm',
+                    'flex flex-col rounded-2xl bg-card p-6',
                     'ring-2 ring-primary' => $isCurrent,
                     'ring-1 ring-foreground/5' => ! $isCurrent,
                 ])>
