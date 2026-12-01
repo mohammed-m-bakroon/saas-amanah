@@ -35,6 +35,10 @@ it('takes a new charity from registration to its dashboard', function () {
     $user = User::where('email', 'aisha@example.com')->sole();
     $tenant = Tenant::where('subdomain', 'fajr')->sole();
 
+    // FR-07: the free trial starts at sign-up, no card needed.
+    expect($tenant->onGenericTrial())->toBeTrue()
+        ->and((int) round(now()->diffInDays($tenant->trial_ends_at)))->toBe(14);
+
     // 2. Pending until verified: the dashboard is not reachable yet.
     $this->actingAs($user)->get('http://fajr.amanah.test/dashboard')
         ->assertRedirect('http://amanah.test/email/verify');

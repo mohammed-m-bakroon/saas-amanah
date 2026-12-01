@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Webhooks\StripeWebhookController;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
@@ -27,6 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware(['web', ResolveTenant::class, SetLocale::class])
                 ->domain('{subdomain}.'.$central)
                 ->group(base_path('routes/tenant.php'));
+
+            // Stripe webhooks: central domain only, no session or CSRF (the Stripe signature is checked).
+            Route::domain($central)
+                ->post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])
+                ->name('stripe.webhook');
 
             // Language switcher on any host (central or charity).
             Route::middleware('web')

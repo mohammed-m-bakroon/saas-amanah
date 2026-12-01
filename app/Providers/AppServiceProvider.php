@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Accounts\Listeners\ActivateTenantsOnVerification;
+use App\Domain\Billing\Models\Subscription;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\ResolveTenant;
@@ -13,17 +14,25 @@ use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Cashier\Cashier;
 use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // The webhook route is registered on the central domain in bootstrap/app.php.
+        Cashier::ignoreRoutes();
     }
 
     public function boot(): void
     {
+        // The charity is the billable customer; subscriptions are tenant-scoped.
+        Cashier::useCustomerModel(Tenant::class);
+        Cashier::useSubscriptionModel(Subscription::class);
+        // A failed payment keeps the plan during the grace period (FR-10).
+        Cashier::keepPastDueSubscriptionsActive();
+
         Event::listen(Verified::class, ActivateTenantsOnVerification::class);
 
         // Models outside app/Models are not auto-discovered.

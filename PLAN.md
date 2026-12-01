@@ -74,10 +74,10 @@ Money: always integer minor units (halalas/cents).
 
 ## Weeks 3–4 — Subscriptions (FR-06 → FR-10) — hardest part
 
-- [ ] Install Cashier; `Tenant` is the Billable model
-- [ ] FR-06 Plans in config: Starter / Pro / Enterprise, monthly + yearly Stripe prices (prices = open decision)
-- [ ] FR-07 14-day trial without card (`trial_ends_at` on tenant, generic trial)
-- [ ] FR-08 Upgrade / downgrade / cancel via Stripe Customer Portal
+- [x] Install Cashier; `Tenant` is the Billable model
+- [x] FR-06 Plans in config: Starter / Pro / Enterprise, monthly + yearly Stripe prices (placeholder prices for now)
+- [x] FR-07 14-day trial without card (`trial_ends_at` on tenant, generic trial)
+- [x] FR-08 Upgrade / downgrade / cancel via Stripe Customer Portal
 - [ ] FR-09 Plan limits (active campaigns, team members) — single `PlanLimits` service + middleware/policy checks
 - [ ] FR-10 `invoice.payment_failed` → `past_due` + notification emails; after 7 days → **read-only mode** (middleware blocks writes, data kept); `invoice.paid` restores
 - [ ] Scheduled command: daily check of grace periods / expired trials
