@@ -7,6 +7,7 @@ use App\Domain\Billing\PlanLimits;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Exceptions\InvalidCampaignTransition;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use Illuminate\Contracts\View\View;
@@ -69,6 +70,7 @@ class Campaigns extends Component
             ->values();
     }
 
+    #[AllowedWhenReadOnly]
     public function clearSearch(): void
     {
         $this->search = '';

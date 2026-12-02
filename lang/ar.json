@@ -342,5 +342,20 @@
     "Completed and archived campaigns do not count": "الحملات المكتملة والمؤرشفة لا تُحتسب",
     "Your team is full.": "فريقك مكتمل.",
     "See plans": "عرض الخطط",
-    "That is everyone your plan has room for right now.": "هذا أقصى عدد تسمح به خطتك حاليًا."
+    "That is everyone your plan has room for right now.": "هذا أقصى عدد تسمح به خطتك حاليًا.",
+    "The payment for your plan is still missing after :days days.": "ما زالت دفعة خطتك غير مسددة بعد :days أيام.",
+    "Your charity has no plan: the free trial or the subscription has ended.": "ليس لدى جمعيتك خطة: انتهت الفترة التجريبية المجانية أو الاشتراك.",
+    ":charity is now read-only": ":charity أصبحت الآن للقراءة فقط",
+    "Your team can still sign in and see everything, but changes are paused. Nothing is deleted.": "ما زال بإمكان فريقك تسجيل الدخول ورؤية كل شيء، لكن التعديلات متوقفة مؤقتًا. لم يُحذف أي شيء.",
+    "Update payment": "تحديث الدفع",
+    "Everything works again as soon as the plan is paid.": "يعود كل شيء للعمل فور سداد الخطة.",
+    "Payment failed for :charity": "فشل الدفع لجمعية :charity",
+    "We could not take the payment for your :plan plan.": "لم نتمكن من تحصيل دفعة خطة :plan.",
+    "We could not take the payment for your plan.": "لم نتمكن من تحصيل دفعة خطتك.",
+    "Please update your card before :date. After that your charity becomes read-only until the plan is paid. Nothing is deleted.": "يرجى تحديث بطاقتك قبل :date. بعد ذلك تصبح جمعيتك للقراءة فقط حتى تُسدَّد الخطة. لن يُحذف أي شيء.",
+    "Your charity is read-only, so changes are paused. The Owner can reactivate it from Billing.": "جمعيتك للقراءة فقط، لذا التعديلات متوقفة مؤقتًا. يمكن للمالك إعادة تفعيلها من صفحة الفوترة.",
+    "Your charity is read-only": "جمعيتك للقراءة فقط",
+    "Your team can still see everything, but changes are paused until the plan is paid. Nothing is deleted.": "ما زال فريقك يرى كل شيء، لكن التعديلات متوقفة حتى تُسدَّد الخطة. لم يُحذف أي شيء.",
+    "Reactivate in Billing": "إعادة التفعيل من الفوترة",
+    "Only the charity Owner can reactivate it.": "وحده مالك الجمعية يمكنه إعادة تفعيلها."
 }

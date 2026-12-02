@@ -39,6 +39,7 @@
     data-error-messages="{{ json_encode([
         403 => __('You do not have permission to do that.'),
         404 => __('This page is no longer available. Please refresh it.'),
+        423 => __('Your charity is read-only, so changes are paused. The Owner can reactivate it from Billing.'),
         429 => __('Too many requests. Please wait a moment and try again.'),
         'default' => __('Something went wrong. Please try again.'),
         'close' => __('Close'),
@@ -191,6 +192,28 @@
         </div>
 
         <main id="main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-6 focus:outline-none lg:pe-4 lg:ps-0">
+            {{-- FR-10: everything stays visible, changes are refused (ReadOnlyGuard). --}}
+            @if ($currentTenant->isReadOnly())
+                <div class="mb-6 flex flex-wrap items-start gap-3 rounded-2xl bg-destructive/5 p-4 ring-1 ring-destructive/25" role="status">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><x-icon name="warning" /></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold text-destructive">{{ __('Your charity is read-only') }}</p>
+                        <p class="mt-0.5 text-sm text-foreground">
+                            {{ __('Your team can still see everything, but changes are paused until the plan is paid. Nothing is deleted.') }}
+                        </p>
+                    </div>
+                    @can('manageBilling', $currentTenant)
+                        @unless (request()->routeIs('tenant.billing'))
+                            <a href="{{ route('tenant.billing') }}" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                                <x-icon name="credit-card" class="size-5" />{{ __('Reactivate in Billing') }}
+                            </a>
+                        @endunless
+                    @else
+                        <p class="text-sm text-muted-foreground sm:self-center">{{ __('Only the charity Owner can reactivate it.') }}</p>
+                    @endcan
+                </div>
+            @endif
+
             {{ $slot }}
         </main>
     </div>

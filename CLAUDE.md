@@ -46,8 +46,8 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      `--brand-on-primary`. Percent is shown as text next to `<x-progress-bar fill="...">` (light brand colors).
      No Donate button and no live polling yet: both come with donations in Week 6. Plan limits (FR-09) wait for billing.
 - **Weeks 3–4 (subscriptions)** — `week-3/subscriptions` (built): Cashier 16 with **`Tenant` as the Billable**
-  (the charity pays). See "Billing" below. `week-3/plan-limits` (built): FR-09. Still to do: FR-10 past_due →
-  read-only after 7 days + daily scheduled check.
+  (the charity pays). See "Billing" below. `week-3/plan-limits` (merged): FR-09. `week-4/read-only` (built): FR-10 →
+  Weeks 3–4 done.
 
 ## Billing (app/Domain/Billing)
 
@@ -76,6 +76,17 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   `PlanLimitReached` (translated). `/billing` shows "Plan usage". `TenantFactory` gives new tenants a 14-day trial
   (= Pro limits) like `RegisterCharity`; use `->withoutPlan()` for a charity with no plan. `subscribeTenant($t, 'amanah_starter')`
   in tests/Pest.php gives a local subscription.
+- FR-10 read-only mode (`TenantStatus::ReadOnly`): `Billing\Actions\SyncTenantAccess` decides the status —
+  payment missing longer than `billing.grace_days` (7, counted from `tenants.past_due_at`, set/cleared from the
+  subscription status past_due/unpaid) → read-only (`ReadOnlyReason::Payment`); **no plan** (trial ended or
+  subscription ended) → read-only right away (`NoPlan`); otherwise active. Owners get `CharityIsReadOnly` once.
+  Runs after **every Stripe webhook** (so paying lifts it at once) and daily via `billing:check-access`
+  (routes/console.php, 03:00). `invoice.payment_failed` (subscription invoices) emails Owners `PaymentFailed` on every
+  attempt. Pending/suspended charities are never touched.
+- Blocking: `Tenancy\ReadOnlyGuard` hooks Livewire `call` and answers **423** for every action while the bound charity
+  is read-only, except components/methods marked `#[AllowedWhenReadOnly]` (Billing, `addRow`, `clearSearch`…) and
+  Livewire's `$`/`_` helpers. Pages still render; the layout shows a banner; livewire-errors.js shows the 423 text.
+  **New Livewire write actions are blocked automatically; mark only actions that store nothing (or billing).**
 - Tests never hit Stripe: `fakeStripe([...routes])` (tests/Pest.php → `Tests\Fixtures\FakeStripeClient`, plugged into
   stripe-php) runs the real Cashier code; `stripeWebhook($type, $object)` posts a correctly signed event.
   stripe-php sends booleans as `'true'`/`'false'` strings.
