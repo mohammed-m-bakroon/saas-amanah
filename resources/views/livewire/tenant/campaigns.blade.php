@@ -1,115 +1,155 @@
 @php
     use App\Domain\Campaigns\Enums\CampaignStatus;
     use App\Support\Money;
+    use Illuminate\Support\Number;
 
     $canManage = auth()->user()->can('manageCampaigns', $this->tenant);
-    $link = 'inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-2';
+    $locale = app()->getLocale();
+    $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
+    $td = 'px-4 py-3 text-sm';
+    // Icon-only row actions: the aria-label is the name, the title shows it on hover.
+    $iconAction = 'inline-flex size-11 items-center justify-center rounded-lg transition-colors duration-150';
 @endphp
 
-<div class="space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-2xl font-bold text-foreground">{{ __('Campaigns') }}</h1>
-        @if ($canManage)
-            <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
-                <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
-                </svg>
-                {{ __('New campaign') }}
-            </a>
-        @endif
-    </div>
-
+<div class="space-y-4">
     <div aria-live="polite">
         @if ($status)
-            <p class="rounded-md border border-success/20 bg-success-bg p-3 text-sm text-success" role="status">{{ $status }}</p>
+            <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+                <x-icon name="check-circle" class="size-5" />{{ $status }}
+            </p>
         @endif
         @if ($error)
-            <p class="rounded-md border border-destructive/30 bg-card p-3 text-sm text-destructive" role="alert">{{ $error }}</p>
+            <p class="flex items-center gap-2 rounded-xl bg-card p-3 text-sm font-medium text-destructive ring-1 ring-destructive/30" role="alert">
+                <x-icon name="warning" class="size-5" />{{ $error }}
+            </p>
         @endif
     </div>
 
-    @if (trim($search) !== '')
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2">
-            <p class="text-sm text-foreground" role="status">
-                {{ trans_choice(':count campaign matches “:search”.|:count campaigns match “:search”.', $this->campaigns->count(), ['search' => trim($search)]) }}
-            </p>
-            <button type="button" wire:click="clearSearch" class="{{ $link }} text-primary hover:text-primary-hover">{{ __('Clear search') }}</button>
-        </div>
-    @endif
+    <section class="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5" aria-labelledby="campaigns-heading">
+        <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-5">
+            <div>
+                <h1 id="campaigns-heading" class="text-xl font-bold text-foreground">{{ __('Campaigns') }}</h1>
+                <p class="mt-0.5 text-sm text-muted-foreground">{{ __('Plan and follow your fundraising campaigns.') }}</p>
+            </div>
 
-    @if ($this->campaigns->isEmpty() && trim($search) !== '')
-        <div class="rounded-lg border border-dashed border-input bg-card p-10 text-center">
-            <h2 class="text-lg font-semibold text-foreground">{{ __('No campaigns match your search') }}</h2>
-            <p class="mt-1 text-muted-foreground">{{ __('Try another word, in Arabic or English.') }}</p>
+            <div class="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+                <div class="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+                    <label for="campaign-search" class="sr-only">{{ __('Search campaigns') }}</label>
+                    <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <input id="campaign-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search campaigns…') }}" autocomplete="off"
+                        class="block min-h-11 w-full rounded-lg border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
+                </div>
+                @if ($canManage)
+                    <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                        <x-icon name="plus" class="size-5" />
+                        {{ __('New campaign') }}
+                    </a>
+                @endif
+            </div>
         </div>
-    @elseif ($this->campaigns->isEmpty())
-        <div class="rounded-lg border border-dashed border-input bg-card p-10 text-center">
-            <h2 class="text-lg font-semibold text-foreground">{{ __('No campaigns yet') }}</h2>
-            <p class="mt-1 text-muted-foreground">
-                {{ $canManage ? __('Create your first campaign to start collecting donations.') : __('Your charity has not created any campaigns yet.') }}
-            </p>
-        </div>
-    @else
-        <ul class="space-y-4">
-            @foreach ($this->campaigns as $campaign)
-                <li wire:key="campaign-{{ $campaign->id }}" class="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 shadow-sm sm:flex-row">
-                    @if ($campaign->imageUrl())
-                        <img src="{{ $campaign->imageUrl() }}" alt="" loading="lazy" class="aspect-video w-full shrink-0 rounded-md bg-muted object-cover sm:w-40">
-                    @else
-                        <div class="hidden aspect-video w-40 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground sm:flex" aria-hidden="true">
-                            <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.16-5.16a2.25 2.25 0 0 1 3.18 0l5.16 5.16m-1.5-1.5 1.41-1.41a2.25 2.25 0 0 1 3.18 0l2.91 2.91M3.75 21h16.5A1.5 1.5 0 0 0 21.75 19.5V4.5A1.5 1.5 0 0 0 20.25 3H3.75A1.5 1.5 0 0 0 2.25 4.5v15A1.5 1.5 0 0 0 3.75 21Z" />
-                            </svg>
-                        </div>
-                    @endif
 
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-start justify-between gap-2">
-                            <h2 class="text-lg font-semibold text-foreground">{{ $campaign->title }}</h2>
-                            <x-campaign-status :status="$campaign->status" />
-                        </div>
+        @if (trim($search) !== '')
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-canvas/60 px-4 py-2 sm:px-6">
+                <p class="text-sm text-foreground" role="status">
+                    {{ trans_choice(':count campaign matches “:search”.|:count campaigns match “:search”.', $this->campaigns->count(), ['search' => trim($search)]) }}
+                </p>
+                <button type="button" wire:click="clearSearch" class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Clear search') }}</button>
+            </div>
+        @endif
 
-                        <x-progress-bar class="mt-3" :value="$campaign->progressPercent()" :label="__('Donations raised')" />
-                        <p class="mt-2 text-sm text-muted-foreground">
-                            {{ __(':raised raised of :goal', [
-                                'raised' => Money::format($campaign->raised_amount, $campaign->currency),
-                                'goal' => Money::format($campaign->goal_amount, $campaign->currency),
-                            ]) }}
-                            @if ($campaign->ends_at)
-                                · {{ __('Ends :date', ['date' => $campaign->ends_at->translatedFormat('j F Y')]) }}
+        @if ($this->campaigns->isEmpty())
+            <div class="flex flex-col items-center border-t border-border px-6 py-16 text-center">
+                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-hover"><x-icon name="megaphone" class="size-6" /></span>
+                @if (trim($search) !== '')
+                    <h2 class="mt-3 font-semibold text-foreground">{{ __('No campaigns match your search') }}</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">{{ __('Try another word, in Arabic or English.') }}</p>
+                @else
+                    <h2 class="mt-3 font-semibold text-foreground">{{ __('No campaigns yet') }}</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        {{ $canManage ? __('Create your first campaign to start collecting donations.') : __('Your charity has not created any campaigns yet.') }}
+                    </p>
+                @endif
+            </div>
+        @else
+            <div class="overflow-x-auto border-t border-border">
+                <table class="w-full min-w-[48rem]">
+                    <thead class="border-b border-border bg-canvas/70">
+                        <tr>
+                            <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Campaign') }}</th>
+                            <th scope="col" class="{{ $th }}">{{ __('Status') }}</th>
+                            <th scope="col" class="{{ $th }} w-56">{{ __('Raised') }}</th>
+                            <th scope="col" class="{{ $th }}">{{ __('End date') }}</th>
+                            @if ($canManage)
+                                <th scope="col" class="{{ $th }} text-end sm:pe-6">{{ __('Actions') }}</th>
                             @endif
-                        </p>
-
-                        @if ($canManage)
-                            <div class="mt-2 flex flex-wrap items-center gap-x-4">
-                                @if ($campaign->status->isEditable())
-                                    <a href="{{ route('tenant.campaigns.edit', $campaign) }}" class="{{ $link }} text-primary hover:text-primary-hover">{{ __('Edit') }}</a>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                        @foreach ($this->campaigns as $campaign)
+                            <tr wire:key="campaign-{{ $campaign->id }}" class="transition-colors duration-75 hover:bg-canvas/50">
+                                <td class="{{ $td }} sm:ps-6">
+                                    <div class="flex items-center gap-3">
+                                        @if ($campaign->imageUrl())
+                                            <img src="{{ $campaign->imageUrl() }}" alt="" width="56" height="40" loading="lazy" class="h-10 w-14 shrink-0 rounded-lg bg-muted object-cover">
+                                        @else
+                                            <span class="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-canvas text-muted-foreground" aria-hidden="true"><x-icon name="photo" /></span>
+                                        @endif
+                                        <p class="min-w-0 max-w-xs truncate font-medium text-foreground">{{ $campaign->title }}</p>
+                                    </div>
+                                </td>
+                                <td class="{{ $td }}"><x-campaign-status :status="$campaign->status" /></td>
+                                <td class="{{ $td }}">
+                                    <div class="flex items-center gap-2">
+                                        <x-progress-bar class="h-1.5" :value="$campaign->progressPercent()" :label="__('Donations raised')" />
+                                        <span class="w-10 shrink-0 text-end text-xs text-muted-foreground">{{ Number::percentage($campaign->progressPercent(), locale: $locale) }}</span>
+                                    </div>
+                                    <p class="mt-1 text-xs text-muted-foreground">
+                                        {{ __(':raised raised of :goal', [
+                                            'raised' => Money::format($campaign->raised_amount, $campaign->currency),
+                                            'goal' => Money::format($campaign->goal_amount, $campaign->currency),
+                                        ]) }}
+                                    </p>
+                                </td>
+                                <td class="{{ $td }} whitespace-nowrap text-muted-foreground">{{ $campaign->ends_at?->translatedFormat('j M Y') ?? '—' }}</td>
+                                @if ($canManage)
+                                    <td class="{{ $td }} sm:pe-6">
+                                        <div class="flex justify-end gap-1">
+                                            @if ($campaign->status->isEditable())
+                                                <a href="{{ route('tenant.campaigns.edit', $campaign) }}" class="{{ $iconAction }} text-info hover:bg-info/10"
+                                                    aria-label="{{ __('Edit') }}" title="{{ __('Edit') }}"><x-icon name="pencil" class="size-4" /></a>
+                                            @endif
+                                            @switch($campaign->status)
+                                                @case(CampaignStatus::Draft)
+                                                    <button type="button" wire:click="publish({{ $campaign->id }})"
+                                                        wire:confirm="{{ __('Publish this campaign? It will be visible to the public.') }}"
+                                                        class="{{ $iconAction }} text-primary hover:bg-primary/10"
+                                                        aria-label="{{ __('Publish') }}" title="{{ __('Publish') }}"><x-icon name="paper-airplane" class="size-4 rtl:-scale-x-100" /></button>
+                                                    <button type="button" wire:click="delete({{ $campaign->id }})"
+                                                        wire:confirm="{{ __('Delete this draft? This cannot be undone.') }}"
+                                                        class="{{ $iconAction }} text-destructive hover:bg-destructive/10"
+                                                        aria-label="{{ __('Delete') }}" title="{{ __('Delete') }}"><x-icon name="trash" class="size-4" /></button>
+                                                    @break
+                                                @case(CampaignStatus::Published)
+                                                    <button type="button" wire:click="complete({{ $campaign->id }})"
+                                                        wire:confirm="{{ __('Mark this campaign as completed? It will stop accepting donations.') }}"
+                                                        class="{{ $iconAction }} text-primary hover:bg-primary/10"
+                                                        aria-label="{{ __('Mark as completed') }}" title="{{ __('Mark as completed') }}"><x-icon name="flag" class="size-4" /></button>
+                                                    @break
+                                                @case(CampaignStatus::Completed)
+                                                    <button type="button" wire:click="archive({{ $campaign->id }})"
+                                                        wire:confirm="{{ __('Archive this campaign?') }}"
+                                                        class="{{ $iconAction }} text-muted-foreground hover:bg-canvas hover:text-foreground"
+                                                        aria-label="{{ __('Archive') }}" title="{{ __('Archive') }}"><x-icon name="archive-box" class="size-4" /></button>
+                                                    @break
+                                            @endswitch
+                                        </div>
+                                    </td>
                                 @endif
-                                @switch($campaign->status)
-                                    @case(CampaignStatus::Draft)
-                                        <button type="button" wire:click="publish({{ $campaign->id }})"
-                                            wire:confirm="{{ __('Publish this campaign? It will be visible to the public.') }}"
-                                            class="{{ $link }} text-primary hover:text-primary-hover">{{ __('Publish') }}</button>
-                                        <button type="button" wire:click="delete({{ $campaign->id }})"
-                                            wire:confirm="{{ __('Delete this draft? This cannot be undone.') }}"
-                                            class="{{ $link }} text-destructive">{{ __('Delete') }}</button>
-                                        @break
-                                    @case(CampaignStatus::Published)
-                                        <button type="button" wire:click="complete({{ $campaign->id }})"
-                                            wire:confirm="{{ __('Mark this campaign as completed? It will stop accepting donations.') }}"
-                                            class="{{ $link }} text-primary hover:text-primary-hover">{{ __('Mark as completed') }}</button>
-                                        @break
-                                    @case(CampaignStatus::Completed)
-                                        <button type="button" wire:click="archive({{ $campaign->id }})"
-                                            wire:confirm="{{ __('Archive this campaign?') }}"
-                                            class="{{ $link }} text-muted-foreground hover:text-foreground">{{ __('Archive') }}</button>
-                                        @break
-                                @endswitch
-                            </div>
-                        @endif
-                    </div>
-                </li>
-            @endforeach
-        </ul>
-    @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
 </div>

@@ -24,17 +24,17 @@
                 : __('People who run this charity'),
         ],
     ];
-    $card = 'rounded-xl border border-border bg-card';
+    $card = 'rounded-2xl bg-card ring-1 ring-foreground/5';
     $sectionLink = 'inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover';
 @endphp
 <x-layouts.dashboard :title="__('Overview')">
     @if (session('status'))
-        <p class="mb-6 rounded-md border border-success/20 bg-success-bg p-3 text-sm text-success" role="status">{{ session('status') }}</p>
+        <p class="mb-6 rounded-xl border border-success/20 bg-success-bg p-3 text-sm text-success" role="status">{{ session('status') }}</p>
     @endif
 
     <div>
-        <h1 class="text-2xl font-bold text-foreground">{{ __('Overview') }}</h1>
-        <p class="mt-1 text-muted-foreground">{{ __('Welcome back, :name.', ['name' => auth()->user()->name]) }}</p>
+        <h1 class="text-xl font-bold text-foreground sm:text-2xl">{{ __('Overview') }}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ __('Welcome back, :name.', ['name' => auth()->user()->name]) }}</p>
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
@@ -47,17 +47,17 @@
                                 <dt class="text-sm text-muted-foreground">{{ $stat['label'] }}</dt>
                                 <dd class="mt-1 text-3xl font-bold text-foreground">{{ Number::format($stat['value'], locale: $locale) }}</dd>
                             </div>
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-hover">
                                 <x-icon :name="$stat['icon']" />
                             </span>
                         </div>
-                        <dd class="mt-auto border-t border-border px-4 py-2 text-xs text-muted-foreground">{{ $stat['note'] }}</dd>
+                        <dd class="mt-auto border-t border-border px-4 py-2.5 text-xs text-muted-foreground">{{ $stat['note'] }}</dd>
                     </div>
                 @endforeach
             </dl>
 
             <section class="{{ $card }}" aria-labelledby="recent-heading">
-                <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-2">
+                <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
                     <h2 id="recent-heading" class="font-semibold text-foreground">{{ __('Recent campaigns') }}</h2>
                     <a href="{{ route('tenant.campaigns') }}" class="{{ $sectionLink }}">{{ __('All campaigns') }}</a>
                 </div>
@@ -104,7 +104,7 @@
                 <h2 id="attention-heading" class="px-1 font-semibold text-foreground">{{ __('Needs attention') }}</h2>
 
                 @if ($alerts === [])
-                    <div class="mt-3 flex items-center gap-3 rounded-lg bg-muted p-4">
+                    <div class="mt-3 flex items-center gap-3 rounded-xl bg-canvas/70 p-4">
                         <x-icon name="check-circle" class="size-6 text-success" />
                         <p class="text-sm text-foreground">{{ __('All clear. Nothing needs your attention right now.') }}</p>
                     </div>
@@ -112,7 +112,7 @@
                     <ul class="mt-3 space-y-3">
                         @foreach ($alerts as $alert)
                             @php($warning = $alert['tone'] === 'warning')
-                            <li class="rounded-lg border border-border p-4">
+                            <li class="rounded-xl bg-canvas/70 p-4">
                                 <div class="flex gap-3">
                                     <span @class([
                                         'flex size-8 shrink-0 items-center justify-center rounded-full',

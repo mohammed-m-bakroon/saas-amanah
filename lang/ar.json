@@ -324,5 +324,8 @@
     "Open billing": "فتح الفوترة",
     "Choose a plan": "اختر خطة",
     "Your free trial ends in :count day|Your free trial ends in :count days": "{1} تنتهي فترتك التجريبية خلال يوم واحد|{2} تنتهي فترتك التجريبية خلال يومين|[3,10] تنتهي فترتك التجريبية خلال :count أيام|[11,*] تنتهي فترتك التجريبية خلال :count يومًا",
-    "Choose a plan now and you keep the remaining trial days.": "اختر خطة الآن وستحتفظ بالأيام المتبقية من الفترة التجريبية."
+    "Choose a plan now and you keep the remaining trial days.": "اختر خطة الآن وستحتفظ بالأيام المتبقية من الفترة التجريبية.",
+    "Plan and follow your fundraising campaigns.": "خطّط لحملات جمع التبرعات وتابعها.",
+    "Campaign": "الحملة",
+    "Raised": "المُجمَّع"
 }

@@ -9,7 +9,7 @@
 <div class="max-w-5xl">
     <x-page-header :title="__('Site')" :description="__('Choose what donors see on your public site. Empty sections are hidden automatically.')">
         <x-slot:actions>
-            <a href="{{ $this->tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-card px-4 py-2 font-semibold text-foreground shadow-sm ring-1 ring-foreground/15 transition-colors duration-150 hover:bg-muted">
+            <a href="{{ $this->tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-canvas">
                 <x-icon name="external" class="size-4 rtl:-scale-x-100" />
                 {{ __('View public site') }}
             </a>

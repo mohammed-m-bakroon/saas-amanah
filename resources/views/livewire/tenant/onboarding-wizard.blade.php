@@ -7,11 +7,11 @@
     ];
     $current = $this->currentStep();
     $isLast = $step === count(\App\Livewire\Tenant\OnboardingWizard::STEPS);
-    $control = 'mt-2 block min-h-11 w-full rounded-md border bg-card px-3 py-2 text-base text-foreground';
+    $control = 'mt-2 block min-h-11 w-full rounded-lg border bg-card px-3 py-2 text-base text-foreground';
 @endphp
 
 <div class="max-w-xl">
-    <h1 class="text-2xl font-bold text-foreground">{{ __('Set up your charity') }}</h1>
+    <h1 class="text-xl font-bold text-foreground sm:text-2xl">{{ __('Set up your charity') }}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{{ __('Step :current of :total', ['current' => $step, 'total' => count($labels)]) }}</p>
 
     {{-- The step bar shows the charity's own color (decorative: the text carries the meaning). --}}
@@ -27,7 +27,7 @@
         @endforeach
     </ol>
 
-    <form wire:submit="next" class="mt-6 space-y-5 rounded-lg border border-border bg-card p-6 shadow-sm">
+    <form wire:submit="next" class="mt-6 space-y-5 rounded-2xl bg-card p-6 ring-1 ring-foreground/5">
         @if ($current === 'logo')
             <div>
                 <label for="logo" class="block text-sm font-medium text-foreground">
@@ -69,7 +69,7 @@
                             <input id="{{ $field }}" type="text" wire:model.live.debounce.400ms="{{ $field }}" maxlength="7" placeholder="#000000"
                                 @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
                                 @class([
-                                    'block min-h-11 w-full rounded-md border bg-card px-3 py-2 font-mono text-base text-foreground',
+                                    'block min-h-11 w-full rounded-lg border bg-card px-3 py-2 font-mono text-base text-foreground',
                                     'border-destructive' => $errors->has($field),
                                     'border-input' => ! $errors->has($field),
                                 ])>
@@ -80,7 +80,7 @@
             </div>
 
             @if (preg_match(\App\Domain\Tenancy\Models\Tenant::HEX_COLOR, $primary_color) && preg_match(\App\Domain\Tenancy\Models\Tenant::HEX_COLOR, $secondary_color))
-                <div class="rounded-md border border-border bg-muted p-4">
+                <div class="rounded-xl bg-canvas p-4">
                     <p class="text-sm text-muted-foreground">{{ __('Preview') }}</p>
                     <div class="mt-2 flex items-center gap-3">
                         <span class="rounded-md px-4 py-2 font-semibold text-white" style="background-color: {{ $primary_color }}">{{ __('Donate now') }}</span>
