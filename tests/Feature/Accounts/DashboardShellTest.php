@@ -144,7 +144,6 @@ describe('overview', function () {
 
     it('is all clear when nothing needs attention', function () {
         $this->tenant->mergeSettings(['site' => ['headline' => ['ar' => 'أ', 'en' => 'A']]]);
-        $this->tenant->forceFill(['stripe_account_id' => 'acct_sawt', 'stripe_charges_enabled' => true])->save();
 
         $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')->assertSee('All clear.');
     });

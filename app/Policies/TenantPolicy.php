@@ -61,15 +61,6 @@ class TenantPolicy
     }
 
     /**
-     * Connect the charity's payment account, where donations are paid (FR-19): Owners only, because
-     * it gives Stripe the charity's bank account and identity.
-     */
-    public function managePayments(User $user, Tenant $tenant): bool
-    {
-        return $this->manageBilling($user, $tenant);
-    }
-
-    /**
      * Owners may invite any role; Admins may not create Owners.
      */
     public function inviteAs(User $user, Tenant $tenant, TenantRole $role): bool

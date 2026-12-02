@@ -10,7 +10,6 @@ use App\Livewire\Tenant\Billing;
 use App\Livewire\Tenant\CampaignForm;
 use App\Livewire\Tenant\Campaigns;
 use App\Livewire\Tenant\OnboardingWizard;
-use App\Livewire\Tenant\Payments;
 use App\Livewire\Tenant\SiteSettings;
 use App\Livewire\Tenant\TeamMembers;
 use Illuminate\Support\Facades\Route;
@@ -58,9 +57,6 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
 
         // FR-06 → FR-08: plan, Checkout, Customer Portal. Owners only, checked in the component.
         Route::get('/billing', Billing::class)->name('tenant.billing');
-
-        // FR-19: connect the charity's Stripe account for donations. Owners only, checked in the component.
-        Route::get('/payments', Payments::class)->name('tenant.payments');
     });
 });
 

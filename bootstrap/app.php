@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\Webhooks\StripeConnectWebhookController;
 use App\Http\Controllers\Webhooks\StripeWebhookController;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetLocale;
@@ -34,11 +33,6 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::domain($central)
                 ->post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])
                 ->name('stripe.webhook');
-
-            // Stripe Connect webhooks (the charities' own accounts, FR-19). Same rules.
-            Route::domain($central)
-                ->post('/stripe/connect/webhook', StripeConnectWebhookController::class)
-                ->name('stripe.connect.webhook');
 
             // Language switcher on any host (central or charity).
             Route::middleware('web')
