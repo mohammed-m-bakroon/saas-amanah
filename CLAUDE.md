@@ -48,8 +48,9 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - **Weeks 3–4 (subscriptions)** — `week-3/subscriptions` (built): Cashier 16 with **`Tenant` as the Billable**
   (the charity pays). See "Billing" below. `week-3/plan-limits` (merged): FR-09. `week-4/read-only` (merged): FR-10 →
   Weeks 3–4 done.
-- **Week 6 (donations)**, ~3 PRs: 1. `week-6/connect` (built): FR-19, see "Donations" below. 2. donation page +
-  one-time/monthly Checkout + webhook + raised amount. 3. PDF receipts/emails, cancel link, anonymous, rate limits.
+- **Week 6 (donations)**, ~3 PRs: 1. `week-6/connect`: FR-19 (PR #17 was merged, then reverted by mistake in #18;
+  re-applied as the first commit of part 2). 2. `week-6/donations` (built): FR-14/15/16, see "Donations" below.
+  3. PDF receipts/emails (FR-17), cancel link, anonymous (FR-18), rate limits (NFR-04).
 
 ## Billing (app/Domain/Billing)
 
@@ -115,8 +116,29 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   charity by `stripe_account_id` → `syncAccount()` (never trusts the event body). Secret
   `STRIPE_CONNECT_WEBHOOK_SECRET`, falling back to `STRIPE_WEBHOOK_SECRET` (the CLI signs both the same).
   Locally: `stripe-listen` alias also has `--forward-connect-to http://lvh.me/stripe/connect/webhook`.
-- Tests: `stripeAccount()`, `stripeConnectWebhook()` in `tests/Feature/Donations/StripeConnectTest.php`;
-  FakeStripeClient responses accept `'headers' => [...]`.
+- Donating (FR-14→16): public `/donate/{campaign}` (`Tenant\DonationController`, guests; published campaigns only,
+  404 otherwise; form only when `acceptsDonations()` and `Campaign::isOpenForDonations()`). Whole amounts only
+  (`config/donations.php` presets/min/max; a typed `custom_amount` wins, Arabic digits ok); POST is `throttle:10,1`.
+  `PaymentGateway::donationCheckoutUrl()` = Checkout Session **on the connected account** (`stripe_account` option),
+  `mode=payment` or `subscription` (monthly price_data), metadata `tenant_id/campaign_id/frequency`, no fee.
+  `/donate/{campaign}/thanks?session_id={CHECKOUT_SESSION_ID}`: `PaymentGateway::confirmCheckout()` reads the session
+  (and a monthly gift's first invoice) **from Stripe** and records it right away; never from browser data. Same
+  references as the webhook, so the two never double count.
+- Recording (NFR-03): Connect webhook stores `checkout.session.completed|async_payment_succeeded`, `invoice.paid`,
+  `customer.subscription.deleted` in `webhook_events` (unique Stripe event id; a duplicate already processed is
+  dropped, an unprocessed one is re-dispatched) → `Jobs\ProcessDonationEvent` (queued, tenant bound by QueueTenancy)
+  → `StripeGateway::processDonationEvent()` re-reads the session/invoice/subscription from the charity's account and
+  checks metadata `tenant_id` → `Actions\RecordDonation`: `donations.stripe_reference` unique (session id once,
+  invoice id per month) + `raised_amount` increment in one transaction. Monthly: `RecurringDonation` per subscription
+  (firstOrCreate; invoice.paid can come before checkout.session.completed).
+- Public live total: Livewire `Public\CampaignProgress` (`wire:poll.15s.visible`) on the donation and thanks pages.
+- Local: the Stripe CLI (1.55) did **not** forward events of the connected account (`--forward-connect-to` set; no
+  request ever reached the app, even with `--api-key`), so locally one-time gifts are recorded by the thanks page.
+  Webhooks are processed by a queue worker (`amanah-queue` alias = `sail artisan queue:work`). To replay a missed
+  Connect event, sign it with the local secret and POST it (done once in Week 6). Test card 4242 4242 4242 4242.
+- Tests: `stripeAccount()`, `stripeConnectWebhook()` (StripeConnectTest), `checkoutSession()`, `donationWebhook()`
+  (DonationsTest). FakeStripeClient responses accept `'headers' => [...]`; `accountOf($route)` = Stripe-Account
+  header. `submitHtmlForm()` sends only checked radios/checkboxes; `livewireUpdate($host, $snap, '')` = a poll.
 
 ## Accounts (app/Domain/Accounts)
 

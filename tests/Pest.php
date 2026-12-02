@@ -96,13 +96,21 @@ function submitHtmlForm(string $pageUrl, array $values): TestResponse
     }
 
     $fields = [];
+    $names = [];
     foreach ($xpath->query('.//input[@name]|.//textarea[@name]|.//select[@name]', $form) as $input) {
         /** @var DOMElement $input */
+        $names[$input->getAttribute('name')] = true;
+
+        // Like a browser: only the checked radio button / checkbox is sent.
+        if (in_array(strtolower($input->getAttribute('type')), ['radio', 'checkbox'], true) && ! $input->hasAttribute('checked')) {
+            continue;
+        }
+
         $fields[$input->getAttribute('name')] = $input->getAttribute('value');
     }
 
     foreach (array_keys($values) as $name) {
-        expect($fields)->toHaveKey($name, message: "The form on {$pageUrl} has no field named \"{$name}\" (missing name attribute?)");
+        expect($names)->toHaveKey($name, message: "The form on {$pageUrl} has no field named \"{$name}\" (missing name attribute?)");
     }
 
     return test()->post(html_entity_decode($form->getAttribute('action')), array_merge($fields, $values));
@@ -165,6 +173,7 @@ function livewireSnapshot(string $pageUrl): string
 
 /**
  * POST one action to /livewire/update on the given host, like the browser does.
+ * An empty $method sends no call at all, like `wire:poll` / `$refresh` (a plain re-render).
  *
  * @param  array<string, mixed>  $updates
  * @param  list<mixed>  $params
@@ -175,7 +184,7 @@ function livewireUpdate(string $host, string $snapshot, string $method, array $u
         'components' => [[
             'snapshot' => $snapshot,
             'updates' => $updates,
-            'calls' => [['path' => '', 'method' => $method, 'params' => $params]],
+            'calls' => $method === '' ? [] : [['path' => '', 'method' => $method, 'params' => $params]],
         ]],
     ]);
 }

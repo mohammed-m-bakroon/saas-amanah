@@ -100,12 +100,13 @@ Money: always integer minor units (halalas/cents).
 
 - [x] `PaymentGateway` interface + `StripeGateway` (leaves room for Tap/HyperPay)
 - [x] FR-19 Stripe Connect onboarding (Stripe-hosted, full Stripe Dashboard, direct charges, Stripe covers losses, no Amanah fee) → `stripe_account_id`
-- [ ] FR-14 Public donation page per campaign, tenant-branded, Lighthouse a11y > 90 (NFR-10)
-- [ ] FR-15 One-time donation: Checkout session on the connected account, metadata `tenant_id`, `campaign_id`
-- [ ] FR-16 Monthly donation: Checkout `mode=subscription` → `recurring_donations`; cancel link (signed URL) in email
-- [ ] `webhook_events (stripe_event_id unique, type, payload, processed_at)`
-- [ ] `/webhooks/stripe` (+ Connect endpoint): verify signature → insert event (ignore duplicate) → return 200 → dispatch job
-- [ ] `ProcessDonation` job: create donor/donation + increment `raised_amount` in one DB transaction
+- [x] FR-14 Public donation page per campaign (`/donate/{campaign}`), tenant-branded, live progress (Lighthouse check pending)
+- [x] FR-15 One-time donation: Checkout session on the connected account, metadata `tenant_id`, `campaign_id`
+- [x] FR-16 Monthly donation: Checkout `mode=subscription` → `recurring_donations` (each paid invoice = a donation)
+- [ ] FR-16 cancel link (signed URL) in email
+- [x] `webhook_events (stripe_event_id unique, type, payload, processed_at)`
+- [x] Connect endpoint `/stripe/connect/webhook`: verify signature → insert event (ignore duplicate) → return 200 → dispatch job
+- [x] `ProcessDonationEvent` job → `RecordDonation`: donation + increment `raised_amount` in one DB transaction (donors table: Week 7)
 - [ ] FR-17 Chained jobs: `GenerateReceiptPdf` (per-tenant sequential number, row-locked counter) → `SendReceiptEmail` (AR/EN)
 - [ ] FR-18 *(Should)* anonymous donation
 - [ ] Rate limiting on donation endpoints (NFR-04)

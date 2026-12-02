@@ -3,6 +3,7 @@
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Tenant\DashboardController;
+use App\Http\Controllers\Tenant\DonationController;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
@@ -30,6 +31,11 @@ Route::get('/', function (TenantManager $tenants) {
         'campaigns' => Campaign::query()->published()->latest()->get(),
     ]);
 })->name('tenant.home');
+
+// FR-14 → FR-16: public donation page of a published campaign (guests). Paying happens in Stripe Checkout.
+Route::get('/donate/{campaign}', [DonationController::class, 'show'])->name('tenant.donate');
+Route::post('/donate/{campaign}', [DonationController::class, 'store'])->middleware('throttle:10,1')->name('tenant.donate.start');
+Route::get('/donate/{campaign}/thanks', [DonationController::class, 'thanks'])->name('tenant.donate.thanks');
 
 // FR-04: link from the invitation email. Signed (host included) and expiring.
 Route::middleware(['signed', 'throttle:10,1'])->group(function () {

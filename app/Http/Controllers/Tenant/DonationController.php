@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Tenant;
+
+use App\Domain\Campaigns\Enums\CampaignStatus;
+use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Contracts\PaymentGateway;
+use App\Domain\Donations\Exceptions\PaymentGatewayError;
+use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\TenantManager;
+use App\Http\Requests\StartDonationRequest;
+use App\Support\Money;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * FR-14 → FR-16: the public donation page of a campaign, for guests. Only published campaigns
+ * exist here. Paying happens in Stripe Checkout on the charity's own account. The donation is
+ * recorded from what Stripe says (webhook, or the session read again on the thanks page), never
+ * from what the browser says.
+ */
+class DonationController
+{
+    public function __construct(private readonly TenantManager $tenants) {}
+
+    public function show(Campaign $campaign): View
+    {
+        $this->ensurePublished($campaign);
+        $tenant = $this->tenant();
+
+        return view('tenant.donate', [
+            'tenant' => $tenant,
+            'campaign' => $campaign,
+            'canDonate' => $tenant->acceptsDonations() && $campaign->isOpenForDonations(),
+            'presets' => array_map('intval', (array) config('donations.preset_amounts')),
+        ]);
+    }
+
+    public function store(StartDonationRequest $request, Campaign $campaign, PaymentGateway $gateway): Response
+    {
+        $this->ensurePublished($campaign);
+        $tenant = $this->tenant();
+
+        if (! $tenant->acceptsDonations() || ! $campaign->isOpenForDonations()) {
+            return $this->backWithError($campaign, __('This campaign is not taking donations right now.'));
+        }
+
+        try {
+            $url = $gateway->donationCheckoutUrl(
+                $tenant,
+                $campaign,
+                Money::toMinor((string) $request->wholeAmount(), $campaign->currency),
+                $request->frequency(),
+                // Stripe fills in {CHECKOUT_SESSION_ID}; the braces must stay unencoded.
+                successUrl: route('tenant.donate.thanks', $campaign).'?session_id={CHECKOUT_SESSION_ID}',
+                cancelUrl: route('tenant.donate', $campaign),
+            );
+        } catch (PaymentGatewayError $e) {
+            report($e);
+
+            return $this->backWithError($campaign, __('Payments are not available right now. Please try again in a few minutes.'));
+        }
+
+        return redirect()->away($url, 303);
+    }
+
+    public function thanks(Request $request, Campaign $campaign, PaymentGateway $gateway): View
+    {
+        $this->ensurePublished($campaign);
+        $tenant = $this->tenant();
+
+        // Stripe puts the Checkout Session id here. It is only a hint: the gateway reads the session
+        // from the charity's account and records it only if it is paid and belongs to this charity.
+        $sessionId = $request->query('session_id');
+        if (is_string($sessionId) && preg_match('/^cs_[A-Za-z0-9_]{1,250}$/', $sessionId) === 1) {
+            try {
+                $gateway->confirmCheckout($tenant, $sessionId);
+            } catch (PaymentGatewayError $e) {
+                report($e);
+            }
+        }
+
+        return view('tenant.donate-thanks', ['tenant' => $tenant, 'campaign' => $campaign]);
+    }
+
+    private function ensurePublished(Campaign $campaign): void
+    {
+        abort_unless($campaign->status === CampaignStatus::Published, 404);
+    }
+
+    private function tenant(): Tenant
+    {
+        return $this->tenants->current() ?? abort(404);
+    }
+
+    private function backWithError(Campaign $campaign, string $message): RedirectResponse
+    {
+        return redirect()->route('tenant.donate', $campaign)->withInput()->withErrors(['donation' => $message]);
+    }
+}

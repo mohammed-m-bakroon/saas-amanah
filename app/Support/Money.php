@@ -75,6 +75,17 @@ final class Money
     }
 
     /**
+     * A whole amount without decimals: 100 SAR → "SAR 100" / "‏١٠٠ ر.س.‏" (donation buttons).
+     */
+    public static function formatWhole(int $whole, string $currency, ?string $locale = null): string
+    {
+        $formatter = new NumberFormatter($locale ?? app()->getLocale(), NumberFormatter::CURRENCY);
+        $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, 0);
+
+        return (string) $formatter->formatCurrency($whole, $currency);
+    }
+
+    /**
      * 150050 SAR → "SAR 1,500.50" / "‏١٬٥٠٠٫٥٠ ر.س.‏" in the current (or given) locale.
      */
     public static function format(int $minor, string $currency, ?string $locale = null): string

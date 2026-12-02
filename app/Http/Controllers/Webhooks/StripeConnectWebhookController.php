@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Webhooks;
 
 use App\Domain\Donations\Contracts\PaymentGateway;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
+use App\Domain\Donations\Jobs\ProcessDonationEvent;
+use App\Domain\Donations\Models\WebhookEvent;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\TenantManager;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Stripe\Event;
 use Stripe\Exception\SignatureVerificationException;
@@ -24,6 +28,14 @@ class StripeConnectWebhookController
     /** Events after which the account is read again. */
     private const ACCOUNT_EVENTS = ['account.updated', 'account.application.authorized', 'account.application.deauthorized'];
 
+    /** Events stored once and turned into donations by ProcessDonationEvent (FR-15/16). */
+    private const DONATION_EVENTS = [
+        'checkout.session.completed',
+        'checkout.session.async_payment_succeeded',
+        'invoice.paid',
+        'customer.subscription.deleted',
+    ];
+
     public function __invoke(Request $request, PaymentGateway $gateway): Response
     {
         $event = $this->event($request);
@@ -32,15 +44,20 @@ class StripeConnectWebhookController
             return response('Invalid signature.', 400);
         }
 
-        if (! in_array($event->type, self::ACCOUNT_EVENTS, true)) {
+        $isAccountEvent = in_array($event->type, self::ACCOUNT_EVENTS, true);
+        if (! $isAccountEvent && ! in_array($event->type, self::DONATION_EVENTS, true)) {
             return response('Ignored.');
         }
 
-        $accountId = $event->account ?? $event->data->object->id ?? null;
+        $accountId = $event->account ?? ($isAccountEvent ? $event->data->object->id ?? null : null);
         $tenant = is_string($accountId) ? Tenant::query()->where('stripe_account_id', $accountId)->first() : null;
 
         if ($tenant === null) {
             return response('Unknown account.');
+        }
+
+        if (! $isAccountEvent) {
+            return $this->queueDonationEvent($event, $accountId, $tenant);
         }
 
         try {
@@ -53,6 +70,35 @@ class StripeConnectWebhookController
         }
 
         return response('OK.');
+    }
+
+    /**
+     * NFR-03: store the event once (its Stripe id is unique), answer Stripe, and let a job do the work.
+     * A second delivery of an event already processed is acknowledged and dropped here.
+     */
+    private function queueDonationEvent(Event $event, string $accountId, Tenant $tenant): Response
+    {
+        try {
+            $stored = WebhookEvent::create([
+                'stripe_event_id' => $event->id,
+                'type' => $event->type,
+                'stripe_account_id' => $accountId,
+                'payload' => $event->toArray(),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            $stored = WebhookEvent::query()->where('stripe_event_id', $event->id)->firstOrFail();
+
+            // Done before: drop it. Not done (an earlier attempt failed): try again, recording is idempotent.
+            if ($stored->processed_at !== null) {
+                return response('Already received.');
+            }
+        }
+
+        app(TenantManager::class)->runAs($tenant, function () use ($stored): void {
+            ProcessDonationEvent::dispatch($stored->id);
+        });
+
+        return response('Queued.');
     }
 
     private function event(Request $request): ?Event

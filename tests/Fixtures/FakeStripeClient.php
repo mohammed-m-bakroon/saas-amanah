@@ -15,7 +15,7 @@ use Stripe\Util\CaseInsensitiveArray;
  */
 final class FakeStripeClient implements ClientInterface
 {
-    /** @var list<array{route: string, params: array<string, mixed>}> */
+    /** @var list<array{route: string, params: array<string, mixed>, account: string|null}> account = Stripe-Account header (Connect) */
     public array $requests = [];
 
     /**
@@ -36,7 +36,13 @@ final class FakeStripeClient implements ClientInterface
     public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
     {
         $route = strtolower($method).' '.parse_url($absUrl, PHP_URL_PATH);
-        $this->requests[] = ['route' => $route, 'params' => $params];
+        $account = null;
+        foreach ($headers as $header) {
+            if (str_starts_with(strtolower($header), 'stripe-account:')) {
+                $account = trim(substr($header, strlen('stripe-account:')));
+            }
+        }
+        $this->requests[] = ['route' => $route, 'params' => $params, 'account' => $account];
 
         $response = $this->routes[$route] ?? throw new RuntimeException("Unexpected Stripe call: $route");
         if (is_callable($response)) {
@@ -61,6 +67,16 @@ final class FakeStripeClient implements ClientInterface
         $calls = array_values(array_filter($this->requests, fn (array $request): bool => $request['route'] === $route));
 
         return $calls === [] ? null : $calls[count($calls) - 1]['params'];
+    }
+
+    /**
+     * The connected account (Stripe-Account header) of the last call to a route.
+     */
+    public function accountOf(string $route): ?string
+    {
+        $calls = array_values(array_filter($this->requests, fn (array $request): bool => $request['route'] === $route));
+
+        return $calls === [] ? null : $calls[count($calls) - 1]['account'];
     }
 
     public function count(string $route): int
