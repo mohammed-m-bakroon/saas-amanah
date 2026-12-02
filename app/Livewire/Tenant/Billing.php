@@ -7,6 +7,7 @@ use App\Domain\Billing\Enums\BillingInterval;
 use App\Domain\Billing\Exceptions\PlanNotAvailable;
 use App\Domain\Billing\Models\Subscription;
 use App\Domain\Billing\Plan;
+use App\Domain\Billing\PlanLimits;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
@@ -147,6 +148,7 @@ class Billing extends Component
     {
         $interval = BillingInterval::tryFrom($this->interval) ?? BillingInterval::Monthly;
         $plans = Plan::all();
+        $limits = app(PlanLimits::class);
         $first = $plans[0] ?? null;
 
         return view('livewire.tenant.billing', [
@@ -157,6 +159,10 @@ class Billing extends Component
                 ? max(0, 12 - intdiv($first->yearlyAmount, $first->monthlyAmount))
                 : 0,
             'summary' => $this->summary(),
+            'usage' => [
+                ['label' => __('Published campaigns'), 'icon' => 'megaphone', ...$limits->campaignUsage($this->tenant)],
+                ['label' => __('Team members'), 'icon' => 'users', 'hint' => __('Including pending invitations'), ...$limits->teamUsage($this->tenant)],
+            ],
         ])->title(__('Billing'));
     }
 

@@ -6,14 +6,13 @@
 */
 
 use App\Domain\Accounts\Enums\TenantRole;
-use App\Domain\Billing\Models\Subscription;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Livewire\Tenant\Billing;
 use App\Models\User;
 use Livewire\Features\SupportTesting\Testable;
 
 beforeEach(function () {
-    $this->tenant = Tenant::factory()->create(['subdomain' => 'sawt', 'settings' => ['locale' => 'en']]);
+    $this->tenant = Tenant::factory()->withoutPlan()->create(['subdomain' => 'sawt', 'settings' => ['locale' => 'en']]);
     $this->owner = addMember($this->tenant, TenantRole::Owner, ['email' => 'owner@sawt.org']);
 });
 
@@ -22,28 +21,6 @@ function billingPageAs(User $user): Testable
     test()->actingAs($user);
 
     return livewireAsTenant(test()->tenant, Billing::class);
-}
-
-/**
- * A local subscription row, as the webhook would have stored it.
- *
- * @param  array<string, mixed>  $attributes
- */
-function subscribeTenant(Tenant $tenant, string $product = 'amanah_starter', array $attributes = []): Subscription
-{
-    return asTenant($tenant, function () use ($tenant, $product, $attributes): Subscription {
-        $tenant->forceFill(['stripe_id' => 'cus_sawt'])->save();
-
-        $subscription = Subscription::create(array_merge([
-            'type' => 'default',
-            'stripe_id' => 'sub_'.uniqid(),
-            'stripe_status' => 'active',
-            'stripe_price' => 'price_x',
-        ], $attributes));
-        $subscription->items()->create(['stripe_id' => 'si_'.uniqid(), 'stripe_product' => $product, 'stripe_price' => 'price_x']);
-
-        return $subscription;
-    });
 }
 
 /** Stripe answers for a first checkout: price lookup, new customer, Checkout Session. */

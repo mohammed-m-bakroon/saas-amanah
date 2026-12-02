@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tenant;
 
+use App\Domain\Billing\Exceptions\PlanLimitReached;
+use App\Domain\Billing\PlanLimits;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Exceptions\InvalidCampaignTransition;
 use App\Domain\Campaigns\Models\Campaign;
@@ -73,8 +75,22 @@ class Campaigns extends Component
         unset($this->campaigns);
     }
 
-    public function publish(int $campaignId): void
+    /**
+     * FR-09: publishing counts against the plan's published-campaign limit.
+     */
+    public function publish(int $campaignId, PlanLimits $limits): void
     {
+        $this->authorize('manageCampaigns', $this->tenant);
+
+        try {
+            $limits->ensureCanPublishCampaign($this->tenant);
+        } catch (PlanLimitReached $exception) {
+            $this->status = null;
+            $this->error = $exception->getMessage();
+
+            return;
+        }
+
         $this->moveTo($campaignId, CampaignStatus::Published, __('The campaign is published.'));
     }
 

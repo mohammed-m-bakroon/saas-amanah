@@ -6,6 +6,8 @@ use App\Domain\Accounts\Actions\InviteMember;
 use App\Domain\Accounts\Actions\RemoveMember;
 use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
+use App\Domain\Billing\Exceptions\PlanLimitReached;
+use App\Domain\Billing\PlanLimits;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
@@ -35,6 +37,8 @@ class TeamMembers extends Component
     public array $invites = [];
 
     public ?string $status = null;
+
+    public ?string $error = null;
 
     public function mount(): void
     {
@@ -87,10 +91,10 @@ class TeamMembers extends Component
      * Every row is validated first, with errors under the row that has them;
      * nothing is sent until all rows are valid.
      */
-    public function invite(InviteMember $inviteMember): void
+    public function invite(InviteMember $inviteMember, PlanLimits $limits): void
     {
         $this->authorize('manageTeam', $this->tenant);
-        $this->reset('status');
+        $this->reset('status', 'error');
 
         foreach ($this->invites as $index => $row) {
             $this->invites[$index]['email'] = Str::lower(trim($row['email']));
@@ -98,6 +102,15 @@ class TeamMembers extends Component
 
         /** @var array{invites: list<array{email: string, role: string}>} $data */
         $data = $this->validate();
+
+        // FR-09: the whole batch must fit in the plan, or nothing is sent.
+        try {
+            $limits->ensureCanInvite($this->tenant, array_column($data['invites'], 'email'));
+        } catch (PlanLimitReached $exception) {
+            $this->addError('invites', $exception->getMessage());
+
+            return;
+        }
 
         $sent = [];
         foreach ($data['invites'] as $row) {
@@ -149,12 +162,22 @@ class TeamMembers extends Component
         return ['email' => '', 'role' => TenantRole::Accountant->value];
     }
 
-    public function resend(int $invitationId, InviteMember $inviteMember): void
+    public function resend(int $invitationId, InviteMember $inviteMember, PlanLimits $limits): void
     {
         $this->authorize('manageTeam', $this->tenant);
+        $this->reset('status', 'error');
 
         $invitation = Invitation::query()->whereNull('accepted_at')->findOrFail($invitationId);
         $this->authorize('inviteAs', [$this->tenant, $invitation->role]);
+
+        // An expired invitation does not hold a seat, so sending it again needs one.
+        try {
+            $limits->ensureCanInvite($this->tenant, [$invitation->email]);
+        } catch (PlanLimitReached $exception) {
+            $this->error = $exception->getMessage();
+
+            return;
+        }
 
         $inviteMember->handle($this->tenant, $this->user(), $invitation->email, $invitation->role);
 

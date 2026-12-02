@@ -45,6 +45,47 @@
         </div>
     </section>
 
+    {{-- FR-09: how much of the plan is used --}}
+    <section aria-labelledby="usage-heading">
+        <h2 id="usage-heading" class="text-lg font-semibold text-foreground">{{ __('Plan usage') }}</h2>
+        <dl class="mt-3 grid gap-4 sm:grid-cols-2">
+            @foreach ($usage as $item)
+                @php
+                    $full = $item['limit'] !== null && $item['used'] >= $item['limit'];
+                    $percent = $item['limit'] ? (int) min(100, round($item['used'] * 100 / $item['limit'])) : 0;
+                @endphp
+                <div class="rounded-2xl bg-card p-5 ring-1 ring-foreground/5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <dt class="text-sm text-muted-foreground">{{ $item['label'] }}</dt>
+                            <dd class="mt-1 text-2xl font-bold text-foreground">
+                                @if ($item['limit'] === null)
+                                    {{ \Illuminate\Support\Number::format($item['used'], locale: app()->getLocale()) }}
+                                    <span class="text-sm font-medium text-muted-foreground">{{ __('Unlimited') }}</span>
+                                @else
+                                    {{ __(':used of :limit', [
+                                        'used' => \Illuminate\Support\Number::format($item['used'], locale: app()->getLocale()),
+                                        'limit' => \Illuminate\Support\Number::format($item['limit'], locale: app()->getLocale()),
+                                    ]) }}
+                                @endif
+                            </dd>
+                        </div>
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-hover"><x-icon :name="$item['icon']" /></span>
+                    </div>
+                    @if ($item['limit'] !== null)
+                        <x-progress-bar class="mt-4 h-1.5" :value="$percent" :label="$item['label']" :fill="$full ? 'bg-destructive' : 'bg-primary'" />
+                    @endif
+                    <dd class="mt-2 text-xs text-muted-foreground">
+                        @if ($full)
+                            <span class="font-medium text-destructive">{{ __('Limit reached') }}</span> ·
+                        @endif
+                        {{ $item['hint'] ?? __('Completed and archived campaigns do not count') }}
+                    </dd>
+                </div>
+            @endforeach
+        </dl>
+    </section>
+
     {{-- Plans --}}
     <section aria-labelledby="plans-heading" class="space-y-5">
         <div class="flex flex-wrap items-end justify-between gap-4">

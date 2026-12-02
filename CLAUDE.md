@@ -46,8 +46,8 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      `--brand-on-primary`. Percent is shown as text next to `<x-progress-bar fill="...">` (light brand colors).
      No Donate button and no live polling yet: both come with donations in Week 6. Plan limits (FR-09) wait for billing.
 - **Weeks 3–4 (subscriptions)** — `week-3/subscriptions` (built): Cashier 16 with **`Tenant` as the Billable**
-  (the charity pays). See "Billing" below. Still to do in later PRs: FR-09 plan limits, FR-10 past_due → read-only
-  after 7 days + daily scheduled check.
+  (the charity pays). See "Billing" below. `week-3/plan-limits` (built): FR-09. Still to do: FR-10 past_due →
+  read-only after 7 days + daily scheduled check.
 
 ## Billing (app/Domain/Billing)
 
@@ -69,6 +69,13 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   plan cards; choose → `StartCheckout` (Stripe Checkout, remaining trial days carried over); subscribed → Customer
   Portal for change/cancel/card/invoices. Overview alerts the Owner 3 days before the trial ends, when it ended, and
   on a failed payment.
+- FR-09 `PlanLimits` (`limits` in config/billing.php, null = unlimited): published campaigns ≤ `active_campaigns`
+  (checked in `Campaigns::publish`); members **+ pending unexpired invitations** ≤ `team_members` (checked for the whole
+  invite batch before anything is sent, and on resend of an expired invitation; refreshing a pending one needs no seat).
+  No plan → nothing new can be published/invited. Downgrades never unpublish or remove anything. Errors are
+  `PlanLimitReached` (translated). `/billing` shows "Plan usage". `TenantFactory` gives new tenants a 14-day trial
+  (= Pro limits) like `RegisterCharity`; use `->withoutPlan()` for a charity with no plan. `subscribeTenant($t, 'amanah_starter')`
+  in tests/Pest.php gives a local subscription.
 - Tests never hit Stripe: `fakeStripe([...routes])` (tests/Pest.php → `Tests\Fixtures\FakeStripeClient`, plugged into
   stripe-php) runs the real Cashier code; `stripeWebhook($type, $object)` posts a correctly signed event.
   stripe-php sends booleans as `'true'`/`'false'` strings.
@@ -129,7 +136,11 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   (Livewire: `#[Layout('components.layouts.dashboard')]`). `<x-layouts.public>` = charity public site.
   `<x-layouts.app>` = central domain (auth, `/charities`, invitations). Shared `<head>`: `partials/head`.
   New dashboard pages → add a menu item to a group in the dashboard layout's `$groups` with its policy.
-  Shell v2 (`ui/dashboard-v2`): grouped sidebar ("Menu" / "Your charity") with an accent bar on the active item,
+  Shell v3 (`ui/dashboard-v3`, Barber Bliss-style): `.theme-dashboard` on the body makes `primary` orange (#C2410C)
+  on dashboard pages only; grey `bg-canvas` page, floating rounded sidebar card (active item = soft `bg-primary/10`
+  pill), separate top-bar card, content in `rounded-2xl bg-card ring-1 ring-foreground/5` cards. Campaigns is one card
+  with a table and icon-only row actions (aria-label + title; `text-info` edit, `text-primary` state change,
+  `text-destructive` delete). `<x-badge>` = outlined pill with a dot. Grouped sidebar ("Menu" / "Your charity"),
   a "New campaign" call-to-action card (manageCampaigns), top bar with campaign search (GET `/campaigns?search=`,
   `#[Url]` on `Tenant\Campaigns`, matches the title in any language) and the user's initials + role. Overview has
   stat cards with a real footer fact and a "Needs attention" list built in `DashboardController::alerts()` (each
