@@ -22,6 +22,9 @@ return [
     */
     'trial_plan' => 'pro',
 
+    // FR-10: days a charity keeps working after a failed payment before it becomes read-only.
+    'grace_days' => 7,
+
     /*
     | Billing currency (lowercase ISO 4217, as Stripe expects). Charities are billed in
     | one currency; donations use the charity's own currency.

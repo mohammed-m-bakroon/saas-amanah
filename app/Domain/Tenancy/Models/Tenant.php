@@ -2,12 +2,15 @@
 
 namespace App\Domain\Tenancy\Models;
 
+use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Billing\Plan;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\SiteContent;
+use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
 use App\Support\Locale;
 use Database\Factories\TenantFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -26,6 +29,7 @@ use Laravel\Cashier\Billable;
  * @property string|null $pm_last_four
  * @property string|null $stripe_account_id
  * @property Carbon|null $trial_ends_at
+ * @property Carbon|null $past_due_at When the subscription payment first failed (FR-10)
  * @property Carbon|null $onboarded_at
  * @property array<string, mixed>|null $settings
  */
@@ -69,6 +73,7 @@ class Tenant extends Model
         return [
             'status' => TenantStatus::class,
             'trial_ends_at' => 'datetime',
+            'past_due_at' => 'datetime',
             'onboarded_at' => 'datetime',
             'settings' => 'array',
         ];
@@ -85,6 +90,21 @@ class Tenant extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /**
+     * The charity's Owners. Roles belong to a charity, so they are read with this charity bound.
+     *
+     * @return Collection<int, User>
+     */
+    public function owners(): Collection
+    {
+        return app(TenantManager::class)->runAs($this, fn (): Collection => $this->users()->role(TenantRole::Owner->value)->get());
+    }
+
+    public function isReadOnly(): bool
+    {
+        return $this->status === TenantStatus::ReadOnly;
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Domain\Billing\Exceptions\PlanNotAvailable;
 use App\Domain\Billing\Models\Subscription;
 use App\Domain\Billing\Plan;
 use App\Domain\Billing\PlanLimits;
+use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
@@ -18,12 +19,14 @@ use Livewire\Component;
 use Stripe\Exception\ApiErrorException;
 
 /**
- * FR-06 → FR-08: the charity's plan. Choosing a plan goes to Stripe Checkout;
+ * FR-06 → FR-08: the charity's plan. Stays usable while the charity is read-only (FR-10),
+ * so it can pay. Choosing a plan goes to Stripe Checkout;
  * changing plan, the card, invoices and cancelling happen in the Stripe Customer Portal.
  *
  * @property-read Tenant $tenant
  * @property-read Subscription|null $activeSubscription
  */
+#[AllowedWhenReadOnly]
 #[Layout('components.layouts.dashboard')]
 class Billing extends Component
 {

@@ -213,3 +213,26 @@ function subscribeTenant(Tenant $tenant, string $product = 'amanah_starter', arr
         return $subscription;
     });
 }
+
+/**
+ * A Stripe subscription object, as sent in customer.subscription.* events.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function stripeSubscription(string $product = 'amanah_pro', array $overrides = []): array
+{
+    return array_merge([
+        'id' => 'sub_1',
+        'object' => 'subscription',
+        'customer' => 'cus_sawt',
+        'status' => 'active',
+        'metadata' => ['type' => 'default'],
+        'cancel_at_period_end' => false,
+        'items' => ['data' => [[
+            'id' => 'si_1',
+            'quantity' => 1,
+            'price' => ['id' => 'price_'.$product, 'product' => $product],
+        ]]],
+    ], $overrides);
+}

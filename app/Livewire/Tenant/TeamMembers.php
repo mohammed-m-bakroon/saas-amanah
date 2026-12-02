@@ -8,6 +8,7 @@ use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Billing\Exceptions\PlanLimitReached;
 use App\Domain\Billing\PlanLimits;
+use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
@@ -47,6 +48,7 @@ class TeamMembers extends Component
         $this->invites = [$this->blankRow()];
     }
 
+    #[AllowedWhenReadOnly]
     public function addRow(): void
     {
         if (count($this->invites) < $this->maxRows()) {
@@ -54,6 +56,7 @@ class TeamMembers extends Component
         }
     }
 
+    #[AllowedWhenReadOnly]
     public function removeRow(int $index): void
     {
         unset($this->invites[$index]);

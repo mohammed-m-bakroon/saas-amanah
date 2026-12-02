@@ -79,8 +79,8 @@ Money: always integer minor units (halalas/cents).
 - [x] FR-07 14-day trial without card (`trial_ends_at` on tenant, generic trial)
 - [x] FR-08 Upgrade / downgrade / cancel via Stripe Customer Portal
 - [x] FR-09 Plan limits (active campaigns, team members) — single `PlanLimits` service, checked on publish / invite / resend
-- [ ] FR-10 `invoice.payment_failed` → `past_due` + notification emails; after 7 days → **read-only mode** (middleware blocks writes, data kept); `invoice.paid` restores
-- [ ] Scheduled command: daily check of grace periods / expired trials
+- [x] FR-10 `invoice.payment_failed` → `past_due` + notification emails; after 7 days → **read-only mode** (middleware blocks writes, data kept); `invoice.paid` restores
+- [x] Scheduled command: daily check of grace periods / expired trials (`billing:check-access`, 03:00; expired trial → read-only too)
 - [ ] Tests driven by Stripe CLI fixtures (`stripe trigger ...`) + faked webhook payloads
 
 **Acceptance:** tests cover upgrade, cancel, trial expiry and payment failure → read-only → recovery.
