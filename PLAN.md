@@ -15,7 +15,7 @@ Found while checking this machine:
 - [ ] **Docker is not installed** → Sail won't run. Install Docker Desktop (WSL2 backend). Fallback: run on XAMPP + local Redis/Mailpit, but the SRS assumes Sail.
 - [x] **PHP is 8.2.12** locally; Sail is set to PHP 8.3 and CI runs 8.3.
 - [ ] **`gh` CLI not installed** — install it or create the GitHub repo in the browser.
-- [x] Create Stripe account (test mode), enable **Connect** (Stripe Dashboard accounts), install **Stripe CLI**.
+- [ ] Create Stripe account (test mode), enable **Connect** (Express accounts), install **Stripe CLI**.
 - [ ] Create Sentry project (free tier).
 
 ---
@@ -98,8 +98,8 @@ Money: always integer minor units (halalas/cents).
 
 ## Week 6 — Donations & payments (FR-14 → FR-19)
 
-- [x] `PaymentGateway` interface + `StripeGateway` (leaves room for Tap/HyperPay)
-- [x] FR-19 Stripe Connect onboarding (Stripe-hosted, full Stripe Dashboard, direct charges, Stripe covers losses, no Amanah fee) → `stripe_account_id`
+- [ ] `PaymentGateway` interface + `StripeGateway` (leaves room for Tap/HyperPay)
+- [ ] FR-19 Stripe Connect Express onboarding for each charity → `stripe_account_id`
 - [ ] FR-14 Public donation page per campaign, tenant-branded, Lighthouse a11y > 90 (NFR-10)
 - [ ] FR-15 One-time donation: Checkout session on the connected account, metadata `tenant_id`, `campaign_id`
 - [ ] FR-16 Monthly donation: Checkout `mode=subscription` → `recurring_donations`; cancel link (signed URL) in email

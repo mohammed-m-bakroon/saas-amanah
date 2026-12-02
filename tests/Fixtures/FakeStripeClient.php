@@ -9,8 +9,7 @@ use Stripe\Util\CaseInsensitiveArray;
 /**
  * Stands in for Stripe's HTTP client, so tests run Cashier's and stripe-php's real code
  * without the network. Routes are "method /path" => response body, or a callable that
- * receives the request params. A response ['status' => 404, 'body' => [...]] sets the code
- * (and an optional 'headers' => [...] adds response headers, e.g. Stripe-Notice).
+ * receives the request params. A response ['status' => 404, 'body' => [...]] sets the code.
  * Any call without a route fails the test.
  */
 final class FakeStripeClient implements ClientInterface
@@ -43,12 +42,10 @@ final class FakeStripeClient implements ClientInterface
             $response = $response($params);
         }
 
-        $full = isset($response['status'], $response['body']);
-        $status = $full ? (int) $response['status'] : 200;
-        $body = $full ? $response['body'] : $response;
-        $headers = $full && is_array($response['headers'] ?? null) ? $response['headers'] : [];
+        $status = isset($response['status'], $response['body']) ? (int) $response['status'] : 200;
+        $body = isset($response['status'], $response['body']) ? $response['body'] : $response;
 
-        return [(string) json_encode($body), $status, new CaseInsensitiveArray(['request-id' => 'req_test', ...$headers])];
+        return [(string) json_encode($body), $status, new CaseInsensitiveArray(['request-id' => 'req_test'])];
     }
 
     /**

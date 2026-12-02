@@ -4,7 +4,7 @@ Multi-tenant SaaS for nonprofits (charities). A charity registers, gets `{subdom
 site + dashboard, and pays a monthly subscription. Portfolio/CV project: 1 developer, 8-week MVP.
 Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Working name "Amanah" is temporary.
 
-## Status (updated 2026-12-02)
+## Status (updated 2026-11-29)
 
 - **Week 1 is DONE**: scaffold, CI, tenancy core, isolation tests. CI green, `main` protected.
 - **Week 2 is split into 3 PRs**:
@@ -46,10 +46,8 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      `--brand-on-primary`. Percent is shown as text next to `<x-progress-bar fill="...">` (light brand colors).
      No Donate button and no live polling yet: both come with donations in Week 6. Plan limits (FR-09) wait for billing.
 - **Weeks 3–4 (subscriptions)** — `week-3/subscriptions` (built): Cashier 16 with **`Tenant` as the Billable**
-  (the charity pays). See "Billing" below. `week-3/plan-limits` (merged): FR-09. `week-4/read-only` (merged): FR-10 →
+  (the charity pays). See "Billing" below. `week-3/plan-limits` (merged): FR-09. `week-4/read-only` (built): FR-10 →
   Weeks 3–4 done.
-- **Week 6 (donations)**, ~3 PRs: 1. `week-6/connect` (built): FR-19, see "Donations" below. 2. donation page +
-  one-time/monthly Checkout + webhook + raised amount. 3. PDF receipts/emails, cancel link, anonymous, rate limits.
 
 ## Billing (app/Domain/Billing)
 
@@ -95,28 +93,6 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - Local Stripe: test keys in `.env`; Stripe CLI is in `~/.local/bin/stripe` (installed without sudo);
   `stripe listen --forward-to http://lvh.me/stripe/webhook`. The Customer Portal must be saved once in the
   Stripe dashboard (test mode) before "Manage subscription" works.
-
-## Donations (app/Domain/Donations)
-
-- Stripe Connect, decided with the user: **Stripe-hosted onboarding, full Stripe Dashboard accounts, direct charges**
-  (donors pay the charity's own account), **Stripe covers losses**, the charity pays Stripe's fees, **no Amanah fee**
-  (`config/donations.php` `application_fee_percent` = 0). The platform Stripe account is in the UAE (AED); new
-  connected accounts default to country AE. Saudi Arabia isn't a Stripe country → a later Tap/HyperPay gateway.
-- `Contracts\PaymentGateway` (bound to `Gateways\StripeGateway` in AppServiceProvider): `onboardingUrl()` creates the
-  account once (row lock against double clicks) + an Account Link; `syncAccount()` reads the account and stores
-  `tenants.stripe_details_submitted/charges_enabled/payouts_enabled`; a 403 from Stripe (charity disconnected Amanah)
-  clears the account. `Tenant::acceptsDonations()` = account + charges_enabled.
-- stripe-php raises Stripe's `Stripe-Notice` response header ("use Accounts v2") as E_USER_WARNING, which Laravel
-  turns into an exception in requests: wrap such calls in `StripeGateway::quietly()` (logs it instead).
-- `/payments` (`Tenant\Payments`, `TenantPolicy::managePayments` = Owners only): connect / continue setup / ready.
-  Return URL `?stripe=return`, refresh URL `?stripe=refresh` (expired link message). Overview alerts the Owner until
-  donations are on.
-- `POST /stripe/connect/webhook` (central domain, `StripeConnectWebhookController`): account.* events → find the
-  charity by `stripe_account_id` → `syncAccount()` (never trusts the event body). Secret
-  `STRIPE_CONNECT_WEBHOOK_SECRET`, falling back to `STRIPE_WEBHOOK_SECRET` (the CLI signs both the same).
-  Locally: `stripe-listen` alias also has `--forward-connect-to http://lvh.me/stripe/connect/webhook`.
-- Tests: `stripeAccount()`, `stripeConnectWebhook()` in `tests/Feature/Donations/StripeConnectTest.php`;
-  FakeStripeClient responses accept `'headers' => [...]`.
 
 ## Accounts (app/Domain/Accounts)
 

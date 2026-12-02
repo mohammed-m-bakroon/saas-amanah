@@ -22,7 +22,6 @@
             ['route' => 'tenant.site', 'active' => 'tenant.site', 'icon' => 'globe', 'label' => __('Site'), 'show' => $user->can('updateSettings', $currentTenant)],
             ['route' => 'tenant.team', 'active' => 'tenant.team', 'icon' => 'users', 'label' => __('Team'), 'show' => $user->can('manageTeam', $currentTenant)],
             ['route' => 'tenant.onboarding', 'active' => 'tenant.onboarding', 'icon' => 'swatch', 'label' => __('Branding & settings'), 'show' => $user->can('updateSettings', $currentTenant)],
-            ['route' => 'tenant.payments', 'active' => 'tenant.payments', 'icon' => 'banknotes', 'label' => __('Payments'), 'show' => $user->can('managePayments', $currentTenant)],
             ['route' => 'tenant.billing', 'active' => 'tenant.billing', 'icon' => 'credit-card', 'label' => __('Billing'), 'show' => $user->can('manageBilling', $currentTenant)],
         ], fn (array $item): bool => $item['show']),
     ]);
