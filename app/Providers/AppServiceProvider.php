@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Domain\Accounts\Listeners\ActivateTenantsOnVerification;
 use App\Domain\Billing\Models\Subscription;
+use App\Domain\Donations\Contracts\PaymentGateway;
+use App\Domain\Donations\Gateways\StripeGateway;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\ResolveTenant;
@@ -23,6 +25,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // The webhook route is registered on the central domain in bootstrap/app.php.
         Cashier::ignoreRoutes();
+
+        // Donations go through Stripe Connect for now; another provider can replace it here.
+        $this->app->singleton(PaymentGateway::class, StripeGateway::class);
     }
 
     public function boot(): void

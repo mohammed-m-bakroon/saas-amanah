@@ -27,7 +27,10 @@ use Laravel\Cashier\Billable;
  * @property string|null $stripe_id Stripe customer (Cashier)
  * @property string|null $pm_type
  * @property string|null $pm_last_four
- * @property string|null $stripe_account_id
+ * @property string|null $stripe_account_id Stripe Connect account that receives donations (FR-19)
+ * @property bool $stripe_details_submitted
+ * @property bool $stripe_charges_enabled
+ * @property bool $stripe_payouts_enabled
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $past_due_at When the subscription payment first failed (FR-10)
  * @property Carbon|null $onboarded_at
@@ -74,6 +77,9 @@ class Tenant extends Model
             'status' => TenantStatus::class,
             'trial_ends_at' => 'datetime',
             'past_due_at' => 'datetime',
+            'stripe_details_submitted' => 'boolean',
+            'stripe_charges_enabled' => 'boolean',
+            'stripe_payouts_enabled' => 'boolean',
             'onboarded_at' => 'datetime',
             'settings' => 'array',
         ];
@@ -105,6 +111,14 @@ class Tenant extends Model
     public function isReadOnly(): bool
     {
         return $this->status === TenantStatus::ReadOnly;
+    }
+
+    /**
+     * FR-19: donors can pay this charity (its Stripe account is connected and may take payments).
+     */
+    public function acceptsDonations(): bool
+    {
+        return $this->stripe_account_id !== null && $this->stripe_charges_enabled;
     }
 
     /**

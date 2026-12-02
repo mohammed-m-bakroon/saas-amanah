@@ -11,6 +11,8 @@ use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Billing\Models\Subscription;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Models\Donation;
+use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +42,14 @@ dataset('tenantModels', [
             'stripe_id' => 'sub_'.uniqid(),
             'stripe_status' => 'active',
         ]),
+    ],
+    'Donation' => [
+        Donation::class,
+        fn (): Model => Donation::factory()->create(),
+    ],
+    'RecurringDonation' => [
+        RecurringDonation::class,
+        fn (): Model => RecurringDonation::factory()->create(),
     ],
 ]);
 

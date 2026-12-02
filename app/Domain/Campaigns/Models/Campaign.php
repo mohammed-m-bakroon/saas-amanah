@@ -116,6 +116,14 @@ class Campaign extends Model
         return (int) min(100, intdiv($this->raised_amount * 100, $this->goal_amount));
     }
 
+    /**
+     * Donors can give to published campaigns whose end date has not passed (FR-14).
+     */
+    public function isOpenForDonations(): bool
+    {
+        return $this->status === CampaignStatus::Published && ! ($this->ends_at?->isPast() ?? false);
+    }
+
     public function imageUrl(): ?string
     {
         return $this->image_path === null ? null : Storage::disk(self::IMAGE_DISK)->url($this->image_path);

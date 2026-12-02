@@ -9,12 +9,13 @@ use Stripe\Util\CaseInsensitiveArray;
 /**
  * Stands in for Stripe's HTTP client, so tests run Cashier's and stripe-php's real code
  * without the network. Routes are "method /path" => response body, or a callable that
- * receives the request params. A response ['status' => 404, 'body' => [...]] sets the code.
+ * receives the request params. A response ['status' => 404, 'body' => [...]] sets the code
+ * (and an optional 'headers' => [...] adds response headers, e.g. Stripe-Notice).
  * Any call without a route fails the test.
  */
 final class FakeStripeClient implements ClientInterface
 {
-    /** @var list<array{route: string, params: array<string, mixed>}> */
+    /** @var list<array{route: string, params: array<string, mixed>, account: string|null}> account = Stripe-Account header (Connect) */
     public array $requests = [];
 
     /**
@@ -35,17 +36,25 @@ final class FakeStripeClient implements ClientInterface
     public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
     {
         $route = strtolower($method).' '.parse_url($absUrl, PHP_URL_PATH);
-        $this->requests[] = ['route' => $route, 'params' => $params];
+        $account = null;
+        foreach ($headers as $header) {
+            if (str_starts_with(strtolower($header), 'stripe-account:')) {
+                $account = trim(substr($header, strlen('stripe-account:')));
+            }
+        }
+        $this->requests[] = ['route' => $route, 'params' => $params, 'account' => $account];
 
         $response = $this->routes[$route] ?? throw new RuntimeException("Unexpected Stripe call: $route");
         if (is_callable($response)) {
             $response = $response($params);
         }
 
-        $status = isset($response['status'], $response['body']) ? (int) $response['status'] : 200;
-        $body = isset($response['status'], $response['body']) ? $response['body'] : $response;
+        $full = isset($response['status'], $response['body']);
+        $status = $full ? (int) $response['status'] : 200;
+        $body = $full ? $response['body'] : $response;
+        $headers = $full && is_array($response['headers'] ?? null) ? $response['headers'] : [];
 
-        return [(string) json_encode($body), $status, new CaseInsensitiveArray(['request-id' => 'req_test'])];
+        return [(string) json_encode($body), $status, new CaseInsensitiveArray(['request-id' => 'req_test', ...$headers])];
     }
 
     /**
@@ -58,6 +67,16 @@ final class FakeStripeClient implements ClientInterface
         $calls = array_values(array_filter($this->requests, fn (array $request): bool => $request['route'] === $route));
 
         return $calls === [] ? null : $calls[count($calls) - 1]['params'];
+    }
+
+    /**
+     * The connected account (Stripe-Account header) of the last call to a route.
+     */
+    public function accountOf(string $route): ?string
+    {
+        $calls = array_values(array_filter($this->requests, fn (array $request): bool => $request['route'] === $route));
+
+        return $calls === [] ? null : $calls[count($calls) - 1]['account'];
     }
 
     public function count(string $route): int
