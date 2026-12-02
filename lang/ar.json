@@ -339,5 +339,8 @@
     "Unlimited": "غير محدود",
     "Limit reached": "تم بلوغ الحد",
     "Including pending invitations": "بما فيهم الدعوات المعلّقة",
-    "Completed and archived campaigns do not count": "الحملات المكتملة والمؤرشفة لا تُحتسب"
+    "Completed and archived campaigns do not count": "الحملات المكتملة والمؤرشفة لا تُحتسب",
+    "Your team is full.": "فريقك مكتمل.",
+    "See plans": "عرض الخطط",
+    "That is everyone your plan has room for right now.": "هذا أقصى عدد تسمح به خطتك حاليًا."
 }

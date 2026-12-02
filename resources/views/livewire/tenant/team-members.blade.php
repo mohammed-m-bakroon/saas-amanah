@@ -13,6 +13,9 @@
     $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
     $td = 'px-4 py-3 text-sm';
     $rowAction = 'inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150';
+    $seatsLeft = $this->seatsLeft();
+    $maxRows = $this->maxRows();
+    $plan = $this->tenant->currentPlan();
 @endphp
 
 <div class="max-w-5xl space-y-8">
@@ -33,8 +36,36 @@
     {{-- Invite --}}
     <x-form.section :heading="__('Invite team members')" :description="__('Owners and Admins manage campaigns and settings. Accountants can only view.')">
         <form wire:submit="invite" class="space-y-4">
+            {{-- FR-09: how many people the plan still allows; a full team cannot send. --}}
+            @if ($seatsLeft === 0)
+                <div class="flex items-start gap-3 rounded-xl bg-warning-bg p-4 text-sm text-warning ring-1 ring-warning/25" role="status">
+                    <x-icon name="warning" class="mt-0.5 size-5" />
+                    <div>
+                        <p class="font-medium">
+                            {{ $plan === null
+                                ? __('Choose a plan to invite team members.')
+                                : __('Your team is full.').' '.__('Your :plan plan allows :count team members, including pending invitations.', ['plan' => $plan->name(), 'count' => $plan->limit(\App\Domain\Billing\PlanLimits::TEAM_MEMBERS)]) }}
+                        </p>
+                        <p class="mt-1 text-foreground">{{ __('Remove a member or cancel an invitation, or upgrade your plan.') }}</p>
+                        @can('manageBilling', $this->tenant)
+                            <a href="{{ route('tenant.billing') }}" class="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('See plans') }}</a>
+                        @endcan
+                    </div>
+                </div>
+            @elseif ($seatsLeft !== null)
+                <p class="flex items-start gap-2 rounded-xl bg-canvas p-3 text-sm text-muted-foreground">
+                    <x-icon name="info" class="mt-0.5 size-5 shrink-0 text-primary-hover" />
+                    <span>
+                        {{ __('Your :plan plan allows :count team members, including pending invitations.', ['plan' => $plan->name(), 'count' => $plan->limit(\App\Domain\Billing\PlanLimits::TEAM_MEMBERS)]) }}
+                        <span class="font-semibold text-foreground">{{ trans_choice('You can invite :count more person.|You can invite :count more people.', $seatsLeft) }}</span>
+                    </span>
+                </p>
+            @endif
+
             @error('invites') <p class="text-sm text-destructive" role="alert">{{ $message }}</p> @enderror
 
+            <fieldset @disabled($seatsLeft === 0) class="space-y-4 disabled:opacity-60">
+            <legend class="sr-only">{{ __('Invite team members') }}</legend>
             <div class="space-y-3">
                 @foreach ($invites as $i => $row)
                     <div class="grid gap-3 sm:grid-cols-[1fr_11rem_2.75rem] sm:items-start" wire:key="invite-row-{{ $i }}">
@@ -60,11 +91,15 @@
                 @endforeach
             </div>
 
-            @if (count($invites) < $this->rowLimit())
+            @if ($seatsLeft === 0)
+                {{-- Nothing to add: the notice above explains why. --}}
+            @elseif (count($invites) < $maxRows)
                 <button type="button" wire:click="addRow" class="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-2 border-dashed border-foreground/15 text-sm font-medium text-primary transition-colors duration-150 hover:border-primary hover:bg-primary/5">
                     <x-icon name="plus" class="size-4" />
                     {{ __('Add another member') }}
                 </button>
+            @elseif ($maxRows < $this->rowLimit())
+                <p class="text-sm text-muted-foreground">{{ __('That is everyone your plan has room for right now.') }}</p>
             @else
                 <p class="text-sm text-muted-foreground">{{ __('You can invite up to :max people at a time.', ['max' => $this->rowLimit()]) }}</p>
             @endif
@@ -75,6 +110,7 @@
                     {{ count($invites) > 1 ? __('Send invitations') : __('Send invitation') }}
                 </x-button>
             </div>
+            </fieldset>
         </form>
     </x-form.section>
 
