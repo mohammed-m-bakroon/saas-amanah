@@ -78,7 +78,7 @@ Money: always integer minor units (halalas/cents).
 - [x] FR-06 Plans in config: Starter / Pro / Enterprise, monthly + yearly Stripe prices (placeholder prices for now)
 - [x] FR-07 14-day trial without card (`trial_ends_at` on tenant, generic trial)
 - [x] FR-08 Upgrade / downgrade / cancel via Stripe Customer Portal
-- [ ] FR-09 Plan limits (active campaigns, team members) — single `PlanLimits` service + middleware/policy checks
+- [x] FR-09 Plan limits (active campaigns, team members) — single `PlanLimits` service, checked on publish / invite / resend
 - [ ] FR-10 `invoice.payment_failed` → `past_due` + notification emails; after 7 days → **read-only mode** (middleware blocks writes, data kept); `invoice.paid` restores
 - [ ] Scheduled command: daily check of grace periods / expired trials
 - [ ] Tests driven by Stripe CLI fixtures (`stripe trigger ...`) + faked webhook payloads
@@ -92,7 +92,7 @@ Money: always integer minor units (halalas/cents).
 - [x] FR-12 State machine: draft → published → completed → archived (enum + guarded transitions)
 - [ ] FR-13 Progress bar from stored `raised_amount` (no `SUM()`); live update via Livewire polling (or Reverb later)
 - [x] Public charity page listing published campaigns with tenant branding
-- [ ] Plan limit enforced on publishing (FR-09)
+- [x] Plan limit enforced on publishing (FR-09)
 
 **Acceptance:** published campaign shows on public page; drafts never do.
 

@@ -327,5 +327,17 @@
     "Choose a plan now and you keep the remaining trial days.": "اختر خطة الآن وستحتفظ بالأيام المتبقية من الفترة التجريبية.",
     "Plan and follow your fundraising campaigns.": "خطّط لحملات جمع التبرعات وتابعها.",
     "Campaign": "الحملة",
-    "Raised": "المُجمَّع"
+    "Raised": "المُجمَّع",
+    "Choose a plan to publish campaigns.": "اختر خطة لتتمكن من نشر الحملات.",
+    "Your :plan plan allows :count published campaign. Complete or archive one, or upgrade your plan.|Your :plan plan allows :count published campaigns. Complete or archive one, or upgrade your plan.": "{1} تسمح خطة :plan بحملة منشورة واحدة. أكمل حملة أو أرشفها، أو رقِّ خطتك.|{2} تسمح خطة :plan بحملتين منشورتين. أكمل حملة أو أرشفها، أو رقِّ خطتك.|[3,10] تسمح خطة :plan بـ :count حملات منشورة. أكمل حملة أو أرشفها، أو رقِّ خطتك.|[11,*] تسمح خطة :plan بـ :count حملة منشورة. أكمل حملة أو أرشفها، أو رقِّ خطتك.",
+    "Choose a plan to invite team members.": "اختر خطة لتتمكن من دعوة أعضاء الفريق.",
+    "Your :plan plan allows :count team members, including pending invitations.": "تسمح خطة :plan بـ :count أعضاء في الفريق، بما فيهم الدعوات المعلّقة.",
+    "You can invite :count more person.|You can invite :count more people.": "{1} يمكنك دعوة شخص واحد إضافي.|{2} يمكنك دعوة شخصين إضافيين.|[3,10] يمكنك دعوة :count أشخاص إضافيين.|[11,*] يمكنك دعوة :count شخصًا إضافيًا.",
+    "Remove a member or cancel an invitation, or upgrade your plan.": "أزل عضوًا أو ألغِ دعوة، أو رقِّ خطتك.",
+    "Plan usage": "استخدام الخطة",
+    ":used of :limit": ":used من :limit",
+    "Unlimited": "غير محدود",
+    "Limit reached": "تم بلوغ الحد",
+    "Including pending invitations": "بما فيهم الدعوات المعلّقة",
+    "Completed and archived campaigns do not count": "الحملات المكتملة والمؤرشفة لا تُحتسب"
 }

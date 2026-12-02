@@ -21,6 +21,8 @@ class TenantFactory extends Factory
             'status' => TenantStatus::Active,
             'settings' => ['locale' => 'ar', 'currency' => 'SAR'],
             'onboarded_at' => now(),
+            // Like RegisterCharity: a new charity starts on the generic trial (FR-07), so its plan limits apply.
+            'trial_ends_at' => now()->addDays((int) config('billing.trial_days')),
         ];
     }
 
@@ -33,6 +35,12 @@ class TenantFactory extends Factory
     public function notOnboarded(): static
     {
         return $this->state(['onboarded_at' => null]);
+    }
+
+    /** No trial and no subscription: the charity has no plan. */
+    public function withoutPlan(): static
+    {
+        return $this->state(['trial_ends_at' => null]);
     }
 
     public function suspended(): static

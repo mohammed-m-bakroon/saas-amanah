@@ -24,6 +24,12 @@
         </p>
     @endif
 
+    @if ($error)
+        <p class="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
+            <x-icon name="warning" class="size-5" />{{ $error }}
+        </p>
+    @endif
+
     {{-- Invite --}}
     <x-form.section :heading="__('Invite team members')" :description="__('Owners and Admins manage campaigns and settings. Accountants can only view.')">
         <form wire:submit="invite" class="space-y-4">
