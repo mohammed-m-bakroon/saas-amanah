@@ -135,19 +135,52 @@ describe('team members', function () {
     it('sends nothing when a batch does not fit, and says how many still fit', function () {
         subscribeTenant($this->tenant, 'amanah_pro');
 
+        // The form only offers 4 rows; a hand-made request with 5 is still refused by the server.
         livewireAsTenant($this->tenant, TeamMembers::class)
-            ->call('addRow')->call('addRow')->call('addRow')->call('addRow')
-            ->set('invites.0.email', 'a@example.com')
-            ->set('invites.1.email', 'b@example.com')
-            ->set('invites.2.email', 'c@example.com')
-            ->set('invites.3.email', 'd@example.com')
-            ->set('invites.4.email', 'e@example.com')
+            ->set('invites', collect(['a', 'b', 'c', 'd', 'e'])
+                ->map(fn (string $name): array => ['email' => "$name@example.com", 'role' => TenantRole::Accountant->value])->all())
             ->call('invite')
             ->assertHasErrors('invites')
             ->assertSee('You can invite 4 more people.');
 
         Notification::assertNothingSent();
         expect(asTenant($this->tenant, fn () => Invitation::count()))->toBe(0);
+    });
+
+    it('says how many people can still be invited and offers no more rows than that', function () {
+        subscribeTenant($this->tenant, 'amanah_pro');
+        pendingInvitation($this->tenant, 'waiting@example.com');
+
+        $page = livewireAsTenant($this->tenant, TeamMembers::class)
+            ->assertSee('Your Pro plan allows 5 team members, including pending invitations.')
+            ->assertSee('You can invite 3 more people.')
+            ->call('addRow')->call('addRow')->call('addRow')->call('addRow');
+
+        expect($page->get('invites'))->toHaveCount(3);
+        $page->assertSee('That is everyone your plan has room for right now.')->assertDontSee('Add another member');
+    });
+
+    it('disables the invite form when the team is full', function () {
+        subscribeTenant($this->tenant, 'amanah_starter');
+        pendingInvitation($this->tenant, 'waiting@example.com');
+
+        $page = livewireAsTenant($this->tenant, TeamMembers::class)
+            ->assertSee('Your team is full.')
+            ->assertSee('<fieldset disabled', false)
+            ->assertSee('http://sawt.amanah.test/billing', false)
+            ->assertDontSee('Add another member')
+            ->call('addRow');
+
+        expect($page->get('invites'))->toHaveCount(1);
+    });
+
+    it('shows no seat hint on Enterprise', function () {
+        subscribeTenant($this->tenant, 'amanah_enterprise');
+
+        livewireAsTenant($this->tenant, TeamMembers::class)
+            ->assertDontSee('You can invite')
+            ->assertDontSee('Your team is full.')
+            ->assertSee('Add another member');
     });
 
     it('invites while the plan has room', function () {

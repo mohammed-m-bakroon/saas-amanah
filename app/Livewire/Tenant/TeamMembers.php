@@ -49,7 +49,7 @@ class TeamMembers extends Component
 
     public function addRow(): void
     {
-        if (count($this->invites) < $this->rowLimit()) {
+        if (count($this->invites) < $this->maxRows()) {
             $this->invites[] = $this->blankRow();
         }
     }
@@ -152,6 +152,27 @@ class TeamMembers extends Component
     public function rowLimit(): int
     {
         return (int) config('tenancy.invitation_batch_limit', 20);
+    }
+
+    /**
+     * FR-09: people the plan still has room for (null = unlimited). Read fresh on every call,
+     * because sending, cancelling and removing all change it within one request.
+     */
+    public function seatsLeft(): ?int
+    {
+        ['used' => $used, 'limit' => $limit] = app(PlanLimits::class)->teamUsage($this->tenant);
+
+        return $limit === null ? null : max(0, $limit - $used);
+    }
+
+    /**
+     * Invite rows the form offers: the batch limit, or fewer when the plan has fewer seats left.
+     */
+    public function maxRows(): int
+    {
+        $seats = $this->seatsLeft();
+
+        return $seats === null ? $this->rowLimit() : max(1, min($this->rowLimit(), $seats));
     }
 
     /**
