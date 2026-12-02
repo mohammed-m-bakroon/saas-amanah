@@ -73,6 +73,16 @@ class DashboardController extends Controller
             $alerts[] = $billing;
         }
 
+        if ($user->can('managePayments', $tenant) && ! $tenant->acceptsDonations()) {
+            $alerts[] = [
+                'tone' => 'warning',
+                'title' => $tenant->stripe_account_id === null ? __('Connect Stripe to accept donations') : __('Finish setting up Stripe'),
+                'body' => __('Donors cannot give until your charity’s Stripe account is ready.'),
+                'url' => route('tenant.payments'),
+                'action' => __('Open payments'),
+            ];
+        }
+
         if ($user->can('manageCampaigns', $tenant)) {
             $ended = Campaign::query()->published()->whereNotNull('ends_at')->where('ends_at', '<', now())
                 ->orderBy('ends_at')->limit(self::MAX_CAMPAIGN_ALERTS)->get();
