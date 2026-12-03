@@ -3,6 +3,8 @@
 namespace App\Domain\Accounts\Actions;
 
 use App\Domain\Accounts\Models\Invitation;
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
@@ -27,6 +29,7 @@ final class AcceptInvitation
 
             $this->tenants->runAs($tenant, function () use ($user, $invitation): void {
                 $user->syncRoles([$invitation->role->value]);
+                app(ActivityLog::class)->record(ActivityAction::MemberJoined, properties: ['role' => $invitation->role->value], user: $user);
             });
 
             $invitation->update(['accepted_at' => now()]);

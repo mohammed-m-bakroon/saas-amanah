@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tenant;
 
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\SiteContent;
 use App\Domain\Tenancy\TenantManager;
@@ -136,6 +138,8 @@ class SiteSettings extends Component
                 $this->sections,
             ),
         ]]);
+
+        app(ActivityLog::class)->record(ActivityAction::SiteUpdated);
 
         $this->status = __('Your site was updated.');
     }

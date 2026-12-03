@@ -7,9 +7,6 @@
 
 use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Campaigns\Models\Campaign;
-use App\Domain\Donations\Actions\RecordDonation;
-use App\Domain\Donations\DonorDetails;
-use App\Domain\Donations\Enums\DonationFrequency;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donors\Jobs\ExportDonations;
 use App\Domain\Donors\Models\Donor;
@@ -35,15 +32,6 @@ beforeEach(function () {
         'currency' => 'SAR',
     ]));
 });
-
-/**
- * Record a paid gift the way Stripe's webhook does.
- */
-function giveTo(Tenant $tenant, Campaign $campaign, string $reference, int $amount, ?string $email, ?string $name = 'Huda Ali', ?Carbon $paidAt = null, bool $anonymous = false, string $currency = 'SAR'): ?Donation
-{
-    return asTenant($tenant, fn () => app(RecordDonation::class)->handle($campaign, $amount, $currency, DonationFrequency::Once, $reference,
-        new DonorDetails($name, $email, $anonymous), paidAt: $paidAt));
-}
 
 describe('keeping donors up to date', function () {
     it('makes one donor per email, whatever its case, and counts each gift once', function () {

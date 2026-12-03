@@ -2,6 +2,8 @@
 
 namespace App\Domain\Accounts\Actions;
 
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
@@ -21,6 +23,7 @@ final class RemoveMember
         DB::transaction(function () use ($tenant, $member): void {
             $this->tenants->runAs($tenant, function () use ($member): void {
                 $member->syncRoles([]);
+                app(ActivityLog::class)->record(ActivityAction::MemberRemoved, properties: ['email' => $member->email]);
             });
 
             $tenant->users()->detach($member->id);

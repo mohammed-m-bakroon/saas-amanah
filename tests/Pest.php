@@ -3,10 +3,15 @@
 use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Billing\Models\Subscription;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Actions\RecordDonation;
+use App\Domain\Donations\DonorDetails;
+use App\Domain\Donations\Enums\DonationFrequency;
+use App\Domain\Donations\Models\Donation;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -282,4 +287,13 @@ function donationWebhook(string $type, array $object, string $eventId = 'evt_1')
         'CONTENT_TYPE' => 'application/json',
         'HTTP_STRIPE_SIGNATURE' => "t=$timestamp,v1=".hash_hmac('sha256', "$timestamp.$payload", 'whsec_test'),
     ], content: $payload);
+}
+
+/**
+ * Record a paid gift the way Stripe's webhook does.
+ */
+function giveTo(Tenant $tenant, Campaign $campaign, string $reference, int $amount, ?string $email, ?string $name = 'Huda Ali', ?Carbon $paidAt = null, bool $anonymous = false, string $currency = 'SAR'): ?Donation
+{
+    return asTenant($tenant, fn () => app(RecordDonation::class)->handle($campaign, $amount, $currency, DonationFrequency::Once, $reference,
+        new DonorDetails($name, $email, $anonymous), paidAt: $paidAt));
 }

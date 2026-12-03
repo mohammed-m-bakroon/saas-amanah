@@ -23,3 +23,6 @@ Artisan::command('exports:prune', function () {
 // FR-10: trials that ended and payments past the grace period → read-only; paid → active again.
 Schedule::command('billing:check-access')->dailyAt('03:00')->withoutOverlapping()->onOneServer();
 Schedule::command('exports:prune')->dailyAt('03:30')->onOneServer();
+
+// FR-22: jobs keep the dashboard summaries current; this recomputes the last two days in case one was lost.
+Schedule::command('reporting:refresh-summaries --days=2')->dailyAt('02:30')->withoutOverlapping()->onOneServer();

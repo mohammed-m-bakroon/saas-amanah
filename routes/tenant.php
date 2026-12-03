@@ -2,6 +2,7 @@
 
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\TenantManager;
+use App\Http\Controllers\Tenant\ActivityController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DonationController;
 use App\Http\Controllers\Tenant\ExportController;
@@ -77,6 +78,9 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
             ->where('file', '[a-z0-9-]+\.csv')
             ->middleware(['signed', 'throttle:donor-links'])
             ->name('tenant.exports.show');
+
+        // FR-23: activity log. Owner/Admin, checked in the controller.
+        Route::get('/activity', ActivityController::class)->name('tenant.activity');
 
         // Public site content. Owner/Admin, checked in the component.
         Route::get('/site', SiteSettings::class)->name('tenant.site');

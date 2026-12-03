@@ -3,6 +3,8 @@
 namespace App\Livewire\Tenant;
 
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Support\FieldNames;
@@ -114,7 +116,10 @@ class CampaignForm extends Component
                 ?: throw new RuntimeException('Could not store the campaign image.');
         }
 
+        $created = ! $campaign->exists;
         $campaign->save();
+        app(ActivityLog::class)->record($created ? ActivityAction::CampaignCreated : ActivityAction::CampaignUpdated, $campaign,
+            ['title' => $campaign->getTranslations('title')]);
 
         if (isset($oldImage)) {
             Storage::disk(Campaign::IMAGE_DISK)->delete($oldImage);
