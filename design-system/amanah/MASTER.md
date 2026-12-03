@@ -39,7 +39,7 @@ separate top-bar card, page content in white `rounded-2xl` cards, outlined statu
 (`<x-badge>`), tables with a light header and coloured icon actions (info = edit, primary = state change,
 destructive = delete).
 
-- **Font:** IBM Plex Sans Arabic for both languages (Lexend / Source Sans 3 have no Arabic glyphs).
+- **Font:** Cairo for both languages (chosen by the user in v4; Lexend / Source Sans 3 have no Arabic glyphs).
   Loaded from Bunny Fonts (GDPR-friendly Google Fonts mirror).
 - **Charity branding stays separate:** `--brand-primary` / `--brand-secondary` (FR-03) colour the header
   and the public donation site of a tenant. The tokens above are Amanah's own UI.

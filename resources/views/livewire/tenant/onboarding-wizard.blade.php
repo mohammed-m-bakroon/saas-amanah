@@ -27,7 +27,7 @@
         @endforeach
     </ol>
 
-    <form wire:submit="next" class="mt-6 space-y-5 rounded-2xl bg-card p-6 ring-1 ring-foreground/5">
+    <form wire:submit="next" class="mt-6 space-y-5 rounded-xl border border-border bg-card p-6 shadow-sm">
         @if ($current === 'logo')
             <div>
                 <label for="logo" class="block text-sm font-medium text-foreground">

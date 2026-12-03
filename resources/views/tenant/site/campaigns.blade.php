@@ -16,11 +16,11 @@
     ];
     $donateLabel = $tenant->acceptsDonations() ? __('Donate') : __('View campaign');
 @endphp
-<section id="campaigns" aria-labelledby="campaigns-heading" class="scroll-mt-6">
+<section id="campaigns" aria-labelledby="campaigns-heading" class="scroll-mt-24">
     <h2 id="campaigns-heading" class="text-2xl font-bold text-foreground sm:text-3xl">{{ __('Our campaigns') }}</h2>
 
     @if ($campaigns->isEmpty())
-        <div class="mt-6 rounded-2xl border border-dashed border-input bg-card px-6 py-12 text-center">
+        <div class="mt-6 rounded-xl border border-dashed border-input bg-card px-6 py-12 text-center">
             <p class="text-xl font-semibold text-foreground">{{ __('No campaigns are open right now') }}</p>
             <p class="mt-2 text-muted-foreground">{{ __(':charity has no active campaigns at the moment. Please check back soon.', ['charity' => $tenant->name]) }}</p>
         </div>
@@ -29,7 +29,7 @@
 
         {{-- Newest campaign, wide. --}}
         @php($f = $details($featured, true))
-        <article class="mt-6 grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[1.15fr_1fr]" aria-labelledby="campaign-{{ $featured->id }}">
+        <article class="mt-6 grid overflow-hidden rounded-xl border border-border bg-card shadow-sm md:grid-cols-[1.15fr_1fr]" aria-labelledby="campaign-{{ $featured->id }}">
             @if ($featured->imageUrl())
                 <img src="{{ $featured->imageUrl() }}" alt="" width="1280" height="720" loading="lazy"
                     class="aspect-video size-full bg-muted object-cover md:aspect-auto">
@@ -51,7 +51,7 @@
                         <p class="mt-3 text-sm text-muted-foreground">{{ __('Ends on :date', ['date' => $featured->ends_at->translatedFormat('j F Y')]) }}</p>
                     @endif
                     <a href="{{ $f['url'] }}" aria-describedby="campaign-{{ $featured->id }}"
-                        class="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-8 py-3 text-lg font-bold text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+                        class="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--brand-primary)] px-8 py-3 text-lg font-bold text-[var(--brand-on-primary)] transition-opacity duration-150 hover:opacity-90">
                         {{ $donateLabel }}
                     </a>
                 </div>
@@ -63,7 +63,7 @@
             <ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($others as $campaign)
                     @php($c = $details($campaign, false))
-                    <li class="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
+                    <li class="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md">
                         @if ($campaign->imageUrl())
                             <img src="{{ $campaign->imageUrl() }}" alt="" width="640" height="360" loading="lazy" class="aspect-video w-full bg-muted object-cover">
                         @endif
@@ -82,7 +82,7 @@
                                     <p class="mt-2 text-sm text-muted-foreground">{{ __('Ends on :date', ['date' => $campaign->ends_at->translatedFormat('j F Y')]) }}</p>
                                 @endif
                                 <a href="{{ $c['url'] }}" aria-describedby="campaign-{{ $campaign->id }}"
-                                    class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+                                    class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--brand-primary)] px-4 py-2 font-semibold text-[var(--brand-on-primary)] transition-opacity duration-150 hover:opacity-90">
                                     {{ $donateLabel }}
                                 </a>
                             </div>

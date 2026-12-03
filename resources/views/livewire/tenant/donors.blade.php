@@ -6,6 +6,8 @@
 @endphp
 
 <div class="space-y-4">
+    <x-page-header :title="__('Donors')" :description="__('Everyone who gave to your charity, latest gift first.')" class="!mb-2" />
+
     <div aria-live="polite">
         @if ($status)
             <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
@@ -14,14 +16,9 @@
         @endif
     </div>
 
-    <section class="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5" aria-labelledby="donors-heading">
-        <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-5">
-            <div>
-                <h1 id="donors-heading" class="text-xl font-bold text-foreground">{{ __('Donors') }}</h1>
-                <p class="mt-0.5 text-sm text-muted-foreground">{{ __('Everyone who gave to your charity, latest gift first.') }}</p>
-            </div>
-
-            <div class="relative w-full sm:w-72">
+    <section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="{{ __('Donors') }}">
+        <div class="flex flex-wrap items-center gap-3 p-4">
+            <div class="relative min-w-0 flex-1 sm:max-w-sm">
                 <label for="donor-search" class="sr-only">{{ __('Search donors') }}</label>
                 <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <input id="donor-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search by name or email…') }}" autocomplete="off"
@@ -49,7 +46,7 @@
         @else
             <div class="overflow-x-auto border-t border-border">
                 <table class="w-full min-w-[44rem]">
-                    <thead class="border-b border-border bg-canvas/70">
+                    <thead class="border-b border-border bg-muted/60">
                         <tr>
                             <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Donor') }}</th>
                             <th scope="col" class="{{ $th }}">{{ __('Gifts') }}</th>
@@ -95,7 +92,7 @@
     </section>
 
     {{-- FR-21 --}}
-    <section class="rounded-2xl bg-card p-4 ring-1 ring-foreground/5 sm:p-6" aria-labelledby="export-heading">
+    <section class="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6" aria-labelledby="export-heading">
         <h2 id="export-heading" class="font-semibold text-foreground">{{ __('Export donations') }}</h2>
         <p class="mt-0.5 text-sm text-muted-foreground">{{ __('A CSV file (opens in Excel) with every donation between two dates. We email you a link when it is ready.') }}</p>
 

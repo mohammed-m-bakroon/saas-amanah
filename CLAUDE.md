@@ -253,27 +253,30 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - Source of truth: `design-system/amanah/MASTER.md` (made with the ui-ux-pro-max skill; its "Amanah adjustments"
   table overrides the generated values). Tokens are Tailwind `@theme` colors in `resources/css/app.css`: use
   `bg-primary`, `text-muted-foreground`, `border-input`, `bg-accent` (main conversion CTA only)… never raw hex or
-  `emerald-*`/`gray-*` in new views. Font: IBM Plex Sans Arabic (Bunny Fonts).
+  `emerald-*`/`gray-*` in new views. Font: Cairo (Bunny Fonts, both languages).
 - Components: `<x-button variant="primary|accent|secondary" loading>` (`loading` = Livewire spinner),
   `<x-field ... hint="">`. Global 3px `:focus-visible` outline and reduced-motion rule live in app.css.
 - `--brand-primary/secondary` = charity colors on a tenant subdomain, Amanah `--color-primary` on the platform domain.
 - Dashboard UI (buttons, links, inputs) always uses Amanah tokens (`primary`), never `--brand-*`: a charity can
-  pick a color that fails contrast with white text. `--brand-*` only colors the header, logo text and wizard step bar.
+  pick a color that fails contrast with white text. `--brand-*` is used only on the public site (and the wizard's color preview).
 - **Layouts:** `<x-layouts.dashboard>` = charity dashboard shell (sidebar menu filtered by policies, off-canvas on
   phones via `resources/js/dashboard-nav.js`, tenant switcher in the sidebar); every tenant dashboard page uses it
   (Livewire: `#[Layout('components.layouts.dashboard')]`). `<x-layouts.public>` = charity public site.
   `<x-layouts.app>` = central domain (auth, `/charities`, invitations). Shared `<head>`: `partials/head`.
   New dashboard pages → add a menu item to a group in the dashboard layout's `$groups` with its policy.
-  Shell v3 (`ui/dashboard-v3`, Barber Bliss-style): `.theme-dashboard` on the body makes `primary` orange (#C2410C)
-  on dashboard pages only; grey `bg-canvas` page, floating rounded sidebar card (active item = soft `bg-primary/10`
-  pill), separate top-bar card, content in `rounded-2xl bg-card ring-1 ring-foreground/5` cards. Campaigns is one card
-  with a table and icon-only row actions (aria-label + title; `text-info` edit, `text-primary` state change,
-  `text-destructive` delete). `<x-badge>` = outlined pill with a dot. Grouped sidebar ("Menu" / "Your charity"),
-  a "New campaign" call-to-action card (manageCampaigns), top bar with campaign search (GET `/campaigns?search=`,
-  `#[Url]` on `Tenant\Campaigns`, matches the title in any language) and the user's initials + role. Overview has
-  stat cards with a real footer fact and a "Needs attention" list built in `DashboardController::alerts()` (each
-  alert only for people who can act on it). Warning color: `text-warning` / `bg-warning-bg`. No notification
-  bell until notifications exist.
+  **Shell v4** (`ui/dashboard-v4`, "static" for every charity, chosen by the user): Amanah teal everywhere (no
+  `.theme-dashboard`, no charity colors in dashboard/admin/auth; charity colors only on the public site). Fixed white
+  sidebar (`border-e`), sticky white top bar (campaign search GET `/campaigns?search=`, language, `<details>` account
+  menu with "Switch charity" + Log out), light grey page. **The same menu for every role**: items a member can't
+  open render as `<span aria-disabled="true">` with a lock icon and the "who can" note (`Owners only` /
+  `Owners and Admins only`), never as links. Every page starts with `<x-page-header title description>` (+ `actions`
+  slot); content goes in `<x-card heading description :padded actions>` (`rounded-xl border border-border bg-card
+  shadow-sm`). Overview = 4 stat cards, 30-day SVG bar chart (`DonationStats::daily()`), Needs attention
+  (`DashboardController::alerts()`, each alert only for people who can act), Latest donations, Quick actions
+  (policy-filtered), Recent campaigns, Recent activity, "Your charity" facts. Tables: icon-only row actions
+  (aria-label + title). `<x-badge>` = outlined pill with a dot. Warning color: `text-warning` / `bg-warning-bg`.
+  Public site v4: white sticky top bar (logo, section links, language), light hero band (or cover photo), white
+  cards; `--brand-primary` is only an accent (lines, progress, Donate buttons with `--brand-on-primary` text).
 - **Forms & tables (Filament look, no Filament package):** dashboard forms use `<x-form.section heading description>`
   (heading beside a card on wide screens), `<x-form.input>` (prefix / suffix / prefix-icon), `<x-form.textarea>`,
   `<x-form.select>`, `<x-form.file>` (drop area + preview), `<x-form.toggle>` (role="switch"), `<x-form.actions>`

@@ -73,7 +73,24 @@ it('shows the numbers on the overview', function () {
         ->assertSee(e(Money::format(52_550, 'SAR')), false)
         ->assertSee(e('Last month: '.Money::format(7_000, 'SAR')), false)
         ->assertSee(e(Money::format(2_000, 'USD')), false)
-        ->assertSee('2 new this month');
+        ->assertSee('2 new this month')
+        // Chart: the last 30 days in the charity currency (Feb 28 is within them, the USD gift is not).
+        ->assertSee(e(Money::format(59_550, 'SAR').' from 4 gifts'), false)
+        ->assertSee('<svg viewBox="0 0 298 120"', false)
+        ->assertSee('Latest donations')
+        ->assertSeeInOrder(['Huda Ali', e(Money::format(2_000, 'USD')), 'Huda Ali', e(Money::format(40_000, 'SAR'))], false);
+});
+
+it('fills days without gifts with zero in the chart series', function () {
+    giveTo($this->tenant, $this->campaign, 'cs_x', 5_000, 'a@example.com', paidAt: Carbon::parse('2026-03-10 08:00', 'UTC'));
+
+    $series = asTenant($this->tenant, fn () => DonationStats::daily($this->tenant, 30));
+
+    expect($series)->toHaveCount(30)
+        ->and($series[0]['date']->toDateString())->toBe('2026-02-14')
+        ->and($series[29]['date']->toDateString())->toBe('2026-03-15')
+        ->and(collect($series)->firstWhere(fn (array $day) => $day['date']->toDateString() === '2026-03-10'))->toMatchArray(['amount' => 5_000, 'gifts' => 1])
+        ->and(array_sum(array_column($series, 'amount')))->toBe(5_000);
 });
 
 it('keeps one row per day and currency, however often a day is recomputed', function () {

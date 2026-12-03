@@ -39,22 +39,28 @@ describe('sidebar', function () {
             ->assertSee('Olivia Owner');
     });
 
-    it('shows accountants only what they may open', function () {
+    it('shows accountants the same menu, with what they may not open locked', function () {
         $this->actingAs(addMember($this->tenant, TenantRole::Accountant))->get('http://sawt.amanah.test/dashboard')
             ->assertOk()
             ->assertSee('http://sawt.amanah.test/campaigns')
+            // Same items for everyone, but no links to pages they cannot open.
+            ->assertSeeInOrder(['Team', 'Payments', 'Billing'])
             ->assertDontSee('http://sawt.amanah.test/team')
             ->assertDontSee('http://sawt.amanah.test/onboarding')
+            ->assertDontSee('http://sawt.amanah.test/billing')
+            ->assertSee('aria-disabled="true"', false)
+            ->assertSee('Owners only')
+            ->assertSee('Owners and Admins only')
             ->assertDontSee('New campaign')
-            ->assertDontSee('Ready to start a new campaign?')
             ->assertDontSee('invitations pending')
             ->assertSee('Accountant');
     });
 
     it('groups the menu and shows the member\'s role', function () {
         $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')
-            ->assertSeeInOrder(['Menu', 'Overview', 'Campaigns', 'Your charity', 'Site', 'Team'])
-            ->assertSee('Ready to start a new campaign?')
+            ->assertSeeInOrder(['Main', 'Overview', 'Campaigns', 'Your charity', 'Site', 'Team'])
+            ->assertSee('Quick actions')
+            ->assertDontSee('aria-disabled="true"', false)
             ->assertSee('Owner')
             ->assertSee('>OO<', false);
     });

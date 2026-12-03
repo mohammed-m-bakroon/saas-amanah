@@ -37,7 +37,7 @@
     @endif
 
     {{-- Where the charity stands --}}
-    <section class="flex items-start gap-4 rounded-2xl p-5 ring-1 {{ $toneClasses[$summary['tone']] }}" aria-labelledby="billing-status">
+    <section class="flex items-start gap-4 rounded-xl p-5 ring-1 {{ $toneClasses[$summary['tone']] }}" aria-labelledby="billing-status">
         <x-icon :name="$summary['icon']" class="mt-0.5 size-6 shrink-0" />
         <div>
             <h2 id="billing-status" class="font-semibold">{{ $summary['title'] }}</h2>
@@ -54,7 +54,7 @@
                     $full = $item['limit'] !== null && $item['used'] >= $item['limit'];
                     $percent = $item['limit'] ? (int) min(100, round($item['used'] * 100 / $item['limit'])) : 0;
                 @endphp
-                <div class="rounded-2xl bg-card p-5 ring-1 ring-foreground/5">
+                <div class="rounded-xl border border-border bg-card p-5 shadow-sm">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <dt class="text-sm text-muted-foreground">{{ $item['label'] }}</dt>
@@ -94,7 +94,7 @@
                 <p class="text-sm text-muted-foreground">{{ __('Every plan includes your donation site, Arabic and English, and unlimited donors.') }}</p>
             </div>
 
-            <div class="inline-flex rounded-xl bg-card p-1 ring-1 ring-foreground/5" role="radiogroup" aria-label="{{ __('Billing period') }}">
+            <div class="inline-flex rounded-xl border border-border bg-card p-1 shadow-sm" role="radiogroup" aria-label="{{ __('Billing period') }}">
                 @foreach (\App\Domain\Billing\Enums\BillingInterval::cases() as $option)
                     @php($checked = $selectedInterval === $option)
                     <button type="button" role="radio" aria-checked="{{ $checked ? 'true' : 'false' }}"
@@ -119,9 +119,9 @@
             @foreach ($plans as $plan)
                 @php($isCurrent = $currentPlan?->key === $plan->key && $hasSubscription)
                 <li wire:key="plan-{{ $plan->key }}" @class([
-                    'flex flex-col rounded-2xl bg-card p-6',
+                    'flex flex-col rounded-xl bg-card p-6 shadow-sm',
                     'ring-2 ring-primary' => $isCurrent,
-                    'ring-1 ring-foreground/5' => ! $isCurrent,
+                    'border border-border' => ! $isCurrent,
                 ])>
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-base font-semibold text-foreground">{{ $plan->name() }}</h3>

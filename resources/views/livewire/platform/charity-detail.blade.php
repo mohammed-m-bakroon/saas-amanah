@@ -8,7 +8,7 @@
     $locale = app()->getLocale();
     $plan = app(\App\Domain\Tenancy\TenantManager::class)->runAs($tenant, fn () => $tenant->currentPlan());
     $subscription = $details['subscription'];
-    $card = 'rounded-2xl bg-card ring-1 ring-foreground/5';
+    $card = 'rounded-xl border border-border bg-card shadow-sm';
     $row = 'flex justify-between gap-4 py-2 text-sm';
     $canSuspend = in_array($tenant->status, [TenantStatus::Active, TenantStatus::ReadOnly], true);
 @endphp

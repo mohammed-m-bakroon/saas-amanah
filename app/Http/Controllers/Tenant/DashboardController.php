@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Models\Donation;
 use App\Domain\Reporting\DonationStats;
 use App\Domain\Reporting\Models\Activity;
 use App\Domain\Tenancy\Models\Tenant;
@@ -22,6 +23,11 @@ use Illuminate\Http\Request;
 class DashboardController extends Controller
 {
     private const RECENT_ACTIVITY = 5;
+
+    /** Days in the overview's donations chart. */
+    public const CHART_DAYS = 30;
+
+    private const LATEST_DONATIONS = 6;
 
     /** Campaigns ending within this many days are listed under "Needs attention". */
     public const ENDING_SOON_DAYS = 7;
@@ -62,6 +68,8 @@ class DashboardController extends Controller
                 ->get(),
             'alerts' => $this->alerts($tenant, $user, $publishedCount, $draftCount),
             'donationStats' => DonationStats::for($tenant),
+            'dailyDonations' => DonationStats::daily($tenant, self::CHART_DAYS),
+            'latestDonations' => Donation::query()->with('campaign')->latest('paid_at')->latest('id')->limit(self::LATEST_DONATIONS)->get(),
             'recentActivity' => $user->can('viewActivity', $tenant)
                 ? Activity::query()->with('user')->orderByDesc('created_at')->orderByDesc('id')->limit(self::RECENT_ACTIVITY)->get()
                 : null,

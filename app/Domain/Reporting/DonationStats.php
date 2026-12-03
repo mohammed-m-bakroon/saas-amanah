@@ -55,6 +55,34 @@ final readonly class DonationStats
     }
 
     /**
+     * What came in on each of the last `$days` (UTC) days in the charity's currency, oldest first,
+     * days without gifts included (amount 0). For the overview chart.
+     *
+     * @return list<array{date: Carbon, amount: int, gifts: int}>
+     */
+    public static function daily(Tenant $tenant, int $days = 30, ?Carbon $now = null): array
+    {
+        $today = ($now ?? now())->copy()->utc()->startOfDay();
+        $from = $today->copy()->subDays($days - 1);
+
+        /** @var array<string, array{amount: int, gifts: int}> $rows */
+        $rows = DailySummary::query()
+            ->where('currency', $tenant->currency())
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $today->toDateString())
+            ->get(['date', 'amount_total', 'donations_count'])
+            ->mapWithKeys(fn (DailySummary $row): array => [$row->date->toDateString() => ['amount' => $row->amount_total, 'gifts' => $row->donations_count]])
+            ->all();
+
+        $series = [];
+        for ($day = $from->copy(); $day->lte($today); $day->addDay()) {
+            $series[] = ['date' => $day->copy(), ...($rows[$day->toDateString()] ?? ['amount' => 0, 'gifts' => 0])];
+        }
+
+        return $series;
+    }
+
+    /**
      * @return array<string, array{amount: int, gifts: int}>
      */
     private static function totalsBetween(Carbon $from, Carbon $to): array

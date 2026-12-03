@@ -5,7 +5,7 @@
 
     /** @var \App\Domain\Platform\PlatformMetrics $metrics */
     $locale = app()->getLocale();
-    $card = 'rounded-2xl bg-card ring-1 ring-foreground/5';
+    $card = 'rounded-xl border border-border bg-card shadow-sm';
     $sectionLink = 'inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover';
     $readOnly = $metrics->charitiesByStatus[TenantStatus::ReadOnly->value] ?? 0;
     $suspended = $metrics->charitiesByStatus[TenantStatus::Suspended->value] ?? 0;
