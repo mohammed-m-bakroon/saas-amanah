@@ -5,6 +5,8 @@ use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DonationController;
 use App\Http\Controllers\Tenant\InvitationController;
+use App\Http\Controllers\Tenant\ReceiptController;
+use App\Http\Controllers\Tenant\RecurringDonationController;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
 use App\Livewire\Tenant\Billing;
@@ -33,9 +35,17 @@ Route::get('/', function (TenantManager $tenants) {
 })->name('tenant.home');
 
 // FR-14 → FR-16: public donation page of a published campaign (guests). Paying happens in Stripe Checkout.
+// NFR-04: the routes that call Stripe or send files are rate limited per visitor.
 Route::get('/donate/{campaign}', [DonationController::class, 'show'])->name('tenant.donate');
-Route::post('/donate/{campaign}', [DonationController::class, 'store'])->middleware('throttle:10,1')->name('tenant.donate.start');
-Route::get('/donate/{campaign}/thanks', [DonationController::class, 'thanks'])->name('tenant.donate.thanks');
+Route::post('/donate/{campaign}', [DonationController::class, 'store'])->middleware('throttle:donation-start')->name('tenant.donate.start');
+Route::get('/donate/{campaign}/thanks', [DonationController::class, 'thanks'])->middleware('throttle:donation-thanks')->name('tenant.donate.thanks');
+
+// Links from the donor's receipt email (FR-16/17). Signed with no expiry; the POST goes to the same signed URL.
+Route::middleware(['signed', 'throttle:donor-links'])->group(function () {
+    Route::get('/receipts/{donation}', [ReceiptController::class, 'show'])->name('tenant.receipts.show');
+    Route::get('/monthly-gifts/{recurringDonation}/stop', [RecurringDonationController::class, 'show'])->name('tenant.recurring.stop');
+    Route::post('/monthly-gifts/{recurringDonation}/stop', [RecurringDonationController::class, 'stop'])->name('tenant.recurring.stop.confirm');
+});
 
 // FR-04: link from the invitation email. Signed (host included) and expiring.
 Route::middleware(['signed', 'throttle:10,1'])->group(function () {

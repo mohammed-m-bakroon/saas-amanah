@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 
 /**
  * A monthly gift (FR-16): one Stripe subscription on the charity's own account. Each paid month
@@ -22,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property string $currency
  * @property string|null $donor_name
  * @property string|null $donor_email
+ * @property bool $is_anonymous
+ * @property string|null $locale
  * @property string $stripe_subscription_id
  * @property string|null $stripe_customer_id
  * @property string $status active|cancelled
@@ -45,6 +48,8 @@ class RecurringDonation extends Model
         'currency',
         'donor_name',
         'donor_email',
+        'is_anonymous',
+        'locale',
         'stripe_subscription_id',
         'stripe_customer_id',
         'status',
@@ -59,6 +64,7 @@ class RecurringDonation extends Model
     {
         return [
             'amount' => 'integer',
+            'is_anonymous' => 'boolean',
             'cancelled_at' => 'datetime',
         ];
     }
@@ -82,5 +88,32 @@ class RecurringDonation extends Model
     public function donations(): HasMany
     {
         return $this->hasMany(Donation::class);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::ACTIVE;
+    }
+
+    /**
+     * Stop it here (Stripe has stopped it, or the donor asked).
+     */
+    public function markCancelled(): void
+    {
+        if ($this->isActive()) {
+            $this->forceFill(['status' => self::CANCELLED, 'cancelled_at' => now()])->save();
+        }
+    }
+
+    /**
+     * The "stop my monthly gift" link in each monthly receipt (FR-16). Signed, so nobody can change
+     * the id to stop someone else's gift; no expiry, because the gift can run for years.
+     */
+    public function stopUrl(): string
+    {
+        return URL::signedRoute('tenant.recurring.stop', [
+            'subdomain' => $this->tenant()->value('subdomain'),
+            'recurringDonation' => $this->id,
+        ]);
     }
 }

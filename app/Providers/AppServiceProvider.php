@@ -13,8 +13,11 @@ use App\Http\Middleware\SetLocale;
 use App\Policies\TenantPolicy;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use Livewire\Livewire;
@@ -39,6 +42,12 @@ class AppServiceProvider extends ServiceProvider
         Cashier::keepPastDueSubscriptionsActive();
 
         Event::listen(Verified::class, ActivateTenantsOnVerification::class);
+
+        // NFR-04: public donation routes, per visitor. Named limiters keep separate counters
+        // (plain throttle:X,1 shares one counter for every route of a host).
+        RateLimiter::for('donation-start', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('donation-thanks', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
+        RateLimiter::for('donor-links', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         // Models outside app/Models are not auto-discovered.
         Gate::policy(Tenant::class, TenantPolicy::class);

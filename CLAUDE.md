@@ -49,8 +49,9 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   (the charity pays). See "Billing" below. `week-3/plan-limits` (merged): FR-09. `week-4/read-only` (merged): FR-10 →
   Weeks 3–4 done.
 - **Week 6 (donations)**, ~3 PRs: 1. `week-6/connect`: FR-19 (PR #17 was merged, then reverted by mistake in #18;
-  re-applied as the first commit of part 2). 2. `week-6/donations` (built): FR-14/15/16, see "Donations" below.
-  3. PDF receipts/emails (FR-17), cancel link, anonymous (FR-18), rate limits (NFR-04).
+  re-applied as the first commit of part 2). 2. `week-6/donations` (merged, PR #19): FR-14/15/16, see "Donations" below.
+  3. `week-6/receipts` (built): PDF receipts/emails (FR-17), stop link (FR-16), anonymous (FR-18), rate limits (NFR-04).
+  The user approved **mpdf/mpdf** (dompdf breaks Arabic letter joining).
 
 ## Billing (app/Domain/Billing)
 
@@ -131,13 +132,26 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   checks metadata `tenant_id` → `Actions\RecordDonation`: `donations.stripe_reference` unique (session id once,
   invoice id per month) + `raised_amount` increment in one transaction. Monthly: `RecurringDonation` per subscription
   (firstOrCreate; invoice.paid can come before checkout.session.completed).
+- Receipts (FR-17): a **new** donation from `RecordDonation` dispatches `Bus::chain([GenerateReceiptPdf, SendReceiptEmail])`
+  (a duplicate returns null → no second receipt). `Receipts\ReceiptGenerator::ensure()` takes the number from
+  `tenants.last_receipt_number` under `lockForUpdate` (`donations.receipt_number`, unique per tenant, code `SAWT-0042`),
+  renders `resources/views/receipts/pdf.blade.php` with mPDF in the donor's locale (tables + inline CSS only; `<bdo dir="ltr">`
+  around amounts/URLs; logos shrunk to 400 px into `storage/framework/cache/mpdf`) and stores it on the private `local` disk
+  (`Donation::RECEIPT_DISK`). `SendReceiptEmail` sends `DonationReceipt` once (`receipt_sent_at`) with the PDF attached, a
+  signed download link (`/receipts/{donation}`) and, for monthly gifts, the signed stop link. Tests: `Storage::fake(Donation::RECEIPT_DISK)`.
+- Donor choices travel in the Checkout metadata: `anonymous` ('1'/'0') and `locale` → read back with `Donor::from()` and stored
+  on donations/recurring_donations. Anonymous = `Donation::publicName()` ("Anonymous donor"); the charity still sees the name.
+- Stop a monthly gift (FR-16): `/monthly-gifts/{recurringDonation}/stop` (signed, no expiry; GET = confirm page, POST to the
+  same signed URL) → `PaymentGateway::cancelRecurring()` cancels on the connected account (resource_missing → just marked).
+- Rate limits (NFR-04): named limiters in AppServiceProvider (`donation-start` 10/min, `donation-thanks` 20/min,
+  `donor-links` 10/min). **Plain `throttle:X,1` shares one counter for every route of a host** — use named limiters.
 - Public live total: Livewire `Public\CampaignProgress` (`wire:poll.15s.visible`) on the donation and thanks pages.
 - Local: the Stripe CLI (1.55) did **not** forward events of the connected account (`--forward-connect-to` set; no
   request ever reached the app, even with `--api-key`), so locally one-time gifts are recorded by the thanks page.
   Webhooks are processed by a queue worker (`amanah-queue` alias = `sail artisan queue:work`). To replay a missed
   Connect event, sign it with the local secret and POST it (done once in Week 6). Test card 4242 4242 4242 4242.
 - Tests: `stripeAccount()`, `stripeConnectWebhook()` (StripeConnectTest), `checkoutSession()`, `donationWebhook()`
-  (DonationsTest). FakeStripeClient responses accept `'headers' => [...]`; `accountOf($route)` = Stripe-Account
+  (tests/Pest.php). FakeStripeClient responses accept `'headers' => [...]`; `accountOf($route)` = Stripe-Account
   header. `submitHtmlForm()` sends only checked radios/checkboxes; `livewireUpdate($host, $snap, '')` = a poll.
 
 ## Accounts (app/Domain/Accounts)

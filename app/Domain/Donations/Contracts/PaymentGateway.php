@@ -5,6 +5,7 @@ namespace App\Domain\Donations\Contracts;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Enums\DonationFrequency;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
+use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
 
@@ -31,11 +32,12 @@ interface PaymentGateway
 
     /**
      * Where the donor pays: a hosted checkout on the charity's own account (FR-15/16).
-     * `$amount` is in minor units of the campaign's currency.
+     * `$amount` is in minor units of the campaign's currency. `$anonymous` hides the donor's name
+     * on public pages (FR-18).
      *
      * @throws PaymentGatewayError
      */
-    public function donationCheckoutUrl(Tenant $tenant, Campaign $campaign, int $amount, DonationFrequency $frequency, string $successUrl, string $cancelUrl): string;
+    public function donationCheckoutUrl(Tenant $tenant, Campaign $campaign, int $amount, DonationFrequency $frequency, string $successUrl, string $cancelUrl, bool $anonymous = false): string;
 
     /**
      * The donor is back from checkout: record the gift now if the provider says it is paid
@@ -44,4 +46,11 @@ interface PaymentGateway
      * @throws PaymentGatewayError
      */
     public function confirmCheckout(Tenant $tenant, string $sessionId): void;
+
+    /**
+     * Stop a monthly gift at the provider and mark it stopped (FR-16 cancel link).
+     *
+     * @throws PaymentGatewayError
+     */
+    public function cancelRecurring(Tenant $tenant, RecurringDonation $recurring): void;
 }

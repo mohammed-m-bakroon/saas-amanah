@@ -34,6 +34,7 @@ use Laravel\Cashier\Billable;
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $past_due_at When the subscription payment first failed (FR-10)
  * @property Carbon|null $onboarded_at
+ * @property int $last_receipt_number last donation receipt number given (FR-17)
  * @property array<string, mixed>|null $settings
  */
 class Tenant extends Model
