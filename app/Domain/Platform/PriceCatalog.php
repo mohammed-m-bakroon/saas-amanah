@@ -6,7 +6,7 @@ use App\Domain\Billing\Plan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Laravel\Cashier\Cashier;
-use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\ExceptionInterface as StripeException;
 
 /**
  * FR-24: what a subscription price is worth per month, for MRR. Read from Stripe because a
@@ -32,7 +32,8 @@ class PriceCatalog
                     'count' => max(1, (int) ($stripePrice->recurring->interval_count ?? 1)),
                 ];
                 Cache::forever($this->key($priceId), $price);
-            } catch (ApiErrorException $exception) {
+            } catch (StripeException $exception) {
+                // An API error, or Stripe not configured (no key): fall back to the plan price.
                 Log::warning('Could not read a Stripe price for MRR.', ['price' => $priceId, 'error' => $exception->getMessage()]);
 
                 return ['amount' => (float) (Plan::forProduct($productId)->monthlyAmount ?? 0), 'estimated' => true];
