@@ -98,6 +98,14 @@ it('falls back to the plan price, marked as estimated, when Stripe cannot be ask
     expect($metrics->mrr)->toBe(4900)->and($metrics->mrrEstimated)->toBeTrue();
 });
 
+it('still opens the overview, with an estimated MRR, when no Stripe key is set', function () {
+    config(['cashier.secret' => '']); // CI: STRIPE_SECRET= in .env.example
+    platformSubscription($this->tenant, 'amanah_pro', 'price_unknown');
+
+    expect(PlatformMetrics::compute(app(PriceCatalog::class)))->mrr->toBe(4900)->mrrEstimated->toBeTrue();
+    $this->actingAs($this->admin)->get('http://amanah.test/admin')->assertOk();
+});
+
 it('lists past-due subscriptions with the day the charity turns read-only', function () {
     fakeStripe(['get /v1/prices/price_starter_m' => stripePrice('price_starter_m', 1900, 'month')]);
     $this->tenant->forceFill(['past_due_at' => now()->subDays(2)])->save();
