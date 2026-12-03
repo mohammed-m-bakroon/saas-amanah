@@ -33,6 +33,8 @@ use Laravel\Cashier\Billable;
  * @property bool $stripe_payouts_enabled
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $past_due_at When the subscription payment first failed (FR-10)
+ * @property Carbon|null $suspended_at When a Super Admin suspended the charity (FR-24)
+ * @property string|null $suspension_reason Why, as told to the Owners (FR-24)
  * @property Carbon|null $onboarded_at
  * @property int $last_receipt_number last donation receipt number given (FR-17)
  * @property array<string, mixed>|null $settings
@@ -78,6 +80,7 @@ class Tenant extends Model
             'status' => TenantStatus::class,
             'trial_ends_at' => 'datetime',
             'past_due_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'stripe_details_submitted' => 'boolean',
             'stripe_charges_enabled' => 'boolean',
             'stripe_payouts_enabled' => 'boolean',

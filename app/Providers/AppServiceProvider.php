@@ -7,9 +7,11 @@ use App\Domain\Billing\Models\Subscription;
 use App\Domain\Donations\Contracts\PaymentGateway;
 use App\Domain\Donations\Gateways\StripeGateway;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SetLocale;
+use App\Models\User;
 use App\Policies\TenantPolicy;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
@@ -52,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
         // Models outside app/Models are not auto-discovered.
         Gate::policy(Tenant::class, TenantPolicy::class);
 
+        // FR-24: the platform panel (also checked in every panel action).
+        Gate::define('administer-platform', fn (User $user): bool => $user->isSuperAdmin());
+
         // Livewire's /livewire/update requests re-run these when the original page
         // had them, so components on a charity subdomain keep their tenant, locale
         // and access checks.
@@ -60,6 +65,7 @@ class AppServiceProvider extends ServiceProvider
             SetLocale::class,
             EnsureEmailIsVerified::class,
             EnsureTenantMember::class,
+            EnsureSuperAdmin::class,
         ]);
     }
 }

@@ -18,7 +18,7 @@ it('shows a friendly 403 for a suspended charity', function () {
 
     $this->get('http://closed.amanah.test/')
         ->assertForbidden()
-        ->assertSee('Access denied');
+        ->assertSee('This charity is suspended');
 });
 
 it('shows error pages in the visitor\'s chosen language', function () {

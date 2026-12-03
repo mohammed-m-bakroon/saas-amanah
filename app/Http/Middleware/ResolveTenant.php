@@ -25,7 +25,8 @@ class ResolveTenant
             : Tenant::query()->where('subdomain', $subdomain)->first();
 
         abort_if($tenant === null, 404);
-        abort_unless($tenant->status->canBeVisited(), 403);
+        // FR-24: a suspended charity's site, donations and dashboard are closed.
+        abort_unless($tenant->status->canBeVisited(), response()->view('errors.charity-suspended', status: 403));
 
         $this->tenants->set($tenant);
 

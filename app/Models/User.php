@@ -20,6 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $email
  * @property string|null $locale
+ * @property bool $is_super_admin
  */
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
@@ -52,7 +53,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_super_admin' => 'boolean',
         ];
+    }
+
+    /**
+     * FR-24: Amanah staff who run the platform panel. Set only with `platform:admin`, never
+     * mass assigned.
+     */
+    public function isSuperAdmin(): bool
+    {
+        // (bool): a model created in this request has no value until it is read back.
+        return (bool) $this->is_super_admin;
     }
 
     /**
@@ -75,6 +87,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         if (! $this->hasVerifiedEmail()) {
             return route('verification.notice');
+        }
+
+        if ($this->isSuperAdmin()) {
+            return route('admin.overview');
         }
 
         $tenants = $this->tenants()->orderBy('tenants.id')->limit(2)->get();
