@@ -11,6 +11,8 @@ enum AdminActionType: string
     case CharityReactivated = 'charity_reactivated';
     case DashboardViewed = 'dashboard_viewed';
     case TrialExtended = 'trial_extended';
+    case VerificationResent = 'verification_resent';
+    case CharitiesExported = 'charities_exported';
 
     /**
      * @param  array<string, mixed>  $properties
@@ -24,6 +26,8 @@ enum AdminActionType: string
             self::TrialExtended => __(':admin extended the free trial of :charity by :days days', [
                 'admin' => $admin, 'charity' => $charity, 'days' => (int) ($properties['days'] ?? 0),
             ]),
+            self::VerificationResent => __(':admin resent the verification email of :charity', ['admin' => $admin, 'charity' => $charity]),
+            self::CharitiesExported => __(':admin exported the charities list', ['admin' => $admin]),
         };
     }
 
@@ -34,6 +38,8 @@ enum AdminActionType: string
             self::CharityReactivated => 'arrow-path',
             self::DashboardViewed => 'eye',
             self::TrialExtended => 'clock',
+            self::VerificationResent => 'mail',
+            self::CharitiesExported => 'arrow-down-tray',
         };
     }
 
@@ -47,6 +53,7 @@ enum AdminActionType: string
             self::CharityReactivated => 'bg-success-bg text-success',
             self::DashboardViewed => 'bg-primary/10 text-primary-hover',
             self::TrialExtended => 'bg-warning-bg text-warning',
+            self::VerificationResent, self::CharitiesExported => 'bg-muted text-muted-foreground',
         };
     }
 }

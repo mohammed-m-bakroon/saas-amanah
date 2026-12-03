@@ -6,6 +6,7 @@ use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Platform\Actions\ExtendTrial;
 use App\Domain\Platform\Actions\ReactivateCharity;
+use App\Domain\Platform\Actions\ResendVerification;
 use App\Domain\Platform\Actions\SuspendCharity;
 use App\Domain\Platform\Models\AdminAction;
 use App\Domain\Tenancy\Enums\TenantStatus;
@@ -110,6 +111,29 @@ class CharityDetail extends Component
 
         unset($this->tenant, $this->history);
         $this->status = __(':charity is reactivated. Its Owners were emailed.', ['charity' => $tenant->name]);
+    }
+
+    public function resendVerification(ResendVerification $resend): void
+    {
+        $this->authorize('administer-platform');
+
+        $tenant = $this->tenant;
+        if ($tenant->status !== TenantStatus::Pending) {
+            return;
+        }
+
+        if (! ResendVerification::available($tenant)) {
+            $this->status = __('The verification email was resent a few minutes ago. Please wait before sending it again.');
+
+            return;
+        }
+
+        /** @var User $admin */
+        $admin = auth()->user();
+        $sent = $resend->handle($tenant, $admin);
+
+        unset($this->history);
+        $this->status = trans_choice('The verification email was sent again to :count Owner.|The verification email was sent again to :count Owners.', $sent);
     }
 
     public function extendTrial(int $days, ExtendTrial $extend): void

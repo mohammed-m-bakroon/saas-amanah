@@ -55,6 +55,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('donation-start', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('donation-thanks', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('donor-links', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        // FR-24: the charities CSV export (Owners' emails), per Super Admin.
+        RateLimiter::for('admin-export', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
 
         // Models outside app/Models are not auto-discovered.
         Gate::policy(Tenant::class, TenantPolicy::class);

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Platform\AdminActivityController;
+use App\Http\Controllers\Platform\CharityExportController;
+use App\Http\Controllers\Platform\DonationsController;
 use App\Http\Controllers\Platform\InspectionController;
 use App\Http\Controllers\Platform\OverviewController;
 use App\Http\Controllers\Platform\SystemHealthController;
@@ -48,6 +50,8 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->prefix('admin'
     Route::get('/charities', Charities::class)->name('charities');
     Route::get('/charities/{tenant}', CharityDetail::class)->whereNumber('tenant')->name('charities.show');
 
+    Route::get('/charities/export', CharityExportController::class)->middleware('throttle:admin-export')->name('charities.export');
+    Route::get('/donations', DonationsController::class)->name('donations');
     Route::get('/health', SystemHealthController::class)->name('health');
     Route::get('/activity', AdminActivityController::class)->name('activity');
 

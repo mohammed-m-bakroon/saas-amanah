@@ -60,8 +60,19 @@ class Charities extends Component
     {
         $this->authorize('administer-platform');
 
-        $search = trim($this->search);
-        $status = TenantStatus::tryFrom($this->status);
+        return self::filtered($this->search, $this->status)->paginate(self::PER_PAGE);
+    }
+
+    /**
+     * Charities matching the search (name, subdomain or a member's email) and status, newest
+     * first, with member counts and subscriptions. Also used by the CSV export (FR-24).
+     *
+     * @return Builder<Tenant>
+     */
+    public static function filtered(string $search, string $status): Builder
+    {
+        $search = trim($search);
+        $status = TenantStatus::tryFrom($status);
 
         return Tenant::query()
             ->withCount('users')
@@ -76,8 +87,7 @@ class Charities extends Component
                     ->orWhereHas('users', fn (Builder $users) => $users->where('email', 'like', $like)));
             })
             ->latest()
-            ->latest('id')
-            ->paginate(self::PER_PAGE);
+            ->latest('id');
     }
 
     public function render(): View

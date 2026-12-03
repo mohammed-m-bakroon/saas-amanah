@@ -197,6 +197,10 @@
                 </form>
             @else
                 <p class="mt-2 text-sm text-muted-foreground">{{ __('This charity has not verified its email yet, so there is nothing to suspend.') }}</p>
+                <p class="mt-2 text-sm text-foreground">{{ __('Registered :when. The site and dashboard open once an Owner clicks the link in the email.', ['when' => $tenant->created_at?->diffForHumans()]) }}</p>
+                <x-button type="button" variant="secondary" class="mt-4 w-full" wire:click="resendVerification" loading>
+                    <x-icon name="mail" class="size-5" />{{ __('Resend verification email') }}
+                </x-button>
             @endif
         </section>
         </div>

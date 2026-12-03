@@ -6,6 +6,7 @@ use App\Domain\Platform\Models\AdminAction;
 use App\Domain\Platform\PlatformMetrics;
 use App\Domain\Platform\PriceCatalog;
 use App\Domain\Platform\SystemHealth;
+use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
@@ -29,6 +30,9 @@ class OverviewController
             'newest' => Tenant::query()->latest()->latest('id')->limit(self::NEWEST_CHARITIES)->get(),
             'signups' => $this->signupsPerDay(PlatformMetrics::RECENT_DAYS),
             'trialsEnding' => PlatformMetrics::trialsEndingSoon(),
+            'conversion' => PlatformMetrics::conversion(),
+            'unverified' => PlatformMetrics::unverified(),
+            'unverifiedCount' => Tenant::query()->where('status', TenantStatus::Pending)->count(),
             'health' => SystemHealth::overall($checks),
             'healthIssues' => count(array_filter($checks, fn (array $check): bool => $check['status'] !== SystemHealth::OK)),
             'recentActions' => AdminAction::query()->with(['admin', 'charity'])->latest('created_at')->latest('id')->limit(self::RECENT_ACTIONS)->get(),
