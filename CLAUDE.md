@@ -54,7 +54,7 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   The user approved **mpdf/mpdf** (dompdf breaks Arabic letter joining). Merged as PR #20 → **Week 6 is done**.
 - **Week 7 (donors, reports, admin)**, 3 PRs: 1. `week-7/donors` (built): FR-20/21, see "Donors" below.
   2. `week-7/dashboard` (built): FR-22 summaries + FR-23 activity log, see "Reporting" below.
-  3. `week-7/admin`: FR-24 Super Admin panel.
+  3. `week-7/admin` (built): FR-24 Super Admin panel, see "Platform" below.
 
 ## Billing (app/Domain/Billing)
 
@@ -189,6 +189,27 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   invite/join/remove member, site + branding saves, donations export. `/activity` (`ActivityController`, cursor pages) and the
   overview's "Recent activity" for `TenantPolicy::viewActivity` (Owner/Admin). **New key actions → add a case + log call.**
 - `giveTo()` (record a gift like the webhook) is in tests/Pest.php.
+
+## Platform (app/Domain/Platform) — Super Admin, FR-24
+
+- `users.is_super_admin` (not fillable) is set **only** by `sail artisan platform:admin {email} [--revoke]`.
+  `User::homeUrl()` sends Super Admins to `/admin`. Gate `administer-platform`.
+- `/admin` on the central domain: `auth` + `verified` + `EnsureSuperAdmin` (**404** for everyone else; also a Livewire
+  persistent middleware, and every action re-checks the Gate). Layout `<x-layouts.admin>` (Amanah colors, top bar).
+- `/admin` = `Platform\OverviewController` → `PlatformMetrics::compute()`: charities by status, new in 30 days, on
+  free trial, **MRR** (subscriptions `active|past_due` with no `ends_at`, `type=default`; trialing/ending excluded) in the
+  billing currency, past-due list (grace end = `past_due_at` + `billing.grace_days`), donation volume (30 days, from
+  `tenant_daily_summaries`). `PriceCatalog` reads each subscription item's Stripe price (amount + interval) once and
+  caches it **forever** (Stripe prices are immutable); if Stripe fails it uses the plan's monthly price and the card
+  says "estimated".
+- `/admin/charities` (`Livewire\Platform\Charities`, WithPagination, `#[Url]` search name/subdomain/member email +
+  status filter) and `/admin/charities/{tenant}` (`CharityDetail`: owners, plan, Stripe, numbers read inside `runAs`).
+- Cross-tenant reads: `Model::withoutTenancy()` or `withoutGlobalScope(TenantScope::class)` inside eager loads/whereHas.
+- Suspend (`Actions\SuspendCharity`, active/read-only only, reason required ≤500): `status=suspended`, `suspended_at`,
+  `suspension_reason`, Owners get `CharitySuspended`. `ResolveTenant` answers the subdomain with
+  `errors/charity-suspended` (403). Reactivate (`ReactivateCharity`): back to active, Owners get `CharityReactivated`,
+  then `SyncTenantAccess` decides (no plan → read-only). Both are logged with `Log::notice`.
+- Tests: `tests/Feature/Platform/AdminPanelTest.php` (`platformSubscription()`, `stripePrice()` helpers).
 
 ## Accounts (app/Domain/Accounts)
 

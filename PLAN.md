@@ -119,7 +119,7 @@ Money: always integer minor units (halalas/cents).
 - [x] FR-21 CSV export by date range as queued job using `lazy()`; email with a signed 7-day link; files pruned daily
 - [x] FR-22 Dashboard (month total, donor count, active recurring) read from a `tenant_daily_summaries` table updated by job
 - [x] FR-23 *(Should)* Activity log on key actions
-- [ ] FR-24 Super Admin panel (central domain): tenants, suspend tenant, MRR, past-due subscriptions
+- [x] FR-24 Super Admin panel (central domain): tenants, suspend tenant, MRR, past-due subscriptions
 
 **Acceptance:** dashboard numbers equal the raw sums in the DB (test asserts both).
 
