@@ -132,7 +132,7 @@ class Donors extends Component
         unset($this->donors, $this->summaries);
     }
 
-    #[AllowedWhenReadOnly]
+    #[AllowedWhenReadOnly(storesNothing: false)]
     public function export(): void
     {
         $this->authorize('viewDonors', $this->tenant);

@@ -58,6 +58,8 @@ it('is a 404 for everyone but Super Admins', function (string $url) {
     'overview' => 'http://amanah.test/admin',
     'charities' => 'http://amanah.test/admin/charities',
     'charity' => fn () => 'http://amanah.test/admin/charities/'.Tenant::query()->value('id'),
+    'system health' => 'http://amanah.test/admin/health',
+    'admin activity' => 'http://amanah.test/admin/activity',
 ]);
 
 it('sends a Super Admin to the panel after login', function () {
@@ -94,6 +96,14 @@ it('falls back to the plan price, marked as estimated, when Stripe cannot be ask
     $metrics = PlatformMetrics::compute(app(PriceCatalog::class));
 
     expect($metrics->mrr)->toBe(4900)->and($metrics->mrrEstimated)->toBeTrue();
+});
+
+it('still opens the overview, with an estimated MRR, when no Stripe key is set', function () {
+    config(['cashier.secret' => '']); // CI: STRIPE_SECRET= in .env.example
+    platformSubscription($this->tenant, 'amanah_pro', 'price_unknown');
+
+    expect(PlatformMetrics::compute(app(PriceCatalog::class)))->mrr->toBe(4900)->mrrEstimated->toBeTrue();
+    $this->actingAs($this->admin)->get('http://amanah.test/admin')->assertOk();
 });
 
 it('lists past-due subscriptions with the day the charity turns read-only', function () {

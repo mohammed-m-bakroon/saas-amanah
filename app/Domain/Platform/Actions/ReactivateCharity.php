@@ -3,6 +3,8 @@
 namespace App\Domain\Platform\Actions;
 
 use App\Domain\Billing\Actions\SyncTenantAccess;
+use App\Domain\Platform\Enums\AdminActionType;
+use App\Domain\Platform\Models\AdminAction;
 use App\Domain\Platform\Notifications\CharityReactivated;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
@@ -31,6 +33,7 @@ final class ReactivateCharity
             'suspension_reason' => null,
         ])->save();
 
+        AdminAction::record(AdminActionType::CharityReactivated, $admin, $tenant);
         Log::notice('Charity reactivated.', ['tenant_id' => $tenant->id, 'admin_id' => $admin->id]);
 
         Notification::send($tenant->owners(), (new CharityReactivated($tenant))->locale($tenant->locale()));

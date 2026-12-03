@@ -1,13 +1,29 @@
 @props(['title' => null])
 @php
-    // FR-24: the Super Admin panel shell (central domain). Amanah's own colors, not a charity's.
+    /*
+     * FR-24: the Super Admin panel shell (central domain), v4: the same structure as the charity
+     * dashboard — fixed white sidebar, sticky top bar, cards — with Amanah's own colors and a
+     * "Platform admin" mark so it is never mistaken for a charity.
+     */
     $locale = app()->getLocale();
     $user = auth()->user();
-    $links = [
-        ['route' => 'admin.overview', 'active' => 'admin.overview', 'icon' => 'home', 'label' => __('Overview')],
-        ['route' => 'admin.charities', 'active' => 'admin.charities*', 'icon' => 'building', 'label' => __('Charities')],
+    $initials = collect(preg_split('/\s+/u', trim($user->name)) ?: [])->filter()->take(2)
+        ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
+
+    $groups = [
+        __('Platform') => [
+            ['url' => route('admin.overview'), 'active' => request()->routeIs('admin.overview'), 'icon' => 'home', 'label' => __('Overview')],
+            ['url' => route('admin.charities'), 'active' => request()->routeIs('admin.charities*'), 'icon' => 'building', 'label' => __('Charities')],
+        ],
+        __('Operations') => [
+            ['url' => route('admin.health'), 'active' => request()->routeIs('admin.health'), 'icon' => 'heart-pulse', 'label' => __('System health')],
+            ['url' => route('admin.activity'), 'active' => request()->routeIs('admin.activity'), 'icon' => 'clock', 'label' => __('Admin activity')],
+        ],
     ];
-    $navLink = 'inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors duration-150';
+
+    $navLink = 'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150';
+    $iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground';
+    $menuItem = 'flex min-h-11 w-full items-center gap-3 px-4 text-sm text-foreground transition-colors duration-150 hover:bg-muted';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ \App\Support\Locale::direction($locale) }}">
@@ -28,47 +44,108 @@
         {{ __('Skip to content') }}
     </a>
 
-    <div class="sticky top-0 z-20 bg-canvas px-4 pt-4">
-        <header class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm sm:px-4">
-            <a href="{{ route('admin.overview') }}" class="flex min-h-11 items-center gap-2 font-bold text-primary-hover">
-                <span class="flex size-9 items-center justify-center rounded-lg bg-primary text-on-primary" aria-hidden="true"><x-icon name="shield" class="size-5" /></span>
-                {{ __('Amanah admin') }}
-            </a>
+    <div data-sidebar-backdrop hidden class="fixed inset-0 z-30 bg-foreground/40 lg:hidden"></div>
 
-            <nav aria-label="{{ __('Admin menu') }}" class="order-last flex w-full gap-1 sm:order-none sm:w-auto">
-                @foreach ($links as $link)
-                    @php($active = request()->routeIs($link['active']))
-                    <a href="{{ route($link['route']) }}" @if ($active) aria-current="page" @endif @class([
-                        $navLink,
-                        'bg-primary/10 font-semibold text-primary-hover' => $active,
-                        'text-muted-foreground hover:bg-canvas hover:text-foreground' => ! $active,
-                    ])>
-                        <x-icon :name="$link['icon']" class="size-5" />{{ $link['label'] }}
-                    </a>
-                @endforeach
-            </nav>
+    <aside id="sidebar" data-sidebar aria-label="{{ __('Admin menu') }}"
+        class="fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-border bg-card transition-transform duration-200
+               max-lg:invisible max-lg:shadow-xl max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full
+               max-lg:data-[open]:visible max-lg:data-[open]:translate-x-0">
+        <div class="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-hover text-on-primary shadow-sm" aria-hidden="true">
+                <x-icon name="shield" class="size-5" />
+            </span>
+            <div class="min-w-0 flex-1 leading-tight">
+                <p class="truncate font-semibold text-foreground">{{ config('app.name') }}</p>
+                <p class="truncate text-xs font-medium text-primary-hover">{{ __('Platform admin') }}</p>
+            </div>
+            <button type="button" data-sidebar-close class="{{ $iconButton }} lg:hidden" aria-label="{{ __('Close menu') }}">
+                <x-icon name="close" />
+            </button>
+        </div>
 
-            <div class="ms-auto flex items-center gap-1 sm:gap-2">
+        <nav aria-label="{{ __('Admin menu') }}" class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+            @foreach ($groups as $groupLabel => $items)
+                <div>
+                    <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground" id="admin-nav-{{ $loop->index }}">{{ $groupLabel }}</p>
+                    <ul class="space-y-0.5" aria-labelledby="admin-nav-{{ $loop->index }}">
+                        @foreach ($items as $item)
+                            <li>
+                                <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif @class([
+                                    $navLink,
+                                    'bg-primary/10 font-semibold text-primary-hover' => $item['active'],
+                                    'font-medium text-foreground/80 hover:bg-muted hover:text-foreground' => ! $item['active'],
+                                ])>
+                                    <x-icon :name="$item['icon']" class="size-5" />
+                                    {{ $item['label'] }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        </nav>
+
+        <div class="shrink-0 border-t border-border p-3">
+            <div class="flex items-center gap-3 rounded-lg bg-muted/60 p-3">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary" aria-hidden="true">{{ $initials }}</span>
+                <div class="min-w-0 leading-tight">
+                    <p class="truncate text-sm font-semibold text-foreground">{{ $user->name }}</p>
+                    <p class="truncate text-xs text-muted-foreground" dir="ltr">{{ $user->email }}</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="lg:ps-64">
+        <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+            <button type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false"
+                class="{{ $iconButton }} -ms-2 text-foreground lg:hidden" aria-label="{{ __('Open menu') }}">
+                <x-icon name="menu" class="size-6" />
+            </button>
+
+            <form method="GET" action="{{ route('admin.charities') }}" role="search" class="relative w-full max-w-sm">
+                <label for="admin-search" class="sr-only">{{ __('Search charities') }}</label>
+                <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <input id="admin-search" type="search" name="search" value="{{ request()->routeIs('admin.charities') ? request('search') : '' }}"
+                    placeholder="{{ __('Name, subdomain or member email…') }}" autocomplete="off"
+                    class="block min-h-10 w-full rounded-lg border border-border bg-muted/50 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input focus:bg-card">
+            </form>
+
+            <div class="ms-auto flex shrink-0 items-center gap-1">
                 @foreach (\App\Support\Locale::supported() as $code => $nativeName)
                     @if ($code !== $locale)
-                        <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}" class="{{ $navLink }} text-muted-foreground hover:bg-canvas hover:text-foreground">
-                            <x-icon name="globe" class="size-4" />{{ $nativeName }}
+                        <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}"
+                            class="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground">
+                            <x-icon name="globe" class="size-4" /><span class="hidden sm:inline">{{ $nativeName }}</span>
                         </a>
                     @endif
                 @endforeach
-                <span class="hidden max-w-40 truncate px-2 text-sm text-muted-foreground md:inline">{{ $user->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="{{ $navLink }} text-muted-foreground hover:bg-canvas hover:text-foreground">
-                        <x-icon name="logout" class="size-5 rtl:-scale-x-100" /><span class="sr-only sm:not-sr-only">{{ __('Log out') }}</span>
-                    </button>
-                </form>
+
+                <details class="relative">
+                    <summary class="flex min-h-11 list-none items-center gap-2 rounded-lg px-2 transition-colors duration-150 hover:bg-muted [&::-webkit-details-marker]:hidden"
+                        aria-label="{{ __('Account menu') }}">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ $initials }}</span>
+                        <span class="hidden min-w-0 text-start leading-tight md:block">
+                            <span class="block max-w-40 truncate text-sm font-semibold text-foreground">{{ $user->name }}</span>
+                            <span class="block text-xs text-muted-foreground">{{ __('Super Admin') }}</span>
+                        </span>
+                        <x-icon name="chevron-down" class="hidden size-4 text-muted-foreground md:block" />
+                    </summary>
+                    <div class="absolute end-0 z-40 mt-2 w-60 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="{{ $menuItem }}">
+                                <x-icon name="logout" class="size-4 text-muted-foreground rtl:-scale-x-100" />{{ __('Log out') }}
+                            </button>
+                        </form>
+                    </div>
+                </details>
             </div>
         </header>
-    </div>
 
-    <main id="main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-6 focus:outline-none">
-        {{ $slot }}
-    </main>
+        <main id="main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8">
+            {{ $slot }}
+        </main>
+    </div>
 </body>
 </html>

@@ -28,6 +28,9 @@ final readonly class PlatformMetrics
 
     public const RECENT_DAYS = 30;
 
+    /** Trials ending within this many days are listed on the overview. */
+    public const TRIAL_ENDING_DAYS = 7;
+
     /**
      * @param  array<string, int>  $charitiesByStatus  TenantStatus value => count
      * @param  Collection<int, array{tenant: Tenant, plan: Plan|null, status: string, since: Carbon|null, graceEndsAt: Carbon|null}>  $pastDue
@@ -68,10 +71,7 @@ final readonly class PlatformMetrics
             charitiesByStatus: $byStatus,
             charityCount: array_sum($byStatus),
             newCharities: Tenant::query()->where('created_at', '>=', now()->subDays(self::RECENT_DAYS))->count(),
-            onTrial: Tenant::query()->where('trial_ends_at', '>', now())
-                ->whereDoesntHave('subscriptions', fn (Builder $query) => $query->withoutGlobalScope(TenantScope::class)
-                    ->whereIn('stripe_status', [...self::BILLING_STATUSES, 'trialing']))
-                ->count(),
+            onTrial: self::onFreeTrial()->count(),
             paying: $billing->pluck('tenant_id')->unique()->count(),
             mrr: (int) round($mrr),
             mrrEstimated: $estimated,
@@ -111,6 +111,31 @@ final readonly class PlatformMetrics
             })
             ->sortBy(fn (array $row): int => $row['since']?->getTimestamp() ?? PHP_INT_MAX)
             ->values();
+    }
+
+    /**
+     * Charities on the free trial whose trial ends within $days days, soonest first (FR-24),
+     * so the Super Admin can reach them before they become read-only.
+     *
+     * @return Collection<int, Tenant>
+     */
+    public static function trialsEndingSoon(int $days = self::TRIAL_ENDING_DAYS, int $limit = 10): Collection
+    {
+        return self::onFreeTrial()->where('trial_ends_at', '<=', now()->addDays($days))
+            ->whereIn('status', [TenantStatus::Active, TenantStatus::ReadOnly])
+            ->orderBy('trial_ends_at')->limit($limit)->get();
+    }
+
+    /**
+     * Charities on Cashier's generic trial, without a subscription that bills or trials.
+     *
+     * @return Builder<Tenant>
+     */
+    private static function onFreeTrial(): Builder
+    {
+        return Tenant::query()->where('trial_ends_at', '>', now())
+            ->whereDoesntHave('subscriptions', fn (Builder $query) => $query->withoutGlobalScope(TenantScope::class)
+                ->whereIn('stripe_status', [...self::BILLING_STATUSES, 'trialing']));
     }
 
     /**

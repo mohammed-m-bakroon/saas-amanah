@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Domain\Accounts\Enums\TenantRole;
+use App\Domain\Platform\Inspection;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
@@ -15,7 +16,19 @@ use App\Models\User;
  */
 class TenantPolicy
 {
-    public function __construct(private readonly TenantManager $tenants) {}
+    public function __construct(
+        private readonly TenantManager $tenants,
+        private readonly Inspection $inspection,
+    ) {}
+
+    /**
+     * FR-24: a Super Admin viewing this charity may open every page. Nothing can be saved:
+     * ReadOnlyGuard refuses the actions.
+     */
+    public function before(User $user, string $ability): ?bool
+    {
+        return $this->inspection->active($user) ? true : null;
+    }
 
     /**
      * Branding, currency, language (FR-03): Owner and Admin.

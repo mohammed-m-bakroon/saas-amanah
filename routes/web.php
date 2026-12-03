@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Platform\AdminActivityController;
+use App\Http\Controllers\Platform\InspectionController;
 use App\Http\Controllers\Platform\OverviewController;
+use App\Http\Controllers\Platform\SystemHealthController;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -44,6 +47,13 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->prefix('admin'
     Route::get('/', OverviewController::class)->name('overview');
     Route::get('/charities', Charities::class)->name('charities');
     Route::get('/charities/{tenant}', CharityDetail::class)->whereNumber('tenant')->name('charities.show');
+
+    Route::get('/health', SystemHealthController::class)->name('health');
+    Route::get('/activity', AdminActivityController::class)->name('activity');
+
+    // Open a charity's dashboard read-only, and leave it (the button sits on the charity's subdomain).
+    Route::post('/charities/{tenant}/view', [InspectionController::class, 'store'])->whereNumber('tenant')->name('charities.inspect');
+    Route::delete('/view', [InspectionController::class, 'destroy'])->name('inspect.stop');
 });
 
 // Unknown URLs still pass through the session and SetLocale, so the 404 page is translated.

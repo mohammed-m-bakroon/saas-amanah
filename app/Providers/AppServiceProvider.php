@@ -6,6 +6,7 @@ use App\Domain\Accounts\Listeners\ActivateTenantsOnVerification;
 use App\Domain\Billing\Models\Subscription;
 use App\Domain\Donations\Contracts\PaymentGateway;
 use App\Domain\Donations\Gateways\StripeGateway;
+use App\Domain\Platform\SystemHealth;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureTenantMember;
@@ -16,6 +17,7 @@ use App\Policies\TenantPolicy;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
         Cashier::keepPastDueSubscriptionsActive();
 
         Event::listen(Verified::class, ActivateTenantsOnVerification::class);
+
+        // FR-24: daily tasks report in, so the admin panel's System health sees a stopped scheduler.
+        Event::listen(ScheduledTaskFinished::class, fn (ScheduledTaskFinished $event) => SystemHealth::recordTask($event->task));
 
         // NFR-04: public donation routes, per visitor. Named limiters keep separate counters
         // (plain throttle:X,1 shares one counter for every route of a host).
