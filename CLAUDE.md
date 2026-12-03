@@ -226,9 +226,21 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   unprocessed > 15 min, `Queue::size()`, and each daily task of routes/console.php — they report in through a
   `ScheduledTaskFinished` listener (AppServiceProvider) into the cache (`platform.schedule.{command}`); not run / > 26 h
   late = warning, non-zero exit = problem. **New daily tasks → add them to `SystemHealth::tasks()`.**
+- **Donations** (`/admin/donations`, `Platform\DonationsController`): 30-day totals (`PlatformMetrics::donationTotals()`),
+  top 5 charities from the daily summaries, latest gifts across charities (cursor pages) shown by `publicName()` —
+  anonymous stays anonymous for admins too.
+- **Trial → paid** (`PlatformMetrics::conversion()`): verified charities that ever had a subscription (any status),
+  overall + per sign-up month (6 months), overview card.
+- **Waiting for verification**: `PlatformMetrics::unverified()` on the overview; charity page of a pending charity has
+  "Resend verification email" (`Actions\ResendVerification`: unverified Owners only, once per 10 min per charity, logged).
+- **Charities CSV** (`/admin/charities/export`, `CharityExportController`): same filters as the list
+  (`Charities::filtered()`), BOM + `ExportDonations::safeCell()`, Owners' emails → logged (`CharitiesExported`),
+  named limiter `admin-export`.
+- Blade: don't mix inline `@php(...)` with a later `@php … @endphp` block in one view (Blade mis-parses → "unexpected
+  endif"); use block form.
 - Arabic plurals: write `trans_choice` translations with explicit ranges (`{1}…|{2}…|[3,10]…|[11,*]…`); a plain
   two-form Arabic string shows the first form for 3+.
-- Admin shell (`<x-layouts.admin>`) = the v4 dashboard shell: white sidebar ("Platform": Overview, Charities; "Operations": System health, Admin activity — the user
+- Admin shell (`<x-layouts.admin>`) = the v4 dashboard shell: white sidebar ("Platform": Overview, Charities, Donations; "Operations": System health, Admin activity — the user
   removed the status quick filters), top-bar charity search, "Platform admin" mark. Overview: 4 stat cards (MRR,
   charities, free trial, payments missing — the user preferred these over a gradient hero), new charities per day chart,
   donations, past-due table, newest charities.

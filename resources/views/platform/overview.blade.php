@@ -130,7 +130,9 @@
                 <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" preserveAspectRatio="none" class="h-40 w-full text-primary rtl:-scale-x-100"
                     role="img" aria-label="{{ __('New charities per day over the last 30 days, :count in total.', ['count' => $signupTotal]) }}">
                     @foreach ($signups as $index => $day)
-                        @php($barHeight = $day['count'] > 0 ? max(4, round($day['count'] / $signupMax * ($chartHeight - 4))) : 2)
+                        @php
+                            $barHeight = $day['count'] > 0 ? max(4, round($day['count'] / $signupMax * ($chartHeight - 4))) : 2;
+                        @endphp
                         <rect x="{{ $index * ($barWidth + $barGap) }}" y="{{ $chartHeight - $barHeight }}" width="{{ $barWidth }}" height="{{ $barHeight }}" rx="1.5"
                             @class(['fill-current' => $day['count'] > 0, 'fill-border' => $day['count'] === 0])>
                             <title>{{ $day['date']->translatedFormat('j M') }}: {{ $day['count'] }}</title>
@@ -159,6 +161,74 @@
                         </div>
                     @endforeach
                 </dl>
+            @endif
+        </x-card>
+
+        {{-- Trial → paid: overall rate and per month of sign-up. --}}
+        @php
+            $conversionMax = max(1, ...array_column($conversion['months'], 'signups'));
+        @endphp
+        <x-card :heading="__('Trial → paid')" :description="__('Verified charities that started a paid plan.')" class="lg:col-span-2">
+            <div class="flex flex-wrap items-end gap-x-8 gap-y-6">
+                <div>
+                    <p class="text-4xl font-semibold tracking-tight text-foreground">
+                        {{ $conversion['rate'] === null ? '—' : \Illuminate\Support\Number::percentage($conversion['rate'] * 100, maxPrecision: 1, locale: $locale) }}
+                    </p>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        {{ __(':paid of :total charities started paying', [
+                            'paid' => \Illuminate\Support\Number::format($conversion['paid'], locale: $locale),
+                            'total' => \Illuminate\Support\Number::format($conversion['total'], locale: $locale),
+                        ]) }}
+                    </p>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                    <ul class="flex h-32 items-end gap-3" aria-label="{{ __('Sign-ups and paying charities per month') }}">
+                        @foreach ($conversion['months'] as $month)
+                            <li class="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                                <div class="relative flex w-full max-w-10 flex-1 items-end overflow-hidden rounded-md bg-muted" title="{{ __(':month: :signups signed up, :paid started paying', ['month' => $month['month']->translatedFormat('F Y'), 'signups' => $month['signups'], 'paid' => $month['paid']]) }}">
+                                    <span class="absolute inset-x-0 bottom-0 bg-primary/25" style="height: {{ round($month['signups'] / $conversionMax * 100) }}%"></span>
+                                    <span class="absolute inset-x-0 bottom-0 bg-primary" style="height: {{ round($month['paid'] / $conversionMax * 100) }}%"></span>
+                                </div>
+                                <span class="text-xs text-muted-foreground">{{ $month['month']->translatedFormat('M') }}</span>
+                                <span class="sr-only">{{ __(':month: :signups signed up, :paid started paying', ['month' => $month['month']->translatedFormat('F Y'), 'signups' => $month['signups'], 'paid' => $month['paid']]) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
+                        <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-primary/25"></span>{{ __('Signed up') }}</span>
+                        <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-primary"></span>{{ __('Started paying') }}</span>
+                    </p>
+                </div>
+            </div>
+        </x-card>
+
+        {{-- Registered but never verified (FR-02). --}}
+        <x-card :heading="__('Waiting for verification')" :description="trans_choice(':count charity never verified its email|:count charities never verified their email', $unverifiedCount)" :padded="false">
+            @if ($unverified->isEmpty())
+                <div class="flex items-center gap-3 p-5">
+                    <x-icon name="check-circle" class="size-6 shrink-0 text-success" />
+                    <p class="text-sm text-foreground">{{ __('Every charity has verified its email.') }}</p>
+                </div>
+            @else
+                <ul class="divide-y divide-border">
+                    @foreach ($unverified as $charity)
+                        <li>
+                            <a href="{{ route('admin.charities.show', $charity) }}" class="flex items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-muted/50">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><x-icon name="mail" class="size-4" /></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-medium text-foreground">{{ $charity->name }}</span>
+                                    <span class="block text-xs text-muted-foreground">{{ __('Registered :when', ['when' => $charity->created_at?->diffForHumans()]) }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($unverifiedCount > $unverified->count())
+                    <div class="border-t border-border px-5 py-2">
+                        <a href="{{ route('admin.charities', ['status' => \App\Domain\Tenancy\Enums\TenantStatus::Pending->value]) }}" class="{{ $sectionLink }}">{{ __('See all') }}</a>
+                    </div>
+                @endif
             @endif
         </x-card>
 

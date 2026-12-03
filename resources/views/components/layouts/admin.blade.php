@@ -14,6 +14,7 @@
         __('Platform') => [
             ['url' => route('admin.overview'), 'active' => request()->routeIs('admin.overview'), 'icon' => 'home', 'label' => __('Overview')],
             ['url' => route('admin.charities'), 'active' => request()->routeIs('admin.charities*'), 'icon' => 'building', 'label' => __('Charities')],
+            ['url' => route('admin.donations'), 'active' => request()->routeIs('admin.donations'), 'icon' => 'heart', 'label' => __('Donations')],
         ],
         __('Operations') => [
             ['url' => route('admin.health'), 'active' => request()->routeIs('admin.health'), 'icon' => 'heart-pulse', 'label' => __('System health')],

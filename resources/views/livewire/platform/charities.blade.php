@@ -8,7 +8,15 @@
 @endphp
 
 <div>
-<x-page-header :title="__('Charities')" :description="__('Every charity on Amanah, newest first.')" />
+<x-page-header :title="__('Charities')" :description="__('Every charity on Amanah, newest first.')">
+    <x-slot:actions>
+        {{-- Same filters as the list; a plain link so the browser downloads the file. --}}
+        <a href="{{ route('admin.charities.export', array_filter(['search' => trim($search), 'status' => $status])) }}"
+            class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
+            <x-icon name="arrow-down-tray" class="size-5" />{{ __('Export CSV') }}
+        </a>
+    </x-slot:actions>
+</x-page-header>
 
 <section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="{{ __('Charities') }}">
     <div class="flex flex-wrap items-center gap-4 p-4">

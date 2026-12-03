@@ -31,6 +31,9 @@ final readonly class PlatformMetrics
     /** Trials ending within this many days are listed on the overview. */
     public const TRIAL_ENDING_DAYS = 7;
 
+    /** Months of sign-ups shown in the trial → paid chart. */
+    public const CONVERSION_MONTHS = 6;
+
     /**
      * @param  array<string, int>  $charitiesByStatus  TenantStatus value => count
      * @param  Collection<int, array{tenant: Tenant, plan: Plan|null, status: string, since: Carbon|null, graceEndsAt: Carbon|null}>  $pastDue
@@ -77,11 +80,21 @@ final readonly class PlatformMetrics
             mrrEstimated: $estimated,
             currency: strtoupper(Plan::currency()),
             pastDue: self::pastDue(),
-            donations: DailySummary::withoutTenancy()
-                ->whereDate('date', '>=', now()->subDays(self::RECENT_DAYS - 1)->toDateString())
-                ->selectRaw('currency, SUM(amount_total) as total')->groupBy('currency')->orderBy('currency')
-                ->toBase()->pluck('total', 'currency')->map(fn (mixed $total): int => (int) $total)->all(),
+            donations: self::donationTotals(),
         );
+    }
+
+    /**
+     * Donations of the last RECENT_DAYS days across every charity, per currency (minor units).
+     *
+     * @return array<string, int>
+     */
+    public static function donationTotals(): array
+    {
+        return DailySummary::withoutTenancy()
+            ->whereDate('date', '>=', now()->subDays(self::RECENT_DAYS - 1)->toDateString())
+            ->selectRaw('currency, SUM(amount_total) as total')->groupBy('currency')->orderBy('currency')
+            ->toBase()->pluck('total', 'currency')->map(fn (mixed $total): int => (int) $total)->all();
     }
 
     /**
@@ -124,6 +137,48 @@ final readonly class PlatformMetrics
         return self::onFreeTrial()->where('trial_ends_at', '<=', now()->addDays($days))
             ->whereIn('status', [TenantStatus::Active, TenantStatus::ReadOnly])
             ->orderBy('trial_ends_at')->limit($limit)->get();
+    }
+
+    /**
+     * Charities that registered but never verified their email (FR-02), oldest first.
+     *
+     * @return Collection<int, Tenant>
+     */
+    public static function unverified(int $limit = 5): Collection
+    {
+        return Tenant::query()->where('status', TenantStatus::Pending)->oldest()->oldest('id')->limit($limit)->get();
+    }
+
+    /**
+     * Trial → paid (FR-24): of the verified charities, how many ever started a subscription,
+     * overall and per month of sign-up (the last $months months, oldest first).
+     *
+     * @return array{total: int, paid: int, rate: float|null, months: list<array{month: Carbon, signups: int, paid: int}>}
+     */
+    public static function conversion(int $months = self::CONVERSION_MONTHS): array
+    {
+        $verified = fn (): Builder => Tenant::query()->where('status', '!=', TenantStatus::Pending);
+        $everPaid = fn (Builder $query) => $query->withoutGlobalScope(TenantScope::class);
+
+        $total = $verified()->count();
+        $paid = $verified()->whereHas('subscriptions', $everPaid)->count();
+
+        $start = now()->utc()->startOfMonth()->subMonths($months - 1);
+        $recent = $verified()->where('created_at', '>=', $start)
+            ->withExists(['subscriptions as has_paid' => $everPaid])->get(['id', 'created_at']);
+
+        $series = [];
+        for ($offset = 0; $offset < $months; $offset++) {
+            $month = $start->copy()->addMonths($offset);
+            $cohort = $recent->filter(fn (Tenant $tenant): bool => $tenant->created_at?->utc()->isSameMonth($month) ?? false);
+            $series[] = [
+                'month' => $month,
+                'signups' => $cohort->count(),
+                'paid' => $cohort->filter(fn (Tenant $tenant): bool => (bool) $tenant->getAttribute('has_paid'))->count(),
+            ];
+        }
+
+        return ['total' => $total, 'paid' => $paid, 'rate' => $total > 0 ? $paid / $total : null, 'months' => $series];
     }
 
     /**
