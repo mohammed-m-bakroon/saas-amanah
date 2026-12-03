@@ -56,6 +56,7 @@ class DonationController
                 // Stripe fills in {CHECKOUT_SESSION_ID}; the braces must stay unencoded.
                 successUrl: route('tenant.donate.thanks', $campaign).'?session_id={CHECKOUT_SESSION_ID}',
                 cancelUrl: route('tenant.donate', $campaign),
+                anonymous: $request->isAnonymous(),
             );
         } catch (PaymentGatewayError $e) {
             report($e);

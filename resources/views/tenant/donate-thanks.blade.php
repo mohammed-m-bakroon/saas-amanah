@@ -7,6 +7,7 @@
         <p class="mt-3 text-lg text-muted-foreground">
             {{ __('Your gift to “:campaign” went through. It appears in the total below within a minute.', ['campaign' => $campaign->title]) }}
         </p>
+        <p class="mt-2 text-muted-foreground">{{ __('Your receipt is on its way to your email.') }}</p>
 
         <div class="mt-10 rounded-2xl border border-border bg-card p-6 text-start">
             <livewire:public.campaign-progress :campaign="$campaign" />

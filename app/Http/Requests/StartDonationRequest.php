@@ -36,7 +36,16 @@ class StartDonationRequest extends FormRequest
         return [
             'amount' => ['required', 'integer', 'min:'.(int) config('donations.minimum_amount'), 'max:'.(int) config('donations.maximum_amount')],
             'frequency' => ['required', Rule::enum(DonationFrequency::class)],
+            'anonymous' => ['nullable', 'boolean'],
         ];
+    }
+
+    /**
+     * FR-18: hide the donor's name on public pages.
+     */
+    public function isAnonymous(): bool
+    {
+        return $this->boolean('anonymous');
     }
 
     /**

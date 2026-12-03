@@ -3,11 +3,15 @@
 namespace App\Domain\Donations\Actions;
 
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Donor;
 use App\Domain\Donations\Enums\DonationFrequency;
+use App\Domain\Donations\Jobs\GenerateReceiptPdf;
+use App\Domain\Donations\Jobs\SendReceiptEmail;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -15,6 +19,9 @@ use Illuminate\Support\Facades\Log;
  * Store one paid donation and add it to the campaign's raised_amount in the same transaction
  * (FR-13 reads that total). The Stripe reference is unique, so recording the same payment twice
  * (a repeated or overlapping webhook) does nothing and returns null (NFR-03).
+ *
+ * A new donation starts its receipt (FR-17): the PDF job, then the email job. Only a new donation
+ * does, so a repeated webhook never sends a second receipt.
  */
 final class RecordDonation
 {
@@ -24,8 +31,7 @@ final class RecordDonation
         string $currency,
         DonationFrequency $frequency,
         string $stripeReference,
-        ?string $donorName = null,
-        ?string $donorEmail = null,
+        Donor $donor = new Donor,
         ?RecurringDonation $recurring = null,
         ?Carbon $paidAt = null,
     ): ?Donation {
@@ -34,15 +40,17 @@ final class RecordDonation
         }
 
         try {
-            return DB::transaction(function () use ($campaign, $amount, $currency, $frequency, $stripeReference, $donorName, $donorEmail, $recurring, $paidAt): Donation {
+            $donation = DB::transaction(function () use ($campaign, $amount, $currency, $frequency, $stripeReference, $donor, $recurring, $paidAt): Donation {
                 $donation = Donation::create([
                     'campaign_id' => $campaign->id,
                     'recurring_donation_id' => $recurring?->id,
                     'amount' => $amount,
                     'currency' => $currency,
                     'frequency' => $frequency,
-                    'donor_name' => $donorName,
-                    'donor_email' => $donorEmail,
+                    'donor_name' => $donor->name,
+                    'donor_email' => $donor->email,
+                    'is_anonymous' => $donor->anonymous,
+                    'locale' => $donor->locale,
                     'stripe_reference' => $stripeReference,
                     'paid_at' => $paidAt ?? now(),
                 ]);
@@ -60,5 +68,13 @@ final class RecordDonation
             // Another worker recorded the same payment a moment ago.
             return null;
         }
+
+        // Dispatched with the charity bound (webhook job or thanks page): QueueTenancy carries it along the chain.
+        Bus::chain([
+            new GenerateReceiptPdf($donation->id),
+            new SendReceiptEmail($donation->id),
+        ])->dispatch();
+
+        return $donation;
     }
 }

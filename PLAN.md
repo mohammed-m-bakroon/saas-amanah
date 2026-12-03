@@ -103,13 +103,13 @@ Money: always integer minor units (halalas/cents).
 - [x] FR-14 Public donation page per campaign (`/donate/{campaign}`), tenant-branded, live progress (Lighthouse check pending)
 - [x] FR-15 One-time donation: Checkout session on the connected account, metadata `tenant_id`, `campaign_id`
 - [x] FR-16 Monthly donation: Checkout `mode=subscription` → `recurring_donations` (each paid invoice = a donation)
-- [ ] FR-16 cancel link (signed URL) in email
+- [x] FR-16 cancel link (signed URL) in email → confirm page, cancels on the charity account
 - [x] `webhook_events (stripe_event_id unique, type, payload, processed_at)`
 - [x] Connect endpoint `/stripe/connect/webhook`: verify signature → insert event (ignore duplicate) → return 200 → dispatch job
 - [x] `ProcessDonationEvent` job → `RecordDonation`: donation + increment `raised_amount` in one DB transaction (donors table: Week 7)
-- [ ] FR-17 Chained jobs: `GenerateReceiptPdf` (per-tenant sequential number, row-locked counter) → `SendReceiptEmail` (AR/EN)
-- [ ] FR-18 *(Should)* anonymous donation
-- [ ] Rate limiting on donation endpoints (NFR-04)
+- [x] FR-17 Chained jobs: `GenerateReceiptPdf` (per-tenant sequential number, row-locked counter) → `SendReceiptEmail` (AR/EN)
+- [x] FR-18 *(Should)* anonymous donation
+- [x] Rate limiting on donation endpoints (NFR-04): named limiters donation-start / donation-thanks / donor-links
 
 **Acceptance:** sending the same webhook twice creates exactly one donation and one receipt (NFR-03).
 

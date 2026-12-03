@@ -100,6 +100,17 @@
                         @enderror
                     </fieldset>
 
+                    {{-- FR-18 --}}
+                    <div class="flex items-start gap-3">
+                        <input id="anonymous" name="anonymous" type="checkbox" value="1" @checked(old('anonymous'))
+                            aria-describedby="anonymous-hint"
+                            class="mt-1 size-5 shrink-0 rounded border-input accent-[var(--brand-primary)]">
+                        <div>
+                            <label for="anonymous" class="font-medium text-foreground">{{ __('Don’t show my name publicly') }}</label>
+                            <p id="anonymous-hint" class="text-sm text-muted-foreground">{{ __(':charity still sees your name, and you still get a receipt.', ['charity' => $tenant->name]) }}</p>
+                        </div>
+                    </div>
+
                     <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-lg font-bold text-on-accent transition-colors duration-150 hover:bg-accent-hover">
                         {{ __('Donate') }}
                     </button>

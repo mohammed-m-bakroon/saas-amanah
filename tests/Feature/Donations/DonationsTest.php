@@ -12,9 +12,12 @@ use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Support\Money;
-use Illuminate\Testing\TestResponse;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
+    // Recorded gifts make receipt PDFs (ReceiptsTest covers them).
+    Storage::fake(Donation::RECEIPT_DISK);
+
     $this->tenant = Tenant::factory()->create(['subdomain' => 'sawt', 'settings' => ['locale' => 'en']]);
     $this->tenant->forceFill(['stripe_account_id' => 'acct_sawt', 'stripe_details_submitted' => true, 'stripe_charges_enabled' => true])->save();
     $this->campaign = asTenant($this->tenant, fn () => Campaign::factory()->published()->create([
@@ -28,39 +31,6 @@ beforeEach(function () {
 function raised(Tenant $tenant, Campaign $campaign): int
 {
     return asTenant($tenant, fn () => $campaign->fresh()->raised_amount);
-}
-
-/**
- * @param  array<string, mixed>  $overrides
- * @return array<string, mixed>
- */
-function checkoutSession(Tenant $tenant, Campaign $campaign, array $overrides = []): array
-{
-    return [
-        'id' => 'cs_test_1', 'object' => 'checkout.session', 'mode' => 'payment', 'payment_status' => 'paid',
-        'amount_total' => 10_000, 'currency' => 'sar', 'customer' => null, 'subscription' => null,
-        'customer_details' => ['name' => 'Huda Ali', 'email' => 'huda@example.com'],
-        'metadata' => ['tenant_id' => (string) $tenant->id, 'campaign_id' => (string) $campaign->id, 'frequency' => 'once'],
-        ...$overrides,
-    ];
-}
-
-/**
- * A Stripe Connect event for the charity's account, signed like the Stripe CLI does.
- *
- * @param  array<string, mixed>  $object
- */
-function donationWebhook(string $type, array $object, string $eventId = 'evt_1'): TestResponse
-{
-    config(['cashier.webhook.secret' => 'whsec_test']);
-
-    $payload = (string) json_encode(['id' => $eventId, 'object' => 'event', 'type' => $type, 'account' => 'acct_sawt', 'data' => ['object' => $object]]);
-    $timestamp = time();
-
-    return test()->call('POST', 'http://amanah.test/stripe/connect/webhook', server: [
-        'CONTENT_TYPE' => 'application/json',
-        'HTTP_STRIPE_SIGNATURE' => "t=$timestamp,v1=".hash_hmac('sha256', "$timestamp.$payload", 'whsec_test'),
-    ], content: $payload);
 }
 
 describe('the donation page', function () {
@@ -112,7 +82,7 @@ describe('starting a donation', function () {
             ->and($sent['mode'])->toBe('payment')
             ->and($sent['submit_type'])->toBe('donate')
             ->and($sent['line_items'][0]['price_data'])->toMatchArray(['currency' => 'sar', 'unit_amount' => '25000'])
-            ->and($sent['metadata'])->toBe(['tenant_id' => (string) $this->tenant->id, 'campaign_id' => (string) $this->campaign->id, 'frequency' => 'once'])
+            ->and($sent['metadata'])->toBe(['tenant_id' => (string) $this->tenant->id, 'campaign_id' => (string) $this->campaign->id, 'frequency' => 'once', 'anonymous' => '0', 'locale' => 'en'])
             ->and($sent['success_url'])->toBe($this->page.'/thanks?session_id={CHECKOUT_SESSION_ID}')
             ->and($sent['cancel_url'])->toBe($this->page)
             ->and($sent)->not->toHaveKey('application_fee_amount');

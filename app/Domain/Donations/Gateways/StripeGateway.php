@@ -5,6 +5,7 @@ namespace App\Domain\Donations\Gateways;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Actions\RecordDonation;
 use App\Domain\Donations\Contracts\PaymentGateway;
+use App\Domain\Donations\Donor;
 use App\Domain\Donations\Enums\DonationFrequency;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
 use App\Domain\Donations\Models\RecurringDonation;
@@ -19,6 +20,7 @@ use Laravel\Cashier\Cashier;
 use Stripe\Account;
 use Stripe\Checkout\Session;
 use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\InvalidRequestException;
 use Stripe\Exception\PermissionException;
 use Stripe\Invoice;
 use Stripe\StripeObject;
@@ -47,11 +49,18 @@ final class StripeGateway implements PaymentGateway
         }
     }
 
-    public function donationCheckoutUrl(Tenant $tenant, Campaign $campaign, int $amount, DonationFrequency $frequency, string $successUrl, string $cancelUrl): string
+    public function donationCheckoutUrl(Tenant $tenant, Campaign $campaign, int $amount, DonationFrequency $frequency, string $successUrl, string $cancelUrl, bool $anonymous = false): string
     {
         $accountId = $tenant->stripe_account_id ?? throw new PaymentGatewayError('The charity has no Stripe account.');
         $monthly = $frequency === DonationFrequency::Monthly;
-        $metadata = ['tenant_id' => (string) $tenant->id, 'campaign_id' => (string) $campaign->id, 'frequency' => $frequency->value];
+        // The donor's choices travel with the payment and come back with it (Donor::from()).
+        $metadata = [
+            'tenant_id' => (string) $tenant->id,
+            'campaign_id' => (string) $campaign->id,
+            'frequency' => $frequency->value,
+            'anonymous' => $anonymous ? '1' : '0',
+            'locale' => app()->getLocale(),
+        ];
         $name = __('Donation: :campaign', ['campaign' => $campaign->title]);
 
         $params = [
@@ -163,17 +172,16 @@ final class StripeGateway implements PaymentGateway
             return;
         }
 
-        $name = $session->customer_details?->name;
-        $email = $session->customer_details?->email;
+        $donor = Donor::from($session->customer_details?->name, $session->customer_details?->email, $session->metadata);
 
         if ($session->mode === 'payment' && $session->payment_status === 'paid') {
             app(RecordDonation::class)->handle($campaign, (int) $session->amount_total, strtoupper((string) $session->currency),
-                DonationFrequency::Once, $session->id, $name, $email);
+                DonationFrequency::Once, $session->id, $donor);
         }
 
         if ($session->mode === 'subscription' && is_string($session->subscription)) {
             $this->recurringFor($session->subscription, $campaign, (int) $session->amount_total, (string) $session->currency,
-                $name, $email, is_string($session->customer) ? $session->customer : null);
+                $donor, is_string($session->customer) ? $session->customer : null);
         }
     }
 
@@ -198,13 +206,14 @@ final class StripeGateway implements PaymentGateway
             return;
         }
 
+        $donor = Donor::from($invoice->customer_name, $invoice->customer_email, $subscription->metadata);
         $recurring = $this->recurringFor($subscriptionId, $campaign, (int) $invoice->amount_paid, (string) $invoice->currency,
-            $invoice->customer_name, $invoice->customer_email, is_string($invoice->customer) ? $invoice->customer : null);
+            $donor, is_string($invoice->customer) ? $invoice->customer : null);
 
         $paidAt = $invoice->status_transitions->paid_at ?? null;
 
         app(RecordDonation::class)->handle($campaign, (int) $invoice->amount_paid, strtoupper((string) $invoice->currency),
-            DonationFrequency::Monthly, $invoice->id, $invoice->customer_name, $invoice->customer_email, $recurring,
+            DonationFrequency::Monthly, $invoice->id, $donor, $recurring,
             is_int($paidAt) ? Carbon::createFromTimestamp($paidAt) : null);
     }
 
@@ -214,9 +223,38 @@ final class StripeGateway implements PaymentGateway
             return;
         }
 
-        RecurringDonation::query()->where('stripe_subscription_id', $subscription->id)
-            ->where('status', RecurringDonation::ACTIVE)
-            ->update(['status' => RecurringDonation::CANCELLED, 'cancelled_at' => now()]);
+        RecurringDonation::query()->where('stripe_subscription_id', $subscription->id)->first()?->markCancelled();
+    }
+
+    /**
+     * The donor pressed "stop my monthly gift" (FR-16). Cancelled at once on the charity's account;
+     * a gift Stripe no longer has (already cancelled there) is simply marked stopped here.
+     *
+     * @throws PaymentGatewayError
+     */
+    public function cancelRecurring(Tenant $tenant, RecurringDonation $recurring): void
+    {
+        if (! $recurring->isActive()) {
+            return;
+        }
+
+        if ($tenant->stripe_account_id !== null) {
+            $options = ['stripe_account' => $tenant->stripe_account_id];
+            $subscriptionId = $recurring->stripe_subscription_id;
+
+            try {
+                $this->quietly(fn () => Cashier::stripe()->subscriptions->cancel($subscriptionId, [], $options));
+            } catch (InvalidRequestException $e) {
+                // "No such subscription" or "already canceled": nothing left to stop at Stripe.
+                if ($e->getStripeCode() !== 'resource_missing' && ! str_contains($e->getMessage(), 'canceled')) {
+                    throw PaymentGatewayError::from($e);
+                }
+            } catch (ApiErrorException $e) {
+                throw PaymentGatewayError::from($e);
+            }
+        }
+
+        $recurring->markCancelled();
     }
 
     /**
@@ -233,14 +271,16 @@ final class StripeGateway implements PaymentGateway
         return is_numeric($campaignId) ? Campaign::query()->find((int) $campaignId) : null;
     }
 
-    private function recurringFor(string $subscriptionId, Campaign $campaign, int $amount, string $currency, ?string $name, ?string $email, ?string $customerId): RecurringDonation
+    private function recurringFor(string $subscriptionId, Campaign $campaign, int $amount, string $currency, Donor $donor, ?string $customerId): RecurringDonation
     {
         $values = [
             'campaign_id' => $campaign->id,
             'amount' => $amount,
             'currency' => strtoupper($currency),
-            'donor_name' => $name,
-            'donor_email' => $email,
+            'donor_name' => $donor->name,
+            'donor_email' => $donor->email,
+            'is_anonymous' => $donor->anonymous,
+            'locale' => $donor->locale,
             'stripe_customer_id' => $customerId,
         ];
 
