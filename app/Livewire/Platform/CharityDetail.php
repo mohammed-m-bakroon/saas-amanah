@@ -4,8 +4,10 @@ namespace App\Livewire\Platform;
 
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Models\Donation;
+use App\Domain\Platform\Actions\ExtendTrial;
 use App\Domain\Platform\Actions\ReactivateCharity;
 use App\Domain\Platform\Actions\SuspendCharity;
+use App\Domain\Platform\Models\AdminAction;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
@@ -23,11 +25,14 @@ use Livewire\Component;
  * reactivate. Tenant data is read with the charity bound (runAs), never through a loose query.
  *
  * @property-read Tenant $tenant
+ * @property-read Collection<int, AdminAction> $history
  */
 #[Layout('components.layouts.admin')]
 class CharityDetail extends Component
 {
     public const REASON_MAX = 500;
+
+    public const HISTORY_LIMIT = 10;
 
     #[Locked]
     public int $tenantId;
@@ -86,7 +91,7 @@ class CharityDetail extends Component
         $suspend->handle($tenant, $admin, $this->reason);
 
         $this->reset('reason');
-        unset($this->tenant);
+        unset($this->tenant, $this->history);
         $this->status = __(':charity is suspended. Its Owners were emailed.', ['charity' => $tenant->name]);
     }
 
@@ -103,8 +108,40 @@ class CharityDetail extends Component
         $admin = auth()->user();
         $reactivate->handle($tenant, $admin);
 
-        unset($this->tenant);
+        unset($this->tenant, $this->history);
         $this->status = __(':charity is reactivated. Its Owners were emailed.', ['charity' => $tenant->name]);
+    }
+
+    public function extendTrial(int $days, ExtendTrial $extend): void
+    {
+        $this->authorize('administer-platform');
+
+        $tenant = $this->tenant;
+        if (! in_array($days, ExtendTrial::DAYS, true) || ! ExtendTrial::canExtend($tenant, app(TenantManager::class))) {
+            return;
+        }
+
+        /** @var User $admin */
+        $admin = auth()->user();
+        $extend->handle($tenant, $admin, $days);
+
+        unset($this->tenant, $this->details, $this->history);
+        $this->status = __('The free trial of :charity now ends on :date.', [
+            'charity' => $tenant->name,
+            'date' => $this->tenant->trial_ends_at?->translatedFormat('j F Y'),
+        ]);
+    }
+
+    /**
+     * FR-24: what Super Admins did to this charity, newest first.
+     *
+     * @return Collection<int, AdminAction>
+     */
+    #[Computed]
+    public function history(): Collection
+    {
+        return AdminAction::query()->with('admin')->where('charity_id', $this->tenantId)
+            ->latest('created_at')->latest('id')->limit(self::HISTORY_LIMIT)->get();
     }
 
     public function render(): View

@@ -11,14 +11,40 @@
     $card = 'rounded-xl border border-border bg-card shadow-sm';
     $row = 'flex justify-between gap-4 py-2 text-sm';
     $canSuspend = in_array($tenant->status, [TenantStatus::Active, TenantStatus::ReadOnly], true);
+    $canExtendTrial = \App\Domain\Platform\Actions\ExtendTrial::canExtend($tenant, app(\App\Domain\Tenancy\TenantManager::class));
 @endphp
 
 <div class="space-y-6">
-    <x-page-header :title="$tenant->name" :breadcrumbs="[route('admin.charities') => __('Charities'), $tenant->name]">
-        <x-slot:actions>
-            <x-badge :color="$tenant->status->color()">{{ $tenant->status->label() }}</x-badge>
-        </x-slot:actions>
-    </x-page-header>
+    <x-page-header :title="$tenant->name" :breadcrumbs="[route('admin.charities') => __('Charities'), $tenant->name]" class="!mb-0" />
+
+    {{-- Who this charity is, and the way into its dashboard (read-only). --}}
+    <section class="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card p-5 shadow-sm" aria-label="{{ __('Charity') }}">
+        @if ($tenant->logoUrl())
+            <img src="{{ $tenant->logoUrl() }}" alt="" width="56" height="56" class="size-14 shrink-0 rounded-xl border border-border bg-white object-contain p-1">
+        @else
+            <span class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
+        @endif
+        <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
+                {{ $tenant->name }}
+                <x-badge :color="$tenant->status->color()">{{ $tenant->status->label() }}</x-badge>
+            </p>
+            <a href="{{ $tenant->url() }}" dir="ltr" class="text-sm text-muted-foreground underline-offset-2 hover:underline">{{ $tenant->subdomain }}.{{ config('tenancy.central_domain') }}</a>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ $tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
+                <x-icon name="external" class="size-5 rtl:-scale-x-100" />{{ __('Public site') }}
+            </a>
+            @if ($tenant->status !== TenantStatus::Suspended)
+                <form method="POST" action="{{ route('admin.charities.inspect', $tenant) }}">
+                    @csrf
+                    <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                        <x-icon name="eye" class="size-5" />{{ __('Open dashboard (read-only)') }}
+                    </button>
+                </form>
+            @endif
+        </div>
+    </section>
 
     <div aria-live="polite">
         @if ($status)
@@ -108,14 +134,53 @@
                     </div>
                 </dl>
             </section>
+
+            {{-- FR-24: what Super Admins did to this charity. --}}
+            <x-card :heading="__('Admin history')" :padded="false">
+                <x-slot:actions>
+                    <a href="{{ route('admin.activity') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary-hover">{{ __('All admin activity') }}</a>
+                </x-slot:actions>
+                @if ($this->history->isEmpty())
+                    <p class="px-5 py-6 text-sm text-muted-foreground">{{ __('No admin has changed or opened this charity yet.') }}</p>
+                @else
+                    <x-admin-activity-list :actions="$this->history" />
+                @endif
+            </x-card>
         </div>
+
+        <div class="space-y-6">
+        @if ($canExtendTrial)
+            {{-- FR-24: more free-trial days (no Stripe). --}}
+            <section class="{{ $card }} p-5" aria-labelledby="trial-heading">
+                <h2 id="trial-heading" class="font-semibold text-foreground">{{ __('Free trial') }}</h2>
+                <p class="mt-2 text-sm text-foreground">
+                    @if ($tenant->trial_ends_at?->isFuture())
+                        {{ __('Ends on :date (:left).', ['date' => $tenant->trial_ends_at->translatedFormat('j F Y'), 'left' => $tenant->trial_ends_at->diffForHumans()]) }}
+                    @elseif ($tenant->trial_ends_at)
+                        {{ __('Ended on :date.', ['date' => $tenant->trial_ends_at->translatedFormat('j F Y')]) }}
+                    @else
+                        {{ __('No trial yet.') }}
+                    @endif
+                </p>
+                <p class="mt-1 text-sm text-muted-foreground">{{ __('Give more days, for example while the charity sets up its payments. A read-only charity opens again.') }}</p>
+                <div class="mt-4 grid grid-cols-2 gap-2">
+                    @foreach (\App\Domain\Platform\Actions\ExtendTrial::DAYS as $days)
+                        <button type="button" wire:click="extendTrial({{ $days }})" wire:loading.attr="disabled"
+                            wire:confirm="{{ __('Add :days days to the free trial of :charity?', ['days' => $days, 'charity' => $tenant->name]) }}"
+                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted disabled:opacity-60">
+                            <x-icon name="plus" class="size-4" />{{ trans_choice(':count day|:count days', $days) }}
+                        </button>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <section class="{{ $card }} h-fit p-5" aria-labelledby="access-heading">
             <h2 id="access-heading" class="font-semibold text-foreground">{{ __('Access') }}</h2>
 
             @if ($tenant->status === TenantStatus::Suspended)
                 <p class="mt-2 text-sm text-foreground">{{ __('Suspended on :date.', ['date' => $tenant->suspended_at?->translatedFormat('j F Y, H:i')]) }}</p>
-                <p class="mt-2 rounded-xl bg-canvas p-3 text-sm text-foreground">{{ $tenant->suspension_reason }}</p>
+                <p class="mt-2 rounded-xl bg-muted p-3 text-sm text-foreground">{{ $tenant->suspension_reason }}</p>
                 <x-button type="button" class="mt-4 w-full" wire:click="reactivate" loading
                     wire:confirm="{{ __('Reactivate :charity? Its site and dashboard open again.', ['charity' => $tenant->name]) }}">
                     <x-icon name="arrow-path" class="size-5" />{{ __('Reactivate charity') }}
@@ -134,5 +199,6 @@
                 <p class="mt-2 text-sm text-muted-foreground">{{ __('This charity has not verified its email yet, so there is nothing to suspend.') }}</p>
             @endif
         </section>
+        </div>
     </div>
 </div>

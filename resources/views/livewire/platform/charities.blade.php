@@ -7,15 +7,13 @@
     $filtered = trim($search) !== '' || $status !== '';
 @endphp
 
-<section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-labelledby="charities-heading">
-    <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-5">
-        <div>
-            <h1 id="charities-heading" class="text-xl font-bold text-foreground">{{ __('Charities') }}</h1>
-            <p class="mt-0.5 text-sm text-muted-foreground">{{ __('Every charity on Amanah, newest first.') }}</p>
-        </div>
+<div>
+<x-page-header :title="__('Charities')" :description="__('Every charity on Amanah, newest first.')" />
 
-        <div class="flex w-full flex-wrap gap-2 sm:w-auto">
-            <div class="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
+<section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="{{ __('Charities') }}">
+    <div class="flex flex-wrap items-center gap-4 p-4">
+        <div class="flex w-full flex-wrap gap-2">
+            <div class="relative min-w-0 flex-1 sm:max-w-sm">
                 <label for="charity-search" class="sr-only">{{ __('Search charities') }}</label>
                 <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <input id="charity-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Name, subdomain or member email…') }}" autocomplete="off"
@@ -32,7 +30,7 @@
     </div>
 
     @if ($filtered)
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-canvas/60 px-4 py-2 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/60 px-4 py-2 sm:px-6">
             <p class="text-sm text-foreground" role="status">{{ trans_choice(':count charity found|:count charities found', $charities->total()) }}</p>
             <button type="button" wire:click="clearFilters" class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Clear filters') }}</button>
         </div>
@@ -58,10 +56,19 @@
                 <tbody class="divide-y divide-border">
                     @foreach ($charities as $charity)
                         @php($plan = $charity->currentPlan())
-                        <tr wire:key="charity-{{ $charity->id }}" class="transition-colors duration-75 hover:bg-canvas/50">
+                        <tr wire:key="charity-{{ $charity->id }}" class="transition-colors duration-75 hover:bg-muted/40">
                             <td class="{{ $td }} sm:ps-6">
-                                <a href="{{ route('admin.charities.show', $charity) }}" class="font-medium text-foreground underline-offset-2 hover:underline">{{ $charity->name }}</a>
-                                <p class="text-muted-foreground" dir="ltr">{{ $charity->subdomain }}.{{ config('tenancy.central_domain') }}</p>
+                                <div class="flex items-center gap-3">
+                                    @if ($charity->logoUrl())
+                                        <img src="{{ $charity->logoUrl() }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5">
+                                    @else
+                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($charity->name, 0, 1) }}</span>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <a href="{{ route('admin.charities.show', $charity) }}" class="font-medium text-foreground underline-offset-2 hover:underline">{{ $charity->name }}</a>
+                                        <p class="text-muted-foreground" dir="ltr">{{ $charity->subdomain }}.{{ config('tenancy.central_domain') }}</p>
+                                    </div>
+                                </div>
                             </td>
                             <td class="{{ $td }}"><x-badge :color="$charity->status->color()">{{ $charity->status->label() }}</x-badge></td>
                             <td class="{{ $td }} text-foreground">
@@ -83,3 +90,4 @@
         @endif
     @endif
 </section>
+</div>

@@ -2,6 +2,8 @@
 
 namespace App\Domain\Platform\Actions;
 
+use App\Domain\Platform\Enums\AdminActionType;
+use App\Domain\Platform\Models\AdminAction;
 use App\Domain\Platform\Notifications\CharitySuspended;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
@@ -29,6 +31,7 @@ final class SuspendCharity
             'suspension_reason' => trim($reason),
         ])->save();
 
+        AdminAction::record(AdminActionType::CharitySuspended, $admin, $tenant, ['reason' => $tenant->suspension_reason]);
         Log::notice('Charity suspended.', ['tenant_id' => $tenant->id, 'admin_id' => $admin->id, 'reason' => $tenant->suspension_reason]);
 
         Notification::send($tenant->owners(), (new CharitySuspended($tenant))->locale($tenant->locale()));

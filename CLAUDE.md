@@ -205,6 +205,33 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - `/admin/charities` (`Livewire\Platform\Charities`, WithPagination, `#[Url]` search name/subdomain/member email +
   status filter) and `/admin/charities/{tenant}` (`CharityDetail`: owners, plan, Stripe, numbers read inside `runAs`).
 - Cross-tenant reads: `Model::withoutTenancy()` or `withoutGlobalScope(TenantScope::class)` inside eager loads/whereHas.
+- **View a charity read-only** (`Platform\Inspection`, chosen by the user over full access/impersonation): "Open dashboard
+  (read-only)" on `/admin/charities/{tenant}` → `POST admin.charities.inspect` stores the tenant id in the shared session
+  (`Inspection::SESSION_KEY`, not for suspended charities, `Log::notice`) → the charity's `/dashboard`. While active (Super
+  Admin + bound tenant = session id): `EnsureTenantMember` lets them in, `TenantPolicy::before()` allows every page, the
+  onboarding redirect is skipped, a dark banner "Viewing … as a platform admin" + **Back to admin** (`DELETE admin.inspect.stop`).
+  `ReadOnlyGuard` refuses every Livewire action (423) except `$` helpers and `#[AllowedWhenReadOnly]` ones with
+  `storesNothing` true — mark actions that create/send something `#[AllowedWhenReadOnly(storesNothing: false)]` (Billing,
+  Donors::export). Tests: `tests/Feature/Platform/ViewCharityTest.php`.
+- **Admin activity log** (`admin_actions`, `Platform\Models\AdminAction`, append-only): written only through
+  `AdminAction::record(AdminActionType, $admin, $charity, $properties)` by SuspendCharity, ReactivateCharity,
+  Inspection::start and ExtendTrial (admin + charity names copied into `properties`). Column is **`charity_id`, not
+  `tenant_id`** (platform table; EveryTenantTableIsScopedTest would demand the trait). `/admin/activity` (cursor pages),
+  "Admin history" on the charity page, "Recent admin activity" on the overview. New admin actions → add a case + record().
+- **Extend a trial** (`Actions\ExtendTrial`, 7 or 14 days): added to `trial_ends_at` (or to today when ended), then
+  `SyncTenantAccess` (a read-only NoPlan charity opens). Only active/read-only charities without a valid subscription.
+- **Trials ending soon**: `PlatformMetrics::trialsEndingSoon()` (free trial, ≤ 7 days, soonest first) on the overview with
+  the Owner's email.
+- **System health** (`Platform\SystemHealth`, `/admin/health` + overview card): failed_jobs, donation webhook events
+  unprocessed > 15 min, `Queue::size()`, and each daily task of routes/console.php — they report in through a
+  `ScheduledTaskFinished` listener (AppServiceProvider) into the cache (`platform.schedule.{command}`); not run / > 26 h
+  late = warning, non-zero exit = problem. **New daily tasks → add them to `SystemHealth::tasks()`.**
+- Arabic plurals: write `trans_choice` translations with explicit ranges (`{1}…|{2}…|[3,10]…|[11,*]…`); a plain
+  two-form Arabic string shows the first form for 3+.
+- Admin shell (`<x-layouts.admin>`) = the v4 dashboard shell: white sidebar ("Platform": Overview, Charities; "Operations": System health, Admin activity — the user
+  removed the status quick filters), top-bar charity search, "Platform admin" mark. Overview: 4 stat cards (MRR,
+  charities, free trial, payments missing — the user preferred these over a gradient hero), new charities per day chart,
+  donations, past-due table, newest charities.
 - Suspend (`Actions\SuspendCharity`, active/read-only only, reason required ≤500): `status=suspended`, `suspended_at`,
   `suspension_reason`, Owners get `CharitySuspended`. `ResolveTenant` answers the subdomain with
   `errors/charity-suspended` (403). Reactivate (`ReactivateCharity`): back to active, Owners get `CharityReactivated`,

@@ -12,6 +12,8 @@
     $currentTenant = app(\App\Domain\Tenancy\TenantManager::class)->current() ?? abort(404);
     $user = auth()->user();
     $role = TenantRole::tryFrom((string) $user->getRoleNames()->first());
+    // FR-24: a Super Admin looking at this charity from /admin (read-only).
+    $inspecting = app(\App\Domain\Platform\Inspection::class)->active();
     $myCharities = $user->tenants()->orderBy('name')->get();
     $canSeeCampaigns = $user->can('viewCampaigns', $currentTenant);
     $initials = collect(preg_split('/\s+/u', trim($user->name)) ?: [])->filter()->take(2)
@@ -49,7 +51,9 @@
     data-error-messages="{{ json_encode([
         403 => __('You do not have permission to do that.'),
         404 => __('This page is no longer available. Please refresh it.'),
-        423 => __('Your charity is read-only, so changes are paused. The Owner can reactivate it from Billing.'),
+        423 => $inspecting
+            ? __('You are viewing this charity as a platform admin, so nothing can be changed.')
+            : __('Your charity is read-only, so changes are paused. The Owner can reactivate it from Billing.'),
         429 => __('Too many requests. Please wait a moment and try again.'),
         'default' => __('Something went wrong. Please try again.'),
         'close' => __('Close'),
@@ -125,6 +129,23 @@
     </aside>
 
     <div class="lg:ps-64">
+        @if ($inspecting)
+            {{-- FR-24: the Super Admin always sees they are inside someone else's charity, and how to leave. --}}
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-foreground px-4 py-2.5 text-sm text-white sm:px-6 lg:px-8" role="status">
+                <x-icon name="shield" class="size-5 shrink-0" />
+                <p class="min-w-0 flex-1">
+                    <span class="font-semibold">{{ __('Viewing :charity as a platform admin.', ['charity' => $currentTenant->name]) }}</span>
+                    <span class="opacity-80">{{ __('Read-only: nothing you do here is saved.') }}</span>
+                </p>
+                <form method="POST" action="{{ route('admin.inspect.stop') }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white/15 px-3 font-semibold text-white transition-colors duration-150 hover:bg-white/25">
+                        <x-icon name="logout" class="size-4 rtl:-scale-x-100" />{{ __('Back to admin') }}
+                    </button>
+                </form>
+            </div>
+        @endif
         <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6 lg:px-8">
             <button type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false"
                 class="{{ $iconButton }} -ms-2 text-foreground lg:hidden" aria-label="{{ __('Open menu') }}">
@@ -158,7 +179,7 @@
                         <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ $initials }}</span>
                         <span class="hidden min-w-0 text-start leading-tight md:block">
                             <span class="block max-w-40 truncate text-sm font-semibold text-foreground">{{ $user->name }}</span>
-                            <span class="block text-xs text-muted-foreground">{{ $role?->label() ?? '—' }}</span>
+                            <span class="block text-xs text-muted-foreground">{{ $inspecting ? __('Platform admin') : ($role?->label() ?? '—') }}</span>
                         </span>
                         <x-icon name="chevron-down" class="hidden size-4 text-muted-foreground md:block" />
                     </summary>
@@ -201,7 +222,7 @@
 
         <main id="main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8">
             {{-- FR-10: everything stays visible, changes are refused (ReadOnlyGuard). --}}
-            @if ($currentTenant->isReadOnly())
+            @if ($currentTenant->isReadOnly() && ! $inspecting)
                 <div class="mb-6 flex flex-wrap items-start gap-3 rounded-xl border border-destructive/25 bg-destructive/5 p-4" role="status">
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive"><x-icon name="warning" /></span>
                     <div class="min-w-0 flex-1">

@@ -5,8 +5,7 @@
 
     /** @var \App\Domain\Platform\PlatformMetrics $metrics */
     $locale = app()->getLocale();
-    $card = 'rounded-xl border border-border bg-card shadow-sm';
-    $sectionLink = 'inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover';
+    $sectionLink = 'inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary transition-colors duration-150 hover:text-primary-hover';
     $readOnly = $metrics->charitiesByStatus[TenantStatus::ReadOnly->value] ?? 0;
     $suspended = $metrics->charitiesByStatus[TenantStatus::Suspended->value] ?? 0;
 
@@ -36,35 +35,137 @@
             ]),
         ],
     ];
+
+    // New charities per day.
+    $signupTotal = array_sum(array_column($signups, 'count'));
+    $signupMax = max(1, ...array_column($signups, 'count'));
+    $barWidth = 8;
+    $barGap = 2;
+    $chartHeight = 120;
+    $chartWidth = count($signups) * ($barWidth + $barGap) - $barGap;
 @endphp
 <x-layouts.admin :title="__('Overview')">
-    <x-page-header :title="__('Platform overview')" :description="__('Every charity on Amanah at a glance.')" />
+    <x-page-header :title="__('Platform overview')" :description="__('Every charity on Amanah at a glance.')">
+        <x-slot:actions>
+            <a href="{{ route('admin.charities') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                <x-icon name="building" class="size-5" />{{ __('All charities') }}
+            </a>
+        </x-slot:actions>
+    </x-page-header>
 
-    <dl class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($cards as $stat)
-            <div class="{{ $card }} flex flex-col">
-                <div class="flex items-start justify-between gap-3 p-4">
+            <div class="flex flex-col rounded-xl border border-border bg-card shadow-sm">
+                <div class="flex items-start justify-between gap-3 p-5">
                     <div class="min-w-0">
-                        <dt class="text-sm text-muted-foreground">{{ $stat['label'] }}</dt>
-                        <dd class="mt-1 truncate text-2xl font-bold text-foreground">{{ $stat['value'] }}</dd>
+                        <dt class="text-sm font-medium text-muted-foreground">{{ $stat['label'] }}</dt>
+                        <dd class="mt-2 truncate text-2xl font-semibold text-foreground">{{ $stat['value'] }}</dd>
                     </div>
-                    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-hover"><x-icon :name="$stat['icon']" /></span>
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-hover"><x-icon :name="$stat['icon']" class="size-5" /></span>
                 </div>
-                <dd class="mt-auto border-t border-border px-4 py-2.5 text-xs text-muted-foreground">{{ $stat['note'] }}</dd>
+                <dd class="mt-auto border-t border-border px-5 py-3 text-xs text-muted-foreground">{{ $stat['note'] }}</dd>
             </div>
         @endforeach
     </dl>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
-        <section class="{{ $card }} overflow-hidden lg:col-span-2" aria-labelledby="past-due-heading">
-            <div class="border-b border-border px-5 py-3">
-                <h2 id="past-due-heading" class="font-semibold text-foreground">{{ __('Past-due subscriptions') }}</h2>
-                <p class="text-sm text-muted-foreground">{{ __('A charity becomes read-only :days days after its payment first failed.', ['days' => config('billing.grace_days')]) }}</p>
-            </div>
+        {{-- Trials ending soon: reach the charity before it becomes read-only. --}}
+        <x-card :heading="__('Trials ending soon')" :description="__('Free trials that end in the next :days days, soonest first.', ['days' => \App\Domain\Platform\PlatformMetrics::TRIAL_ENDING_DAYS])" :padded="false" class="lg:col-span-2">
+            @if ($trialsEnding->isEmpty())
+                <div class="flex items-center gap-3 p-5">
+                    <x-icon name="check-circle" class="size-6 shrink-0 text-success" />
+                    <p class="text-sm text-foreground">{{ __('No free trial ends in the next :days days.', ['days' => \App\Domain\Platform\PlatformMetrics::TRIAL_ENDING_DAYS]) }}</p>
+                </div>
+            @else
+                <ul class="divide-y divide-border">
+                    @foreach ($trialsEnding as $charity)
+                        @php
+                            $owner = $charity->owners()->first();
+                        @endphp
+                        <li class="flex flex-wrap items-center gap-3 px-5 py-3">
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning-bg text-warning"><x-icon name="clock" class="size-4" /></span>
+                            <div class="min-w-0 flex-1">
+                                <a href="{{ route('admin.charities.show', $charity) }}" class="block truncate text-sm font-medium text-foreground hover:underline">{{ $charity->name }}</a>
+                                @if ($owner)
+                                    <a href="mailto:{{ $owner->email }}" class="block truncate text-xs text-muted-foreground hover:text-foreground" dir="ltr">{{ $owner->email }}</a>
+                                @endif
+                            </div>
+                            <p class="shrink-0 text-end text-sm">
+                                <span class="font-medium text-foreground">{{ $charity->trial_ends_at?->diffForHumans() }}</span>
+                                <span class="block text-xs text-muted-foreground">{{ $charity->trial_ends_at?->translatedFormat('j M Y') }}</span>
+                            </p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </x-card>
 
+        {{-- System health summary --}}
+        @php
+            [$healthTone, $healthIcon, $healthText] = match ($health) {
+                \App\Domain\Platform\SystemHealth::PROBLEM => ['bg-destructive/10 text-destructive', 'warning', trans_choice(':count check needs attention|:count checks need attention', $healthIssues)],
+                \App\Domain\Platform\SystemHealth::WARNING => ['bg-warning-bg text-warning', 'clock', trans_choice(':count check needs attention|:count checks need attention', $healthIssues)],
+                default => ['bg-success-bg text-success', 'check-circle', __('Everything is working.')],
+            };
+        @endphp
+        <x-card :heading="__('System health')">
+            <x-slot:actions>
+                <x-health-status :status="$health" />
+            </x-slot:actions>
+            <div class="flex items-center gap-3">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-full {{ $healthTone }}"><x-icon :name="$healthIcon" /></span>
+                <p class="text-sm font-medium text-foreground">{{ $healthText }}</p>
+            </div>
+            <p class="mt-3 text-sm text-muted-foreground">{{ __('Background jobs, Stripe donation events and the daily tasks.') }}</p>
+            <a href="{{ route('admin.health') }}" class="{{ $sectionLink }}">{{ __('See details') }}</a>
+        </x-card>
+
+        <x-card :heading="__('New charities, last 30 days')" :description="trans_choice(':count new charity|:count new charities', $signupTotal)" class="lg:col-span-2">
+            @if ($signupTotal === 0)
+                <div class="flex h-40 flex-col items-center justify-center text-center">
+                    <x-icon name="building" class="size-8 text-muted-foreground" />
+                    <p class="mt-2 text-sm text-muted-foreground">{{ __('No new charities in the last 30 days.') }}</p>
+                </div>
+            @else
+                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" preserveAspectRatio="none" class="h-40 w-full text-primary rtl:-scale-x-100"
+                    role="img" aria-label="{{ __('New charities per day over the last 30 days, :count in total.', ['count' => $signupTotal]) }}">
+                    @foreach ($signups as $index => $day)
+                        @php($barHeight = $day['count'] > 0 ? max(4, round($day['count'] / $signupMax * ($chartHeight - 4))) : 2)
+                        <rect x="{{ $index * ($barWidth + $barGap) }}" y="{{ $chartHeight - $barHeight }}" width="{{ $barWidth }}" height="{{ $barHeight }}" rx="1.5"
+                            @class(['fill-current' => $day['count'] > 0, 'fill-border' => $day['count'] === 0])>
+                            <title>{{ $day['date']->translatedFormat('j M') }}: {{ $day['count'] }}</title>
+                        </rect>
+                    @endforeach
+                </svg>
+                <div class="mt-2 flex justify-between text-xs text-muted-foreground">
+                    <span>{{ $signups[0]['date']->translatedFormat('j M') }}</span>
+                    <span>{{ __('Today') }}</span>
+                </div>
+            @endif
+        </x-card>
+
+        <x-card :heading="__('Donations, last 30 days')" :description="__('Paid straight to the charities’ own Stripe accounts.')">
+            @if ($metrics->donations === [])
+                <div class="flex h-32 flex-col items-center justify-center text-center">
+                    <x-icon name="heart" class="size-8 text-muted-foreground" />
+                    <p class="mt-2 text-sm text-muted-foreground">{{ __('No donations yet.') }}</p>
+                </div>
+            @else
+                <dl class="space-y-3">
+                    @foreach ($metrics->donations as $currency => $total)
+                        <div class="flex items-center justify-between gap-4 rounded-lg bg-muted/60 px-4 py-3">
+                            <dt class="text-sm font-medium text-muted-foreground" dir="ltr">{{ $currency }}</dt>
+                            <dd class="text-lg font-semibold text-foreground">{{ Money::format($total, $currency) }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            @endif
+        </x-card>
+
+        <x-card :heading="__('Past-due subscriptions')" :description="__('A charity becomes read-only :days days after its payment first failed.', ['days' => config('billing.grace_days')])" :padded="false" class="lg:col-span-2">
             @if ($metrics->pastDue->isEmpty())
                 <div class="flex items-center gap-3 p-5">
-                    <x-icon name="check-circle" class="size-6 text-success" />
+                    <x-icon name="check-circle" class="size-6 shrink-0 text-success" />
                     <p class="text-sm text-foreground">{{ __('Every subscription is paid.') }}</p>
                 </div>
             @else
@@ -80,7 +181,7 @@
                         </thead>
                         <tbody class="divide-y divide-border">
                             @foreach ($metrics->pastDue as $row)
-                                <tr>
+                                <tr class="transition-colors duration-75 hover:bg-muted/40">
                                     <td class="px-5 py-3">
                                         <a href="{{ route('admin.charities.show', $row['tenant']) }}" class="font-medium text-foreground underline-offset-2 hover:underline">{{ $row['tenant']->name }}</a>
                                         <p class="text-xs text-muted-foreground" dir="ltr">{{ $row['tenant']->subdomain }}</p>
@@ -99,45 +200,39 @@
                     </table>
                 </div>
             @endif
-        </section>
+        </x-card>
 
-        <div class="space-y-6">
-            <section class="{{ $card }} p-5" aria-labelledby="volume-heading">
-                <h2 id="volume-heading" class="font-semibold text-foreground">{{ __('Donations, last 30 days') }}</h2>
-                <p class="text-sm text-muted-foreground">{{ __('Paid straight to the charities’ own Stripe accounts.') }}</p>
-                @if ($metrics->donations === [])
-                    <p class="mt-4 text-sm text-muted-foreground">{{ __('No donations yet.') }}</p>
-                @else
-                    <dl class="mt-4 space-y-2">
-                        @foreach ($metrics->donations as $currency => $total)
-                            <div class="flex justify-between gap-4 text-sm">
-                                <dt class="text-muted-foreground" dir="ltr">{{ $currency }}</dt>
-                                <dd class="font-semibold text-foreground">{{ Money::format($total, $currency) }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
-                @endif
-            </section>
-
-            <section class="{{ $card }} overflow-hidden" aria-labelledby="newest-heading">
-                <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
-                    <h2 id="newest-heading" class="font-semibold text-foreground">{{ __('Newest charities') }}</h2>
-                    <a href="{{ route('admin.charities') }}" class="{{ $sectionLink }}">{{ __('See all') }}</a>
-                </div>
-                <ul class="divide-y divide-border">
-                    @forelse ($newest as $tenant)
-                        <li class="flex items-center justify-between gap-3 px-5 py-3">
-                            <div class="min-w-0">
-                                <a href="{{ route('admin.charities.show', $tenant) }}" class="block truncate text-sm font-medium text-foreground hover:underline">{{ $tenant->name }}</a>
-                                <p class="text-xs text-muted-foreground">{{ $tenant->created_at?->diffForHumans() }}</p>
-                            </div>
+        <x-card :heading="__('Newest charities')" :padded="false">
+            <x-slot:actions>
+                <a href="{{ route('admin.charities') }}" class="{{ $sectionLink }}">{{ __('See all') }}</a>
+            </x-slot:actions>
+            <ul class="divide-y divide-border">
+                @forelse ($newest as $tenant)
+                    <li>
+                        <a href="{{ route('admin.charities.show', $tenant) }}" class="flex items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-muted/50">
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-sm font-medium text-foreground">{{ $tenant->name }}</span>
+                                <span class="block text-xs text-muted-foreground">{{ $tenant->created_at?->diffForHumans() }}</span>
+                            </span>
                             <x-badge :color="$tenant->status->color()">{{ $tenant->status->label() }}</x-badge>
-                        </li>
-                    @empty
-                        <li class="px-5 py-4 text-sm text-muted-foreground">{{ __('No charities yet.') }}</li>
-                    @endforelse
-                </ul>
-            </section>
-        </div>
+                        </a>
+                    </li>
+                @empty
+                    <li class="px-5 py-4 text-sm text-muted-foreground">{{ __('No charities yet.') }}</li>
+                @endforelse
+            </ul>
+        </x-card>
+
+        <x-card :heading="__('Recent admin activity')" :padded="false" class="lg:col-span-3">
+            <x-slot:actions>
+                <a href="{{ route('admin.activity') }}" class="{{ $sectionLink }}">{{ __('See all') }}</a>
+            </x-slot:actions>
+            @if ($recentActions->isEmpty())
+                <p class="px-5 py-6 text-sm text-muted-foreground">{{ __('Actions taken in this panel will appear here.') }}</p>
+            @else
+                <x-admin-activity-list :actions="$recentActions" />
+            @endif
+        </x-card>
     </div>
 </x-layouts.admin>

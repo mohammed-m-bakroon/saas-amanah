@@ -58,6 +58,8 @@ it('is a 404 for everyone but Super Admins', function (string $url) {
     'overview' => 'http://amanah.test/admin',
     'charities' => 'http://amanah.test/admin/charities',
     'charity' => fn () => 'http://amanah.test/admin/charities/'.Tenant::query()->value('id'),
+    'system health' => 'http://amanah.test/admin/health',
+    'admin activity' => 'http://amanah.test/admin/activity',
 ]);
 
 it('sends a Super Admin to the panel after login', function () {

@@ -26,7 +26,7 @@ use Stripe\Exception\ApiErrorException;
  * @property-read Tenant $tenant
  * @property-read Subscription|null $activeSubscription
  */
-#[AllowedWhenReadOnly]
+#[AllowedWhenReadOnly(storesNothing: false)]
 #[Layout('components.layouts.dashboard')]
 class Billing extends Component
 {
