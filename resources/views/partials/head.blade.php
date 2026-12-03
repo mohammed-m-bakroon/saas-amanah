@@ -6,7 +6,7 @@
     <meta name="description" content="{{ $metaDescription }}">
 @endisset
 <link rel="preconnect" href="https://fonts.bunny.net">
-<link href="https://fonts.bunny.net/css?family=ibm-plex-sans-arabic:400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.bunny.net/css?family=cairo:400,500,600,700&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 {{-- Charity branding (FR-03) on a charity's subdomain; Amanah's own colors on the platform domain.
      Tenant color accessors only ever return #rrggbb. --}}

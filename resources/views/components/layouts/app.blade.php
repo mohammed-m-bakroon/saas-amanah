@@ -22,9 +22,9 @@
         {{ __('Skip to content') }}
     </a>
 
-    <header class="border-b-4 border-[var(--brand-secondary)] bg-card">
+    <header class="border-b border-border bg-card">
         <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-            <a href="{{ $currentTenant ? $currentTenant->url() : route('home') }}" class="flex min-h-11 items-center gap-3 text-lg font-bold text-[var(--brand-primary)]">
+            <a href="{{ $currentTenant ? $currentTenant->url() : route('home') }}" class="flex min-h-11 items-center gap-3 text-lg font-bold text-foreground">
                 @if ($currentTenant?->logoUrl())
                     <img src="{{ $currentTenant->logoUrl() }}" alt="" class="h-9 w-auto">
                 @endif

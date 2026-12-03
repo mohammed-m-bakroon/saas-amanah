@@ -16,7 +16,7 @@
     <meta name="robots" content="noindex">
     <title>{{ $code }} · {{ __($title) }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=ibm-plex-sans-arabic:400,600,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=cairo:400,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
 </head>
 <body class="flex min-h-screen items-center justify-center bg-background px-4 leading-relaxed text-foreground antialiased">

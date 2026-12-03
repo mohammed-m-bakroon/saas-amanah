@@ -33,7 +33,7 @@
     @endif
 
     {{-- Where the connection stands --}}
-    <section class="rounded-2xl p-5 ring-1 {{ $toneClasses[$state['tone']] }}" aria-labelledby="payments-status">
+    <section class="rounded-xl p-5 ring-1 {{ $toneClasses[$state['tone']] }}" aria-labelledby="payments-status">
         <div class="flex items-start gap-4">
             <x-icon :name="$state['icon']" class="mt-0.5 size-6 shrink-0" />
             <div>
@@ -51,7 +51,7 @@
     </section>
 
     {{-- How donations work --}}
-    <section class="rounded-2xl bg-card p-5 ring-1 ring-foreground/5" aria-labelledby="how-heading">
+    <section class="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="how-heading">
         <h2 id="how-heading" class="text-lg font-semibold text-foreground">{{ __('How donations work') }}</h2>
         <ul class="mt-3 space-y-3 text-sm text-foreground">
             @foreach ([

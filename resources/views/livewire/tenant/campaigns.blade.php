@@ -12,6 +12,17 @@
 @endphp
 
 <div class="space-y-4">
+    <x-page-header :title="__('Campaigns')" :description="__('Plan and follow your fundraising campaigns.')" class="!mb-2">
+        @if ($canManage)
+            <x-slot:actions>
+                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                    <x-icon name="plus" class="size-5" />
+                    {{ __('New campaign') }}
+                </a>
+            </x-slot:actions>
+        @endif
+    </x-page-header>
+
     <div aria-live="polite">
         @if ($status)
             <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
@@ -25,26 +36,13 @@
         @endif
     </div>
 
-    <section class="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5" aria-labelledby="campaigns-heading">
-        <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-5">
-            <div>
-                <h1 id="campaigns-heading" class="text-xl font-bold text-foreground">{{ __('Campaigns') }}</h1>
-                <p class="mt-0.5 text-sm text-muted-foreground">{{ __('Plan and follow your fundraising campaigns.') }}</p>
-            </div>
-
-            <div class="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-                <div class="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
-                    <label for="campaign-search" class="sr-only">{{ __('Search campaigns') }}</label>
-                    <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <input id="campaign-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search campaigns…') }}" autocomplete="off"
-                        class="block min-h-11 w-full rounded-lg border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
-                </div>
-                @if ($canManage)
-                    <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
-                        <x-icon name="plus" class="size-5" />
-                        {{ __('New campaign') }}
-                    </a>
-                @endif
+    <section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="{{ __('Campaigns') }}">
+        <div class="flex flex-wrap items-center gap-3 p-4">
+            <div class="relative min-w-0 flex-1 sm:max-w-sm">
+                <label for="campaign-search" class="sr-only">{{ __('Search campaigns') }}</label>
+                <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <input id="campaign-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search campaigns…') }}" autocomplete="off"
+                    class="block min-h-11 w-full rounded-lg border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
             </div>
         </div>
 
@@ -73,7 +71,7 @@
         @else
             <div class="overflow-x-auto border-t border-border">
                 <table class="w-full min-w-[48rem]">
-                    <thead class="border-b border-border bg-canvas/70">
+                    <thead class="border-b border-border bg-muted/60">
                         <tr>
                             <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Campaign') }}</th>
                             <th scope="col" class="{{ $th }}">{{ __('Status') }}</th>

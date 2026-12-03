@@ -9,7 +9,7 @@
     $initials = fn (string $name): string => collect(preg_split('/\s+/u', trim($name)) ?: [])->filter()->take(2)
         ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 
-    $tableCard = 'overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5';
+    $tableCard = 'overflow-hidden rounded-xl border border-border bg-card shadow-sm';
     $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
     $td = 'px-4 py-3 text-sm';
     $rowAction = 'inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150';
@@ -125,7 +125,7 @@
 
         <div class="overflow-x-auto border-t border-border">
             <table class="w-full min-w-[40rem]">
-                <thead class="border-b border-border bg-canvas/70">
+                <thead class="border-b border-border bg-muted/60">
                     <tr>
                         <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Name') }}</th>
                         <th scope="col" class="{{ $th }}">{{ __('Role') }}</th>
@@ -185,7 +185,7 @@
         @else
             <div class="overflow-x-auto border-t border-border">
                 <table class="w-full min-w-[40rem]">
-                    <thead class="border-b border-border bg-canvas/70">
+                    <thead class="border-b border-border bg-muted/60">
                         <tr>
                             <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Email') }}</th>
                             <th scope="col" class="{{ $th }}">{{ __('Role') }}</th>

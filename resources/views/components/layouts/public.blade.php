@@ -1,12 +1,13 @@
-@props(['title' => null, 'description' => null])
+@props(['title' => null, 'description' => null, 'nav' => []])
 @php
     $locale = app()->getLocale();
     $currentTenant = app(\App\Domain\Tenancy\TenantManager::class)->current() ?? abort(404);
 @endphp
 {{--
-    Public site of a charity (donors, no login). The charity's own colors lead here;
-    text on the brand color uses --brand-on-primary, which is computed for contrast.
-    Pages may pass a `hero` slot that sits right under the top bar.
+    Public site of a charity (donors, no login), v4: the same clean structure for every charity — a white
+    top bar, the page, a footer. The charity's own color is an accent only (buttons, progress, rules);
+    text on it uses --brand-on-primary, computed for contrast. Pages may pass a `hero` slot (under the
+    top bar) and `nav` = [#anchor => label] for the top bar's section links.
 --}}
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ \App\Support\Locale::direction($locale) }}">
@@ -21,42 +22,58 @@
         {{ __('Skip to content') }}
     </a>
 
-    {{-- The accent line closes the brand block: under the hero when there is one, else under the top bar. --}}
-    <header @class([
-        'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]',
-        'border-b-4 border-[var(--brand-secondary)]' => ! isset($hero),
-    ])>
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
-            <a href="{{ $currentTenant->url() }}" class="flex min-h-12 min-w-0 items-center gap-3 font-bold focus-visible:outline-[var(--brand-on-primary)]">
+    <header class="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+            <a href="{{ $currentTenant->url() }}" class="flex min-h-11 min-w-0 items-center gap-3 font-semibold text-foreground">
                 @if ($currentTenant->logoUrl())
-                    {{-- White tile: a logo with dark or colored marks stays visible on any brand color. --}}
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white p-1">
-                        <img src="{{ $currentTenant->logoUrl() }}" alt="" width="40" height="40" class="max-h-full w-auto object-contain">
-                    </span>
+                    <img src="{{ $currentTenant->logoUrl() }}" alt="" width="40" height="40" class="size-10 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5">
+                @else
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary)] font-bold text-[var(--brand-on-primary)]" aria-hidden="true">{{ mb_substr($currentTenant->name, 0, 1) }}</span>
                 @endif
                 <span class="truncate text-lg">{{ $currentTenant->name }}</span>
             </a>
 
-            <nav class="flex shrink-0 gap-4 text-sm" aria-label="{{ __('Language') }}">
-                @foreach (\App\Support\Locale::supported() as $code => $nativeName)
-                    @if ($code !== $locale)
-                        <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}" class="inline-flex min-h-11 items-center font-medium underline underline-offset-4 focus-visible:outline-[var(--brand-on-primary)]">{{ $nativeName }}</a>
-                    @endif
-                @endforeach
-            </nav>
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+                @if ($nav !== [])
+                    <nav class="hidden items-center gap-1 md:flex" aria-label="{{ __('Sections') }}">
+                        @foreach ($nav as $anchor => $label)
+                            <a href="{{ $anchor }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground">{{ $label }}</a>
+                        @endforeach
+                    </nav>
+                @endif
+                <nav aria-label="{{ __('Language') }}">
+                    @foreach (\App\Support\Locale::supported() as $code => $nativeName)
+                        @if ($code !== $locale)
+                            <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}"
+                                class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground">
+                                <x-icon name="globe" class="size-4" />{{ $nativeName }}
+                            </a>
+                        @endif
+                    @endforeach
+                </nav>
+            </div>
         </div>
     </header>
 
     {{ $hero ?? '' }}
 
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-14 focus:outline-none">
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-12 focus:outline-none sm:py-16">
         {{ $slot }}
     </main>
 
     <footer class="border-t border-border bg-card">
-        <p class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
-            {{ __('Donations for :charity are run on :platform.', ['charity' => $currentTenant->name, 'platform' => config('app.name')]) }}
-        </p>
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8">
+            <div class="flex items-center gap-3">
+                <span class="h-8 w-1 rounded-full bg-[var(--brand-primary)]" aria-hidden="true"></span>
+                <div>
+                    <p class="font-semibold text-foreground">{{ $currentTenant->name }}</p>
+                    <p class="text-sm text-muted-foreground">{{ __('Donations for :charity are run on :platform.', ['charity' => $currentTenant->name, 'platform' => config('app.name')]) }}</p>
+                </div>
+            </div>
+            <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                <x-icon name="shield" class="size-4" />{{ __('Secure payments by Stripe') }}
+            </p>
+        </div>
     </footer>
 </body>
 </html>

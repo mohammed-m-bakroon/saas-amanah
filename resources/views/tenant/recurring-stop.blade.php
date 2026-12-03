@@ -9,7 +9,7 @@
 @endphp
 <x-layouts.public :title="__('Your monthly gift')">
     <div class="mx-auto max-w-xl">
-        <div class="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <div class="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
             <h1 class="text-2xl font-bold text-foreground sm:text-3xl">{{ __('Your monthly gift') }}</h1>
 
             @if (session('status') === 'stopped')

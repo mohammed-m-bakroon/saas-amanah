@@ -7,7 +7,7 @@
     $filtered = trim($search) !== '' || $status !== '';
 @endphp
 
-<section class="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5" aria-labelledby="charities-heading">
+<section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-labelledby="charities-heading">
     <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-5">
         <div>
             <h1 id="charities-heading" class="text-xl font-bold text-foreground">{{ __('Charities') }}</h1>
@@ -46,7 +46,7 @@
     @else
         <div class="overflow-x-auto border-t border-border">
             <table class="w-full min-w-[48rem]">
-                <thead class="border-b border-border bg-canvas/70">
+                <thead class="border-b border-border bg-muted/60">
                     <tr>
                         <th scope="col" class="{{ $th }} sm:ps-6">{{ __('Charity') }}</th>
                         <th scope="col" class="{{ $th }}">{{ __('Status') }}</th>

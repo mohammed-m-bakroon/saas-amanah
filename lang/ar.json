@@ -561,5 +561,21 @@
     "Amanah has reactivated your charity. Your site, donations and dashboard are back.": "أعادت أمانة تفعيل جمعيتك. عاد موقعك والتبرعات ولوحة التحكم.",
     "Open your dashboard": "افتح لوحة التحكم",
     "This charity is suspended": "هذه الجمعية موقوفة",
-    "Its site and dashboard are paused for now. If you run this charity, check your email from Amanah for the reason.": "موقعها ولوحة تحكمها متوقفان حاليًا. إن كنت تدير هذه الجمعية، فراجع بريدك من أمانة لمعرفة السبب."
+    "Its site and dashboard are paused for now. If you run this charity, check your email from Amanah for the reason.": "موقعها ولوحة تحكمها متوقفان حاليًا. إن كنت تدير هذه الجمعية، فراجع بريدك من أمانة لمعرفة السبب.",
+    "Main": "الرئيسية",
+    "Owners and Admins only": "للمالكين والمشرفين فقط",
+    "Owners only": "للمالكين فقط",
+    "Charity dashboard": "لوحة تحكم الجمعية",
+    "Account menu": "قائمة الحساب",
+    "Invite a member": "دعوة عضو",
+    ":amount from :count gifts": ":amount من :count تبرعات",
+    "No donations in the last 30 days yet.": "لا توجد تبرعات في آخر 30 يومًا بعد.",
+    "Donations per day over the last 30 days, :amount in total.": "التبرعات اليومية في آخر 30 يومًا، والإجمالي :amount.",
+    "Today": "اليوم",
+    "Latest donations": "أحدث التبرعات",
+    "All donors": "كل المتبرعين",
+    "Donations appear here as soon as someone gives.": "تظهر التبرعات هنا فور أن يتبرع أحد.",
+    "Quick actions": "إجراءات سريعة",
+    "Invitations": "الدعوات",
+    "Secure payments by Stripe": "دفع آمن عبر Stripe"
 }

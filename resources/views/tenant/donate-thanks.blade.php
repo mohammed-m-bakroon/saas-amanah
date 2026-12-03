@@ -9,7 +9,7 @@
         </p>
         <p class="mt-2 text-muted-foreground">{{ __('Your receipt is on its way to your email.') }}</p>
 
-        <div class="mt-10 rounded-2xl border border-border bg-card p-6 text-start">
+        <div class="mt-10 rounded-xl border border-border bg-card p-6 text-start shadow-sm">
             <livewire:public.campaign-progress :campaign="$campaign" />
         </div>
 

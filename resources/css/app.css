@@ -11,7 +11,7 @@
  * Charity branding (--brand-primary / --brand-secondary) is separate and set by the layout.
  */
 @theme {
-    --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Cairo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-primary: #0e7490;
@@ -38,16 +38,9 @@
 }
 
 /*
- * Charity dashboard (dashboard v3): orange is the main color there, so active menu items, buttons,
- * links and focus rings all follow it through the same utilities (bg-primary, text-primary…).
- * #C2410C keeps white text at 5.18:1 (the Dribbble reference's brighter orange fails WCAG).
- * Auth pages and the charity's public site keep the teal tokens above.
+ * Dashboard v4: one look for every charity. Dashboards, the Super Admin panel and the auth pages all use
+ * the Amanah tokens above; a charity's own colors (--brand-*) appear only on its public site.
  */
-.theme-dashboard {
-    --color-primary: #c2410c;
-    --color-primary-hover: #9a3412;
-    --color-ring: #c2410c;
-}
 
 @layer base {
     /* One visible focus style for every control (keyboard users). */

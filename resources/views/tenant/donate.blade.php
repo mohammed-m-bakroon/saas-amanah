@@ -20,11 +20,11 @@
             </a>
             @if ($campaign->imageUrl())
                 <img src="{{ $campaign->imageUrl() }}" alt="" width="1280" height="720" fetchpriority="high"
-                    class="mt-4 aspect-video w-full rounded-2xl bg-muted object-cover">
+                    class="mt-4 aspect-video w-full rounded-xl bg-muted object-cover">
             @endif
             <h1 id="campaign-title" class="mt-6 text-3xl font-bold leading-snug text-foreground sm:text-4xl">{{ $campaign->title }}</h1>
 
-            <div class="mt-6 rounded-2xl border border-border bg-card p-6">
+            <div class="mt-6 rounded-xl border border-border bg-card p-6 shadow-sm">
                 <livewire:public.campaign-progress :campaign="$campaign" />
                 @if ($campaign->ends_at)
                     <p class="mt-3 text-sm text-muted-foreground">{{ __('Ends on :date', ['date' => $campaign->ends_at->translatedFormat('j F Y')]) }}</p>
@@ -35,7 +35,7 @@
         </article>
 
         {{-- The gift --}}
-        <section class="rounded-2xl border border-border bg-card p-6 shadow-sm lg:sticky lg:top-6" aria-labelledby="donate-heading">
+        <section class="rounded-xl border border-border bg-card p-6 shadow-sm lg:sticky lg:top-24" aria-labelledby="donate-heading">
             <h2 id="donate-heading" class="text-2xl font-bold text-foreground">{{ __('Make a donation') }}</h2>
 
             @if (! $canDonate)
@@ -111,7 +111,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-lg font-bold text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+                    <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-6 py-3 text-lg font-bold text-[var(--brand-on-primary)] transition-opacity duration-150 hover:opacity-90">
                         {{ __('Donate') }}
                     </button>
 
