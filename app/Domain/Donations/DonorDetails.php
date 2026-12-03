@@ -10,7 +10,7 @@ use Stripe\StripeObject;
  * hide the name on public pages (FR-18) and the language of the receipt (FR-17). Those two travel
  * in the Checkout metadata Amanah wrote, so they are read back from Stripe like everything else.
  */
-final readonly class Donor
+final readonly class DonorDetails
 {
     public function __construct(
         public ?string $name = null,

@@ -58,6 +58,18 @@ final class Money
     }
 
     /**
+     * 150050 SAR → "1500.50", 1500 KWD → "1.500" (for exports: plain digits, all decimals, no float rounding).
+     */
+    public static function toDecimal(int $minor, string $currency): string
+    {
+        $digits = self::digits($currency);
+        $sign = $minor < 0 ? '-' : '';
+        $padded = str_pad((string) abs($minor), $digits + 1, '0', STR_PAD_LEFT);
+
+        return $digits === 0 ? $sign.$padded : $sign.substr($padded, 0, -$digits).'.'.substr($padded, -$digits);
+    }
+
+    /**
      * 150050 SAR → "1500.5" (for an input field: no separators, no trailing zeros).
      */
     public static function toInput(int $minor, string $currency): string

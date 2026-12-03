@@ -3,12 +3,13 @@
 namespace App\Domain\Donations\Actions;
 
 use App\Domain\Campaigns\Models\Campaign;
-use App\Domain\Donations\Donor;
+use App\Domain\Donations\DonorDetails;
 use App\Domain\Donations\Enums\DonationFrequency;
 use App\Domain\Donations\Jobs\GenerateReceiptPdf;
 use App\Domain\Donations\Jobs\SendReceiptEmail;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
+use App\Domain\Donors\Actions\AttachDonor;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
@@ -31,7 +32,7 @@ final class RecordDonation
         string $currency,
         DonationFrequency $frequency,
         string $stripeReference,
-        Donor $donor = new Donor,
+        DonorDetails $donor = new DonorDetails,
         ?RecurringDonation $recurring = null,
         ?Carbon $paidAt = null,
     ): ?Donation {
@@ -41,8 +42,13 @@ final class RecordDonation
 
         try {
             $donation = DB::transaction(function () use ($campaign, $amount, $currency, $frequency, $stripeReference, $donor, $recurring, $paidAt): Donation {
+                $paidAt ??= now();
+                // FR-20: rolled back with the donation if this payment turns out to be recorded already.
+                $donorRow = app(AttachDonor::class)->handle($donor->email, $donor->name, $paidAt);
+
                 $donation = Donation::create([
                     'campaign_id' => $campaign->id,
+                    'donor_id' => $donorRow?->id,
                     'recurring_donation_id' => $recurring?->id,
                     'amount' => $amount,
                     'currency' => $currency,
@@ -52,7 +58,7 @@ final class RecordDonation
                     'is_anonymous' => $donor->anonymous,
                     'locale' => $donor->locale,
                     'stripe_reference' => $stripeReference,
-                    'paid_at' => $paidAt ?? now(),
+                    'paid_at' => $paidAt,
                 ]);
 
                 // Amounts in another currency cannot be added to the goal (never happens: checkout uses the campaign's).

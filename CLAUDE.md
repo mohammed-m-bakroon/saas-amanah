@@ -51,7 +51,9 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - **Week 6 (donations)**, ~3 PRs: 1. `week-6/connect`: FR-19 (PR #17 was merged, then reverted by mistake in #18;
   re-applied as the first commit of part 2). 2. `week-6/donations` (merged, PR #19): FR-14/15/16, see "Donations" below.
   3. `week-6/receipts` (built): PDF receipts/emails (FR-17), stop link (FR-16), anonymous (FR-18), rate limits (NFR-04).
-  The user approved **mpdf/mpdf** (dompdf breaks Arabic letter joining).
+  The user approved **mpdf/mpdf** (dompdf breaks Arabic letter joining). Merged as PR #20 → **Week 6 is done**.
+- **Week 7 (donors, reports, admin)**, 3 PRs: 1. `week-7/donors` (built): FR-20/21, see "Donors" below.
+  2. `week-7/dashboard`: FR-22 summaries + FR-23 activity log. 3. `week-7/admin`: FR-24 Super Admin panel.
 
 ## Billing (app/Domain/Billing)
 
@@ -139,7 +141,7 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   around amounts/URLs; logos shrunk to 400 px into `storage/framework/cache/mpdf`) and stores it on the private `local` disk
   (`Donation::RECEIPT_DISK`). `SendReceiptEmail` sends `DonationReceipt` once (`receipt_sent_at`) with the PDF attached, a
   signed download link (`/receipts/{donation}`) and, for monthly gifts, the signed stop link. Tests: `Storage::fake(Donation::RECEIPT_DISK)`.
-- Donor choices travel in the Checkout metadata: `anonymous` ('1'/'0') and `locale` → read back with `Donor::from()` and stored
+- Donor choices travel in the Checkout metadata: `anonymous` ('1'/'0') and `locale` → read back with `DonorDetails::from()` and stored
   on donations/recurring_donations. Anonymous = `Donation::publicName()` ("Anonymous donor"); the charity still sees the name.
 - Stop a monthly gift (FR-16): `/monthly-gifts/{recurringDonation}/stop` (signed, no expiry; GET = confirm page, POST to the
   same signed URL) → `PaymentGateway::cancelRecurring()` cancels on the connected account (resource_missing → just marked).
@@ -153,6 +155,22 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - Tests: `stripeAccount()`, `stripeConnectWebhook()` (StripeConnectTest), `checkoutSession()`, `donationWebhook()`
   (tests/Pest.php). FakeStripeClient responses accept `'headers' => [...]`; `accountOf($route)` = Stripe-Account
   header. `submitHtmlForm()` sends only checked radios/checkboxes; `livewireUpdate($host, $snap, '')` = a poll.
+
+## Donors (app/Domain/Donors)
+
+- FR-20: `Models\Donor` (tenant-scoped) = one row per **lower-cased email** per charity (unique `(tenant_id, email)`):
+  latest name, `donations_count`, `first/last_donated_at`. `Actions\AttachDonor` runs inside `RecordDonation`'s
+  transaction (row lock; a duplicate payment rolls it back too) and sets `donations.donor_id` (null when Stripe gave no
+  email). The migration linked existing donations once. Totals are **summed from donations per currency** (never stored).
+  The value object for checkout data is `Donations\DonorDetails` (renamed from `Donor`).
+- `/donors` (`Livewire\Tenant\Donors`, `TenantPolicy::viewDonors` = every member): search name/email, own cursor
+  pagination (`#[Url] pageCursor` + `showPage()`, not WithPagination, so it can be `#[AllowedWhenReadOnly]`), real
+  names also for donors anonymous in public (badge "Anonymous in public").
+- FR-21: export form on `/donors` → `Jobs\ExportDonations` (queued; `lazy(500)`, UTF-8 BOM, CSV-injection guard
+  `safeCell()`, amounts via `Money::toDecimal()`) → `exports/{tenant_id}/donations-{from}-to-{to}-{random}.csv` on the
+  `local` disk → `Notifications\DonationsExportReady` with a **temporary signed** link (7 days) to `/exports/{file}`
+  (`ExportController`: auth + member + viewDonors, own tenant folder only). 3 exports/min per member. Works while
+  read-only. `exports:prune` (daily 03:30) deletes files older than 7 days.
 
 ## Accounts (app/Domain/Accounts)
 

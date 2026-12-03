@@ -42,6 +42,14 @@ class TenantPolicy
     }
 
     /**
+     * Donors list and donations export (FR-20, FR-21): every member; Accountants need them most.
+     */
+    public function viewDonors(User $user, Tenant $tenant): bool
+    {
+        return $this->tenants->id() === $tenant->id && $user->isMemberOf($tenant);
+    }
+
+    /**
      * Create, edit, publish, complete, archive campaigns (FR-11, FR-12): Owner and Admin.
      */
     public function manageCampaigns(User $user, Tenant $tenant): bool
