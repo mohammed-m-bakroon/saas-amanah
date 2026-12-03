@@ -53,7 +53,8 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   3. `week-6/receipts` (built): PDF receipts/emails (FR-17), stop link (FR-16), anonymous (FR-18), rate limits (NFR-04).
   The user approved **mpdf/mpdf** (dompdf breaks Arabic letter joining). Merged as PR #20 → **Week 6 is done**.
 - **Week 7 (donors, reports, admin)**, 3 PRs: 1. `week-7/donors` (built): FR-20/21, see "Donors" below.
-  2. `week-7/dashboard`: FR-22 summaries + FR-23 activity log. 3. `week-7/admin`: FR-24 Super Admin panel.
+  2. `week-7/dashboard` (built): FR-22 summaries + FR-23 activity log, see "Reporting" below.
+  3. `week-7/admin`: FR-24 Super Admin panel.
 
 ## Billing (app/Domain/Billing)
 
@@ -171,6 +172,23 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   `local` disk → `Notifications\DonationsExportReady` with a **temporary signed** link (7 days) to `/exports/{file}`
   (`ExportController`: auth + member + viewDonors, own tenant folder only). 3 exports/min per member. Works while
   read-only. `exports:prune` (daily 03:30) deletes files older than 7 days.
+
+## Reporting (app/Domain/Reporting)
+
+- FR-22: `tenant_daily_summaries` (`Models\DailySummary`, tenant-scoped) = gifts + total per **UTC day** and currency.
+  `Actions\RefreshDailySummary` **replaces** a day's rows from the donations (charity row locked), so it can run any number
+  of times. `RecordDonation` dispatches `Jobs\UpdateDailySummary` for every new gift; `reporting:refresh-summaries`
+  (`--days=2` daily 02:30, `--all` = rebuild since the first gift) is the safety net. The migration filled it once.
+- `DonationStats::for($tenant)` = overview numbers: raised this/last month in the charity currency (from summaries;
+  other currencies listed apart), gifts this month, donors + new this month, active monthly gifts + their monthly total.
+  Acceptance test: `tests/Feature/Reporting/DashboardStatsTest.php` (numbers = raw donation sums).
+- FR-23: `activity_log` (`Models\Activity`, append-only: no `updated_at`) written only through `ActivityLog::record($action,
+  $subject, $properties, $user)`. `Enums\ActivityAction` holds the sentence + icon per action; details (title translations,
+  email, role, dates) are copied into `properties` so entries still read after the subject is gone. "Edited" actions are
+  written once per person/subject per 30 min (`quietMinutes()`). Logged: campaign create/edit/publish/complete/archive/delete,
+  invite/join/remove member, site + branding saves, donations export. `/activity` (`ActivityController`, cursor pages) and the
+  overview's "Recent activity" for `TenantPolicy::viewActivity` (Owner/Admin). **New key actions → add a case + log call.**
+- `giveTo()` (record a gift like the webhook) is in tests/Pest.php.
 
 ## Accounts (app/Domain/Accounts)
 

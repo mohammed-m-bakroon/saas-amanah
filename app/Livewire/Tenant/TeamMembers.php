@@ -8,6 +8,8 @@ use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Billing\Exceptions\PlanLimitReached;
 use App\Domain\Billing\PlanLimits;
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
@@ -118,6 +120,7 @@ class TeamMembers extends Component
         $sent = [];
         foreach ($data['invites'] as $row) {
             $sent[] = $inviteMember->handle($this->tenant, $this->user(), $row['email'], TenantRole::from($row['role']))->email;
+            app(ActivityLog::class)->record(ActivityAction::MemberInvited, properties: ['email' => $row['email'], 'role' => $row['role']]);
         }
 
         $this->status = count($sent) === 1

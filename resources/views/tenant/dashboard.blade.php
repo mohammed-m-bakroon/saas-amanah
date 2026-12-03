@@ -24,6 +24,24 @@
                 : __('People who run this charity'),
         ],
     ];
+    // FR-22: donation numbers (UTC month), from the daily summaries.
+    $currency = $donationStats->currency;
+    $other = collect($donationStats->otherCurrencies)->map(fn (int $amount, string $code): string => Money::format($amount, $code))->implode(' · ');
+    $donationCards = [
+        [
+            'label' => __('Raised this month'), 'value' => Money::format($donationStats->raisedThisMonth, $currency), 'icon' => 'banknotes',
+            'note' => __('Last month: :amount', ['amount' => Money::format($donationStats->raisedLastMonth, $currency)])
+                .($other !== '' ? ' · '.__('also :amounts', ['amounts' => $other]) : ''),
+        ],
+        [
+            'label' => __('Donors'), 'value' => Number::format($donationStats->donorCount, locale: $locale), 'icon' => 'heart',
+            'note' => trans_choice(':count new this month|:count new this month', $donationStats->newDonorsThisMonth),
+        ],
+        [
+            'label' => __('Active monthly gifts'), 'value' => Number::format($donationStats->activeMonthlyGifts, locale: $locale), 'icon' => 'arrow-path',
+            'note' => __(':amount every month', ['amount' => Money::format($donationStats->monthlyIncome, $currency)]),
+        ],
+    ];
     $card = 'rounded-2xl bg-card ring-1 ring-foreground/5';
     $sectionLink = 'inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover';
 @endphp
@@ -39,6 +57,23 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
+            <dl class="grid gap-4 sm:grid-cols-3" aria-label="{{ __('Donations') }}">
+                @foreach ($donationCards as $stat)
+                    <div class="{{ $card }} flex flex-col">
+                        <div class="flex items-start justify-between gap-3 p-4">
+                            <div class="min-w-0">
+                                <dt class="text-sm text-muted-foreground">{{ $stat['label'] }}</dt>
+                                <dd class="mt-1 truncate text-2xl font-bold text-foreground">{{ $stat['value'] }}</dd>
+                            </div>
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-hover">
+                                <x-icon :name="$stat['icon']" />
+                            </span>
+                        </div>
+                        <dd class="mt-auto border-t border-border px-4 py-2.5 text-xs text-muted-foreground">{{ $stat['note'] }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+
             <dl class="grid gap-4 sm:grid-cols-3">
                 @foreach ($stats as $stat)
                     <div class="{{ $card }} flex flex-col">
@@ -132,6 +167,20 @@
                     </ul>
                 @endif
             </section>
+
+            @if ($recentActivity !== null)
+                <section class="{{ $card }}" aria-labelledby="activity-heading">
+                    <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
+                        <h2 id="activity-heading" class="font-semibold text-foreground">{{ __('Recent activity') }}</h2>
+                        <a href="{{ route('tenant.activity') }}" class="{{ $sectionLink }}">{{ __('See all') }}</a>
+                    </div>
+                    @if ($recentActivity->isEmpty())
+                        <p class="px-5 py-6 text-sm text-muted-foreground">{{ __('Changes to campaigns, the team and your site will appear here.') }}</p>
+                    @else
+                        <x-activity-list :activities="$recentActivity" />
+                    @endif
+                </section>
+            @endif
 
             <section class="{{ $card }} p-5" aria-labelledby="site-heading">
                 <h2 id="site-heading" class="font-semibold text-foreground">{{ __('Your public site') }}</h2>

@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tenant;
 
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Support\FieldNames;
@@ -69,6 +71,7 @@ class OnboardingWizard extends Component
         $this->authorize('updateSettings', $tenant);
 
         $this->saveStep($tenant);
+        app(ActivityLog::class)->record(ActivityAction::BrandingUpdated);
 
         if ($this->step < count(self::STEPS)) {
             $this->step++;

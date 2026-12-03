@@ -10,6 +10,7 @@ use App\Domain\Donations\Jobs\SendReceiptEmail;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donors\Actions\AttachDonor;
+use App\Domain\Reporting\Jobs\UpdateDailySummary;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
@@ -22,7 +23,8 @@ use Illuminate\Support\Facades\Log;
  * (a repeated or overlapping webhook) does nothing and returns null (NFR-03).
  *
  * A new donation starts its receipt (FR-17): the PDF job, then the email job. Only a new donation
- * does, so a repeated webhook never sends a second receipt.
+ * does, so a repeated webhook never sends a second receipt. It also refreshes its day in the
+ * dashboard summaries (FR-22).
  */
 final class RecordDonation
 {
@@ -80,6 +82,9 @@ final class RecordDonation
             new GenerateReceiptPdf($donation->id),
             new SendReceiptEmail($donation->id),
         ])->dispatch();
+
+        // FR-22: the dashboard's summary of that day.
+        UpdateDailySummary::dispatch($donation->paid_at->copy()->utc()->toDateString());
 
         return $donation;
     }

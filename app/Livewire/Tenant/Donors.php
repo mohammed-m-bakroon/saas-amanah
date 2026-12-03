@@ -5,6 +5,8 @@ namespace App\Livewire\Tenant;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donors\Jobs\ExportDonations;
 use App\Domain\Donors\Models\Donor;
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
@@ -149,6 +151,7 @@ class Donors extends Component
         RateLimiter::hit($key);
 
         ExportDonations::dispatch((int) auth()->id(), $this->from, $this->to, app()->getLocale());
+        app(ActivityLog::class)->record(ActivityAction::DonationsExported, properties: ['from' => $this->from, 'to' => $this->to]);
 
         $this->status = __('We are preparing your file. We will email you a download link in a few minutes.');
     }

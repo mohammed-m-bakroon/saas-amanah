@@ -7,6 +7,8 @@ use App\Domain\Billing\PlanLimits;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Exceptions\InvalidCampaignTransition;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
@@ -119,6 +121,7 @@ class Campaigns extends Component
             Storage::disk(Campaign::IMAGE_DISK)->delete($campaign->image_path);
         }
         $campaign->delete();
+        app(ActivityLog::class)->record(ActivityAction::CampaignDeleted, $campaign, ['title' => $campaign->getTranslations('title')]);
 
         $this->flash(__('The draft was deleted.'));
     }
@@ -132,14 +135,23 @@ class Campaigns extends Component
     {
         $this->authorize('manageCampaigns', $this->tenant);
 
+        $campaign = Campaign::query()->findOrFail($campaignId);
+
         try {
-            Campaign::query()->findOrFail($campaignId)->transitionTo($to);
+            $campaign->transitionTo($to);
         } catch (InvalidCampaignTransition $exception) {
             $this->status = null;
             $this->error = $exception->getMessage();
 
             return;
         }
+
+        $action = match ($to) {
+            CampaignStatus::Published => ActivityAction::CampaignPublished,
+            CampaignStatus::Completed => ActivityAction::CampaignCompleted,
+            default => ActivityAction::CampaignArchived,
+        };
+        app(ActivityLog::class)->record($action, $campaign, ['title' => $campaign->getTranslations('title')]);
 
         $this->flash($message);
     }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Tenant;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Reporting\DonationStats;
+use App\Domain\Reporting\Models\Activity;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Controller;
@@ -14,11 +16,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
- * The charity's overview page: counts, the latest campaigns and a "needs attention" list.
- * Donation KPIs (FR-22) join this page once donations exist.
+ * The charity's overview page: donation numbers (FR-22, from the daily summaries), counts, the
+ * latest campaigns, a "needs attention" list and, for Owners/Admins, recent activity (FR-23).
  */
 class DashboardController extends Controller
 {
+    private const RECENT_ACTIVITY = 5;
+
     /** Campaigns ending within this many days are listed under "Needs attention". */
     public const ENDING_SOON_DAYS = 7;
 
@@ -57,6 +61,10 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get(),
             'alerts' => $this->alerts($tenant, $user, $publishedCount, $draftCount),
+            'donationStats' => DonationStats::for($tenant),
+            'recentActivity' => $user->can('viewActivity', $tenant)
+                ? Activity::query()->with('user')->orderByDesc('created_at')->orderByDesc('id')->limit(self::RECENT_ACTIVITY)->get()
+                : null,
         ]);
     }
 

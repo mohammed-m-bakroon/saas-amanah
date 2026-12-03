@@ -50,6 +50,14 @@ class TenantPolicy
     }
 
     /**
+     * Activity log (FR-23): Owner and Admin, the people who run the charity's account.
+     */
+    public function viewActivity(User $user, Tenant $tenant): bool
+    {
+        return $this->isManager($user, $tenant);
+    }
+
+    /**
      * Create, edit, publish, complete, archive campaigns (FR-11, FR-12): Owner and Admin.
      */
     public function manageCampaigns(User $user, Tenant $tenant): bool

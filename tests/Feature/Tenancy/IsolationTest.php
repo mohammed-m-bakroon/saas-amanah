@@ -14,6 +14,8 @@ use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donors\Models\Donor;
+use App\Domain\Reporting\Models\Activity;
+use App\Domain\Reporting\Models\DailySummary;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Database\Eloquent\Model;
@@ -56,6 +58,14 @@ dataset('tenantModels', [
         Donor::class,
         fn (): Model => Donor::factory()->create(),
     ],
+    'DailySummary' => [
+        DailySummary::class,
+        fn (): Model => DailySummary::factory()->create(),
+    ],
+    'Activity' => [
+        Activity::class,
+        fn (): Model => Activity::factory()->create(),
+    ],
 ]);
 
 beforeEach(function () {
@@ -87,7 +97,8 @@ it('cannot update or delete another tenant\'s rows through a query', function (s
     $bRecord = asTenant($this->tenantB, $make);
 
     asTenant($this->tenantA, function () use ($model, $bRecord) {
-        expect($model::whereKey($bRecord->getKey())->update(['updated_at' => now()]))->toBe(0)
+        // created_at: every tenant table has it (the append-only activity log has no updated_at).
+        expect($model::whereKey($bRecord->getKey())->update(['created_at' => now()]))->toBe(0)
             ->and($model::whereKey($bRecord->getKey())->delete())->toBe(0);
     });
 
