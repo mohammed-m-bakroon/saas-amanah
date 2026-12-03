@@ -5,7 +5,7 @@ namespace App\Domain\Donations\Gateways;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Actions\RecordDonation;
 use App\Domain\Donations\Contracts\PaymentGateway;
-use App\Domain\Donations\Donor;
+use App\Domain\Donations\DonorDetails;
 use App\Domain\Donations\Enums\DonationFrequency;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
 use App\Domain\Donations\Models\RecurringDonation;
@@ -53,7 +53,7 @@ final class StripeGateway implements PaymentGateway
     {
         $accountId = $tenant->stripe_account_id ?? throw new PaymentGatewayError('The charity has no Stripe account.');
         $monthly = $frequency === DonationFrequency::Monthly;
-        // The donor's choices travel with the payment and come back with it (Donor::from()).
+        // The donor's choices travel with the payment and come back with it (DonorDetails::from()).
         $metadata = [
             'tenant_id' => (string) $tenant->id,
             'campaign_id' => (string) $campaign->id,
@@ -172,7 +172,7 @@ final class StripeGateway implements PaymentGateway
             return;
         }
 
-        $donor = Donor::from($session->customer_details?->name, $session->customer_details?->email, $session->metadata);
+        $donor = DonorDetails::from($session->customer_details?->name, $session->customer_details?->email, $session->metadata);
 
         if ($session->mode === 'payment' && $session->payment_status === 'paid') {
             app(RecordDonation::class)->handle($campaign, (int) $session->amount_total, strtoupper((string) $session->currency),
@@ -206,7 +206,7 @@ final class StripeGateway implements PaymentGateway
             return;
         }
 
-        $donor = Donor::from($invoice->customer_name, $invoice->customer_email, $subscription->metadata);
+        $donor = DonorDetails::from($invoice->customer_name, $invoice->customer_email, $subscription->metadata);
         $recurring = $this->recurringFor($subscriptionId, $campaign, (int) $invoice->amount_paid, (string) $invoice->currency,
             $donor, is_string($invoice->customer) ? $invoice->customer : null);
 
@@ -271,7 +271,7 @@ final class StripeGateway implements PaymentGateway
         return is_numeric($campaignId) ? Campaign::query()->find((int) $campaignId) : null;
     }
 
-    private function recurringFor(string $subscriptionId, Campaign $campaign, int $amount, string $currency, Donor $donor, ?string $customerId): RecurringDonation
+    private function recurringFor(string $subscriptionId, Campaign $campaign, int $amount, string $currency, DonorDetails $donor, ?string $customerId): RecurringDonation
     {
         $values = [
             'campaign_id' => $campaign->id,

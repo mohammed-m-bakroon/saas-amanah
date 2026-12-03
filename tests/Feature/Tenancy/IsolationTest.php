@@ -13,6 +13,7 @@ use App\Domain\Billing\Models\Subscription;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
+use App\Domain\Donors\Models\Donor;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +51,10 @@ dataset('tenantModels', [
     'RecurringDonation' => [
         RecurringDonation::class,
         fn (): Model => RecurringDonation::factory()->create(),
+    ],
+    'Donor' => [
+        Donor::class,
+        fn (): Model => Donor::factory()->create(),
     ],
 ]);
 

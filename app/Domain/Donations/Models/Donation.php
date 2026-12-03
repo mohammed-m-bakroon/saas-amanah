@@ -4,6 +4,7 @@ namespace App\Domain\Donations\Models;
 
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Enums\DonationFrequency;
+use App\Domain\Donors\Models\Donor;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Support\Locale;
 use Database\Factories\DonationFactory;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\URL;
  * @property int $id
  * @property int $tenant_id
  * @property int $campaign_id
+ * @property int|null $donor_id null when Stripe gave no email (FR-20)
  * @property int|null $recurring_donation_id
  * @property int $amount minor units of `currency`
  * @property string $currency
@@ -48,6 +50,7 @@ class Donation extends Model
     protected $fillable = [
         'tenant_id',
         'campaign_id',
+        'donor_id',
         'recurring_donation_id',
         'amount',
         'currency',
@@ -86,6 +89,14 @@ class Donation extends Model
     }
 
     /**
+     * @return BelongsTo<Donor, $this>
+     */
+    public function donor(): BelongsTo
+    {
+        return $this->belongsTo(Donor::class);
+    }
+
+    /**
      * @return BelongsTo<RecurringDonation, $this>
      */
     public function recurringDonation(): BelongsTo
@@ -110,7 +121,9 @@ class Donation extends Model
             return null;
         }
 
-        $subdomain = (string) $this->tenant()->value('subdomain');
+        $subdomain = $this->relationLoaded('tenant')
+            ? (string) $this->getRelation('tenant')?->subdomain
+            : (string) $this->tenant()->value('subdomain');
 
         return strtoupper($subdomain).'-'.str_pad((string) $this->receipt_number, 4, '0', STR_PAD_LEFT);
     }

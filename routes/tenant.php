@@ -4,6 +4,7 @@ use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DonationController;
+use App\Http\Controllers\Tenant\ExportController;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Controllers\Tenant\ReceiptController;
 use App\Http\Controllers\Tenant\RecurringDonationController;
@@ -12,6 +13,7 @@ use App\Http\Middleware\EnsureTenantOnboarded;
 use App\Livewire\Tenant\Billing;
 use App\Livewire\Tenant\CampaignForm;
 use App\Livewire\Tenant\Campaigns;
+use App\Livewire\Tenant\Donors;
 use App\Livewire\Tenant\OnboardingWizard;
 use App\Livewire\Tenant\Payments;
 use App\Livewire\Tenant\SiteSettings;
@@ -68,6 +70,13 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
         Route::get('/campaigns', Campaigns::class)->name('tenant.campaigns');
         Route::get('/campaigns/create', CampaignForm::class)->name('tenant.campaigns.create');
         Route::get('/campaigns/{campaign}/edit', CampaignForm::class)->name('tenant.campaigns.edit');
+
+        // FR-20/21: donors and the donations export. Every member, checked in the component / controller.
+        Route::get('/donors', Donors::class)->name('tenant.donors');
+        Route::get('/exports/{file}', [ExportController::class, 'show'])
+            ->where('file', '[a-z0-9-]+\.csv')
+            ->middleware(['signed', 'throttle:donor-links'])
+            ->name('tenant.exports.show');
 
         // Public site content. Owner/Admin, checked in the component.
         Route::get('/site', SiteSettings::class)->name('tenant.site');

@@ -1,12 +1,25 @@
 <?php
 
+use App\Domain\Donors\Jobs\ExportDonations;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// FR-21: donation exports carry donors' names and emails; their links expire, so the files go too.
+Artisan::command('exports:prune', function () {
+    $disk = Storage::disk(ExportDonations::DISK);
+    $cutoff = now()->subDays(ExportDonations::EXPORT_DAYS)->getTimestamp();
+    $old = array_filter($disk->allFiles('exports'), fn (string $file): bool => $disk->lastModified($file) < $cutoff);
+
+    $disk->delete(array_values($old));
+    $this->info(count($old).' old export file(s) removed.');
+})->purpose('Delete donation exports whose download links have expired');
+
 // FR-10: trials that ended and payments past the grace period → read-only; paid → active again.
 Schedule::command('billing:check-access')->dailyAt('03:00')->withoutOverlapping()->onOneServer();
+Schedule::command('exports:prune')->dailyAt('03:30')->onOneServer();

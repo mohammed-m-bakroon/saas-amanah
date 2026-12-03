@@ -115,8 +115,8 @@ Money: always integer minor units (halalas/cents).
 
 ## Week 7 — Donors, reports, admin (FR-20 → FR-24)
 
-- [ ] FR-20 Donors list: total given + last donation, unique `(tenant_id, email)`, cursor pagination, index `(tenant_id, created_at)`
-- [ ] FR-21 CSV export by date range as queued job using `lazy()`; email/download link when done
+- [x] FR-20 Donors list: `donors` (unique `(tenant_id, email)`, kept by `AttachDonor` in `RecordDonation`), totals per currency, cursor pagination, index `(tenant_id, last_donated_at)`
+- [x] FR-21 CSV export by date range as queued job using `lazy()`; email with a signed 7-day link; files pruned daily
 - [ ] FR-22 Dashboard (month total, donor count, active recurring) read from a `tenant_daily_summaries` table updated by job
 - [ ] FR-23 *(Should)* Activity log on key actions
 - [ ] FR-24 Super Admin panel (central domain): tenants, suspend tenant, MRR, past-due subscriptions

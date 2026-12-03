@@ -17,6 +17,7 @@
         __('Menu') => array_filter([
             ['route' => 'tenant.dashboard', 'active' => 'tenant.dashboard', 'icon' => 'home', 'label' => __('Overview'), 'show' => true],
             ['route' => 'tenant.campaigns', 'active' => 'tenant.campaigns*', 'icon' => 'megaphone', 'label' => __('Campaigns'), 'show' => $canSeeCampaigns],
+            ['route' => 'tenant.donors', 'active' => 'tenant.donors', 'icon' => 'heart', 'label' => __('Donors'), 'show' => $user->can('viewDonors', $currentTenant)],
         ], fn (array $item): bool => $item['show']),
         __('Your charity') => array_filter([
             ['route' => 'tenant.site', 'active' => 'tenant.site', 'icon' => 'globe', 'label' => __('Site'), 'show' => $user->can('updateSettings', $currentTenant)],
