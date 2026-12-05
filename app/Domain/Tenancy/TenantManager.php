@@ -5,6 +5,9 @@ namespace App\Domain\Tenancy;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
 use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Support\Facades\URL;
+use Sentry\State\Scope;
+
+use function Sentry\configureScope;
 
 /**
  * Holds the tenant for the current request or job. Registered as a singleton,
@@ -83,5 +86,14 @@ class TenantManager
         // route('tenant.*') works wherever a tenant is bound (requests, Livewire,
         // queued jobs) without passing the subdomain, and fails when none is.
         URL::defaults(['subdomain' => $tenant?->subdomain]);
+
+        // NFR-09: errors reported to Sentry say which charity they happened for (id and subdomain only).
+        configureScope(function (Scope $scope) use ($tenant): void {
+            if ($tenant === null) {
+                $scope->removeTag('tenant_id')->removeTag('tenant');
+            } else {
+                $scope->setTag('tenant_id', (string) $tenant->id)->setTag('tenant', (string) $tenant->subdomain);
+            }
+        });
     }
 }

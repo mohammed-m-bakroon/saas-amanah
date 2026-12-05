@@ -15,6 +15,10 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // NFR-06: where `backup:database` writes. In production point it at off-server storage (e.g. an S3 disk),
+    // so a lost server does not take its backups with it.
+    'backup_disk' => env('BACKUP_DISK', 'backups'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -44,6 +48,14 @@ return [
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // NFR-06: database backups (`backup:database`). Private; a failed write throws so the task reports it.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => true,
             'report' => false,
         ],
 

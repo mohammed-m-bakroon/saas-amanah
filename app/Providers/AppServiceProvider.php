@@ -64,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('email-verification', fn (Request $request) => Limit::perMinute(6)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         // FR-24: the charities CSV export (Owners' emails), per Super Admin.
         RateLimiter::for('admin-export', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        // Week 8: retrying failed jobs from /admin/health, per Super Admin.
+        RateLimiter::for('admin-retry', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
 
         // Models outside app/Models are not auto-discovered.
         Gate::policy(Tenant::class, TenantPolicy::class);
