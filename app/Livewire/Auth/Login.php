@@ -13,7 +13,11 @@ use Livewire\Component;
 
 class Login extends Component
 {
+    /** Failed attempts per email + IP address, per minute. */
     private const MAX_ATTEMPTS = 5;
+
+    /** Failed attempts per IP address (any email), per 10 minutes. */
+    public const MAX_ATTEMPTS_PER_IP = 20;
 
     public string $email = '';
 
@@ -30,17 +34,22 @@ class Login extends Component
 
         $email = Str::lower(trim($this->email));
         $key = Str::transliterate($email.'|'.request()->ip());
+        // NFR-04: also cap failures per IP address, so one visitor cannot try many accounts.
+        $ipKey = 'login-ip|'.request()->ip();
 
-        if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
-            $seconds = RateLimiter::availableIn($key);
+        foreach ([$key => self::MAX_ATTEMPTS, $ipKey => self::MAX_ATTEMPTS_PER_IP] as $limiterKey => $max) {
+            if (RateLimiter::tooManyAttempts($limiterKey, $max)) {
+                $seconds = RateLimiter::availableIn($limiterKey);
 
-            throw ValidationException::withMessages([
-                'email' => __('auth.throttle', ['seconds' => $seconds, 'minutes' => (int) ceil($seconds / 60)]),
-            ]);
+                throw ValidationException::withMessages([
+                    'email' => __('auth.throttle', ['seconds' => $seconds, 'minutes' => (int) ceil($seconds / 60)]),
+                ]);
+            }
         }
 
         if (! Auth::attempt(['email' => $email, 'password' => $this->password], $this->remember)) {
             RateLimiter::hit($key);
+            RateLimiter::hit($ipKey, 600);
 
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }

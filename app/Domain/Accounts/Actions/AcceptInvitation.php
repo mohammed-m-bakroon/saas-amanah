@@ -26,6 +26,7 @@ final class AcceptInvitation
 
         DB::transaction(function () use ($invitation, $user, $tenant): void {
             $user->tenants()->syncWithoutDetaching([$tenant->id]);
+            $user->forgetMemberships();
 
             $this->tenants->runAs($tenant, function () use ($user, $invitation): void {
                 $user->syncRoles([$invitation->role->value]);

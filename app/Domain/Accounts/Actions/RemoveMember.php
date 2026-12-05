@@ -27,6 +27,7 @@ final class RemoveMember
             });
 
             $tenant->users()->detach($member->id);
+            $member->forgetMemberships();
         });
     }
 }

@@ -51,7 +51,7 @@ Route::middleware(['signed', 'throttle:donor-links'])->group(function () {
 });
 
 // FR-04: link from the invitation email. Signed (host included) and expiring.
-Route::middleware(['signed', 'throttle:10,1'])->group(function () {
+Route::middleware(['signed', 'throttle:invitation-links'])->group(function () {
     Route::get('/invitations/{invitation}', [InvitationController::class, 'show'])->name('tenant.invitations.show');
     Route::post('/invitations/{invitation}', [InvitationController::class, 'accept'])->name('tenant.invitations.accept');
 });

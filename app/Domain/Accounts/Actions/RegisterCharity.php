@@ -67,6 +67,7 @@ final class RegisterCharity
             ]);
 
             $user->tenants()->attach($tenant);
+            $user->forgetMemberships();
 
             $this->tenants->runAs($tenant, function () use ($user): void {
                 $user->assignRole(TenantRole::Owner->value);

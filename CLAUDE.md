@@ -56,6 +56,21 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   2. `week-7/dashboard` (built): FR-22 summaries + FR-23 activity log, see "Reporting" below.
   3. `week-7/admin` (built): FR-24 Super Admin panel, see "Platform" below.
 
+## Week 8 — hardening (`week-8/hardening`, results in `docs/hardening.md`)
+
+- Security: `SecurityHeaders` middleware (appended globally; HSTS only on HTTPS in production); login limited per
+  email+IP and per IP (`Login::MAX_ATTEMPTS_PER_IP`); registration 5/IP/hour (`Register::MAX_PER_HOUR`); production
+  passwords checked against breaches (`Password::defaults` in AppServiceProvider); session cookie secure by default
+  in production; `composer audit` in CI. No CSP yet (Livewire/Alpine need inline scripts + eval).
+- Load test: `sail artisan loadtest:seed [--charities=20 --donations=500000] [--clean]` (charities `load-NN`, owner
+  `loadtest-owner@example.test`, never in production; ~9 min locally) and `sail artisan loadtest:cookie` (session cookie
+  → `storage/app/private/loadtest/cookie.txt` for k6). k6 script: `tests/load/amanah.js` (runs via the grafana/k6 image).
+- `User::isMemberOf()` remembers answers per user instance; `EnsureTenantMember` calls `forgetMemberships()` at the
+  start of every request, and the actions that add/remove members call it too. **New code that attaches/detaches
+  tenant_user → call `forgetMemberships()`.**
+- Indexes added from the 500k test: `donations.paid_at`, `donors (tenant_id, first_donated_at)`, `tenant_daily_summaries.date`.
+- `sail exec` runs as **root** (leaves root-owned files in storage/): use `sail exec -u sail …` or `sail php`.
+
 ## Billing (app/Domain/Billing)
 
 - Plans + placeholder prices (Starter $19 / Pro $49 / Enterprise $99, yearly = 10×) and limits in `config/billing.php`;

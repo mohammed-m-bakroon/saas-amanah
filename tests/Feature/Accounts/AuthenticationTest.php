@@ -69,6 +69,22 @@ it('throttles repeated failed logins', function () {
     expect(auth()->check())->toBeFalse();
 });
 
+it('throttles one IP address that tries many different accounts', function () {
+    User::factory()->create(['email' => 'owner@example.com']);
+
+    foreach (range(1, Login::MAX_ATTEMPTS_PER_IP) as $attempt) {
+        Livewire::test(Login::class)->set('email', "guess{$attempt}@example.com")->set('password', 'nope')->call('login');
+    }
+
+    Livewire::test(Login::class)
+        ->set('email', 'owner@example.com')
+        ->set('password', 'password')
+        ->call('login')
+        ->assertHasErrors('email');
+
+    expect(auth()->check())->toBeFalse();
+});
+
 it('sends a user without a charity to the platform home', function () {
     $user = User::factory()->create();
 

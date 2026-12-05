@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Cashier\Cashier;
 use Livewire\Livewire;
 
@@ -47,6 +48,10 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(Verified::class, ActivateTenantsOnVerification::class);
 
+        // NFR-04: in production, refuse passwords found in known data breaches (Have I Been Pwned:
+        // only the first 5 characters of the password's SHA-1 hash leave the server).
+        Password::defaults(fn () => $this->app->isProduction() ? Password::min(8)->uncompromised() : Password::min(8));
+
         // FR-24: daily tasks report in, so the admin panel's System health sees a stopped scheduler.
         Event::listen(ScheduledTaskFinished::class, fn (ScheduledTaskFinished $event) => SystemHealth::recordTask($event->task));
 
@@ -55,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('donation-start', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('donation-thanks', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('donor-links', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('invitation-links', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('email-verification', fn (Request $request) => Limit::perMinute(6)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         // FR-24: the charities CSV export (Owners' emails), per Super Admin.
         RateLimiter::for('admin-export', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
 
