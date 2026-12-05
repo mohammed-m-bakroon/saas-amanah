@@ -4,6 +4,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Webhooks\StripeConnectWebhookController;
 use App\Http\Controllers\Webhooks\StripeWebhookController;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use Illuminate\Foundation\Application;
@@ -47,6 +48,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // NFR-04: security headers on every response (pages, files, webhooks, errors).
+        $middleware->append(SecurityHeaders::class);
+
         // Bind the tenant before route model binding, so {invitation}, {campaign}…
         // resolve through the tenant scope instead of throwing MissingTenantException.
         $middleware->prependToPriorityList(SubstituteBindings::class, ResolveTenant::class);

@@ -147,3 +147,16 @@ it('redirects signed-in users away from the registration page', function () {
 
     $this->actingAs($user)->get('http://amanah.test/register')->assertRedirect(route('home'));
 });
+
+it('limits how many charities one IP address registers per hour (NFR-04)', function () {
+    foreach (range(1, Register::MAX_PER_HOUR) as $i) {
+        submitRegistration(['subdomain' => "charity{$i}", 'email' => "owner{$i}@example.com"])->assertHasNoErrors();
+        auth()->logout();
+    }
+
+    submitRegistration(['subdomain' => 'one-more', 'email' => 'more@example.com'])->assertHasErrors('email');
+    expect(Tenant::where('subdomain', 'one-more')->exists())->toBeFalse();
+
+    $this->travel(61)->minutes();
+    submitRegistration(['subdomain' => 'one-more', 'email' => 'more@example.com'])->assertHasNoErrors();
+});

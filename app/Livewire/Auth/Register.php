@@ -6,7 +6,9 @@ use App\Domain\Accounts\Actions\RegisterCharity;
 use App\Support\FieldNames;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
@@ -14,6 +16,9 @@ use Livewire\Component;
  */
 class Register extends Component
 {
+    /** Charities one IP address can register per hour. */
+    public const MAX_PER_HOUR = 5;
+
     public string $charity_name = '';
 
     public string $subdomain = '';
@@ -38,10 +43,21 @@ class Register extends Component
         $this->subdomain = Str::lower(trim($this->subdomain));
         $this->email = Str::lower(trim($this->email));
 
+        // NFR-04: every sign-up creates a charity and sends an email, so one visitor gets a few per hour.
+        $key = 'register|'.request()->ip();
+        if (RateLimiter::tooManyAttempts($key, self::MAX_PER_HOUR)) {
+            throw ValidationException::withMessages([
+                'email' => __('Too many charities were registered from your connection. Please try again in :minutes minutes.', [
+                    'minutes' => (int) ceil(RateLimiter::availableIn($key) / 60),
+                ]),
+            ]);
+        }
+
         /** @var array{charity_name: string, subdomain: string, name: string, email: string, password: string} $data */
         $data = $this->validate(RegisterCharity::rules());
 
         $user = $registerCharity->handle($data, app()->getLocale());
+        RateLimiter::hit($key, 3600);
 
         Auth::login($user);
         session()->regenerate();

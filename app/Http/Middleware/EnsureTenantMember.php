@@ -23,8 +23,12 @@ class EnsureTenantMember
     public function handle(Request $request, Closure $next): Response
     {
         $tenant = $this->tenants->current();
+        $user = $request->user();
 
-        abort_unless($tenant !== null && ($request->user()?->isMemberOf($tenant) || $this->inspection->active()), 403);
+        // Every request (Livewire calls too) asks the database again; the policies after this reuse the answer.
+        $user?->forgetMemberships();
+
+        abort_unless($tenant !== null && ($user?->isMemberOf($tenant) || $this->inspection->active()), 403);
 
         return $next($request);
     }

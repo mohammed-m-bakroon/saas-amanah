@@ -4,12 +4,15 @@
 | Charity dashboard shell: sidebar menu per role, overview numbers, every tenant page inside the shell.
 */
 
+use App\Domain\Accounts\Actions\AcceptInvitation;
+use App\Domain\Accounts\Actions\RemoveMember;
 use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Livewire\Tenant\Campaigns;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->tenant = Tenant::factory()->create(['name' => 'Sawt Charity', 'subdomain' => 'sawt', 'settings' => ['locale' => 'en']]);
@@ -206,3 +209,28 @@ function statFrom(string $html, string $label): ?string
 
     return preg_match($pattern, $html, $match) === 1 ? $match[1] : null;
 }
+
+describe('membership checks (NFR-02)', function () {
+    it('asks the database once per request whether the user belongs to the charity', function () {
+        DB::enableQueryLog();
+
+        $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')->assertOk();
+
+        $membershipQueries = collect(DB::getQueryLog())->filter(fn (array $query) => str_contains($query['query'], 'select exists') && str_contains($query['query'], 'tenant_user'));
+        expect($membershipQueries)->toHaveCount(1);
+    });
+
+    it('notices at once when a member is removed or added', function () {
+        $admin = addMember($this->tenant, TenantRole::Admin);
+        expect($admin->isMemberOf($this->tenant))->toBeTrue();
+
+        app(RemoveMember::class)->handle($this->tenant, $admin);
+        expect($admin->isMemberOf($this->tenant))->toBeFalse();
+
+        $other = Tenant::factory()->create(['subdomain' => 'fajr']);
+        expect($this->owner->isMemberOf($other))->toBeFalse();
+        $invitation = asTenant($other, fn () => Invitation::create(['email' => $this->owner->email, 'role' => TenantRole::Admin, 'expires_at' => now()->addDay()]));
+        app(AcceptInvitation::class)->handle($invitation, $this->owner);
+        expect($this->owner->isMemberOf($other))->toBeTrue();
+    });
+});

@@ -28,6 +28,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     use HasFactory, HasRoles, Notifiable;
 
     /**
+     * isMemberOf() answers for this request, by charity id. Not stored; cleared by forgetMemberships().
+     *
+     * @var array<int, bool>
+     */
+    private array $memberships = [];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -77,7 +84,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function isMemberOf(Tenant $tenant): bool
     {
-        return $this->tenants()->whereKey($tenant->getKey())->exists();
+        // Asked by the middleware and by every policy of the menu: one query per charity (NFR-02).
+        return $this->memberships[(int) $tenant->getKey()] ??= $this->tenants()->whereKey($tenant->getKey())->exists();
+    }
+
+    /**
+     * Call after adding this user to a charity or removing them, so isMemberOf() asks again.
+     */
+    public function forgetMemberships(): void
+    {
+        $this->memberships = [];
     }
 
     /**

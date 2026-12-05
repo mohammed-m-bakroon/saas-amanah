@@ -40,6 +40,9 @@ jobs:
       - name: Pint (code style)
         run: vendor/bin/pint --test
 
+      - name: Dependency audit (known vulnerabilities)
+        run: composer audit --no-interaction
+
       - name: PHPStan (level 6)
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
