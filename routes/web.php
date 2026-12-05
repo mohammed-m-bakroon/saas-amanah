@@ -53,6 +53,8 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->prefix('admin'
     Route::get('/charities/export', CharityExportController::class)->middleware('throttle:admin-export')->name('charities.export');
     Route::get('/donations', DonationsController::class)->name('donations');
     Route::get('/health', SystemHealthController::class)->name('health');
+    Route::post('/health/jobs/{job}/retry', [SystemHealthController::class, 'retry'])
+        ->where('job', '[A-Za-z0-9-]+')->middleware('throttle:admin-retry')->name('health.retry');
     Route::get('/activity', AdminActivityController::class)->name('activity');
 
     // Open a charity's dashboard read-only, and leave it (the button sits on the charity's subdomain).

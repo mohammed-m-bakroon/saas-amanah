@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Week 8: read-only access to Sentry's API for the latest errors on /admin/health (App\Domain\Platform\SentryIssues).
+    'sentry_api' => [
+        'token' => env('SENTRY_API_TOKEN'),
+        'org' => env('SENTRY_ORG'),
+        'project' => env('SENTRY_PROJECT'),
+        'url' => env('SENTRY_API_URL'),
+    ],
+
 ];

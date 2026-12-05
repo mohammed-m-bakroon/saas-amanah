@@ -13,6 +13,7 @@ enum AdminActionType: string
     case TrialExtended = 'trial_extended';
     case VerificationResent = 'verification_resent';
     case CharitiesExported = 'charities_exported';
+    case JobRetried = 'job_retried';
 
     /**
      * @param  array<string, mixed>  $properties
@@ -28,6 +29,9 @@ enum AdminActionType: string
             ]),
             self::VerificationResent => __(':admin resent the verification email of :charity', ['admin' => $admin, 'charity' => $charity]),
             self::CharitiesExported => __(':admin exported the charities list', ['admin' => $admin]),
+            self::JobRetried => __(':admin retried the failed background job :job', [
+                'admin' => $admin, 'job' => (string) ($properties['job'] ?? ''),
+            ]),
         };
     }
 
@@ -40,6 +44,7 @@ enum AdminActionType: string
             self::TrialExtended => 'clock',
             self::VerificationResent => 'mail',
             self::CharitiesExported => 'arrow-down-tray',
+            self::JobRetried => 'arrow-path',
         };
     }
 
@@ -53,7 +58,7 @@ enum AdminActionType: string
             self::CharityReactivated => 'bg-success-bg text-success',
             self::DashboardViewed => 'bg-primary/10 text-primary-hover',
             self::TrialExtended => 'bg-warning-bg text-warning',
-            self::VerificationResent, self::CharitiesExported => 'bg-muted text-muted-foreground',
+            self::VerificationResent, self::CharitiesExported, self::JobRetried => 'bg-muted text-muted-foreground',
         };
     }
 }

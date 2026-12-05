@@ -19,6 +19,8 @@
         __('Operations') => [
             ['url' => route('admin.health'), 'active' => request()->routeIs('admin.health'), 'icon' => 'heart-pulse', 'label' => __('System health')],
             ['url' => route('admin.activity'), 'active' => request()->routeIs('admin.activity'), 'icon' => 'clock', 'label' => __('Admin activity')],
+            // Horizon's own dashboard (NFR-09), Super Admins only.
+            ['url' => route('horizon.index'), 'active' => false, 'icon' => 'arrow-path', 'label' => __('Queue dashboard')],
         ],
     ];
 

@@ -24,5 +24,11 @@ Artisan::command('exports:prune', function () {
 Schedule::command('billing:check-access')->dailyAt('03:00')->withoutOverlapping()->onOneServer();
 Schedule::command('exports:prune')->dailyAt('03:30')->onOneServer();
 
+// NFR-06: daily database backup, 7 days kept.
+Schedule::command('backup:database')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
+
+// NFR-09: Horizon's throughput/wait-time graphs.
+Schedule::command('horizon:snapshot')->everyFiveMinutes()->onOneServer();
+
 // FR-22: jobs keep the dashboard summaries current; this recomputes the last two days in case one was lost.
 Schedule::command('reporting:refresh-summaries --days=2')->dailyAt('02:30')->withoutOverlapping()->onOneServer();

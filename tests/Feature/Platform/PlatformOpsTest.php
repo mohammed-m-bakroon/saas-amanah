@@ -54,6 +54,7 @@ describe('system health', function () {
         finishTask('billing:check-access');
         finishTask('reporting:refresh-summaries --days=2');
         finishTask('exports:prune');
+        finishTask('backup:database');
 
         expect(SystemHealth::overall(SystemHealth::checks()))->toBe(SystemHealth::OK);
     });
@@ -90,7 +91,7 @@ describe('system health', function () {
             ->assertSee('Not run yet')
             ->assertSee('sail artisan schedule:work');
 
-        $this->get('http://amanah.test/admin')->assertSee('System health')->assertSee('3 checks need attention');
+        $this->get('http://amanah.test/admin')->assertSee('System health')->assertSee('4 checks need attention');
     });
 });
 

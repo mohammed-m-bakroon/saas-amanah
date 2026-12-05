@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Laravel\Horizon\Contracts\MasterSupervisorRepository;
 use Throwable;
 
 /**
@@ -45,6 +46,7 @@ final class SystemHealth
             'billing:check-access' => __('Read-only check of trials and missing payments'),
             'reporting:refresh-summaries' => __('Dashboard donation summaries'),
             'exports:prune' => __('Deleting expired donation exports'),
+            'backup:database' => __('Database backup'),
         ];
     }
 
@@ -53,7 +55,9 @@ final class SystemHealth
      */
     public static function checks(): array
     {
-        return [self::failedJobs(), self::stuckWebhooks(), self::queue(), ...self::scheduledTasks()];
+        return array_values(array_filter([
+            self::failedJobs(), self::stuckWebhooks(), self::queue(), self::workers(), ...self::scheduledTasks(),
+        ]));
     }
 
     /**
@@ -167,6 +171,37 @@ final class SystemHealth
             'value' => trans_choice(':count job waiting|:count jobs waiting', $waiting),
             'help' => $waiting > self::QUEUE_BACKLOG ? __('The queue worker is behind or stopped.') : null,
         ];
+    }
+
+    /**
+     * NFR-09: are Horizon's workers running? Only when jobs really go through Redis (not the
+     * sync queue of tests or a quick local setup).
+     *
+     * @return array{key: string, label: string, status: string, value: string, help: string|null}|null
+     */
+    private static function workers(): ?array
+    {
+        if (config('queue.connections.'.config('queue.default').'.driver') !== 'redis') {
+            return null;
+        }
+
+        try {
+            $masters = app(MasterSupervisorRepository::class)->all();
+        } catch (Throwable $e) {
+            report($e);
+            $masters = null;
+        }
+
+        $paused = collect($masters ?? [])->contains(fn (object $master): bool => ($master->status ?? '') === 'paused');
+
+        [$status, $value, $help] = match (true) {
+            $masters === null => [self::PROBLEM, __('Not reachable'), __('Background jobs cannot be queued. Check Redis.')],
+            $masters === [] => [self::PROBLEM, __('Not running'), __('Receipts, exports and donation events wait until it runs. Locally: `sail artisan horizon`; in production a process monitor keeps it running.')],
+            $paused => [self::WARNING, __('Paused'), __('Continue it with `sail artisan horizon:continue`.')],
+            default => [self::OK, __('Running'), null],
+        };
+
+        return ['key' => 'workers', 'label' => __('Queue workers (Horizon)'), 'status' => $status, 'value' => $value, 'help' => $help];
     }
 
     /**

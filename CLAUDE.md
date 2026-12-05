@@ -71,6 +71,31 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - Indexes added from the 500k test: `donations.paid_at`, `donors (tenant_id, first_donated_at)`, `tenant_daily_summaries.date`.
 - `sail exec` runs as **root** (leaves root-owned files in storage/): use `sail exec -u sail …` or `sail php`.
 
+## Week 8 — monitoring (`week-8/monitoring`)
+
+- **Horizon** (laravel/horizon) runs the Redis queue: `sail artisan horizon` replaces `queue:work` (restart it after
+  changing job code). Dashboard `/horizon` on the **central domain only**, middleware `web, auth, verified,
+  EnsureSuperAdmin` (404 for others) + gate `viewHorizon` = `administer-platform` (HorizonServiceProvider).
+  `horizon:snapshot` every 5 min. "Queue dashboard" link in the admin sidebar (Operations) and on `/admin/health`.
+- **Sentry** (sentry/sentry-laravel): off unless `SENTRY_LARAVEL_DSN` is set; `Integration::handles()` in bootstrap/app.php;
+  no PII / SQL bindings (package defaults); `TenantManager::bind()` sets the scope tags `tenant_id` + `tenant` (removed on
+  unbind). Check with `sail artisan sentry:test`.
+- **Backups:** `backup:database` (daily 01:30) = `mysqldump --single-transaction` (password via `MYSQL_PWD` env, never on the
+  command line) → gzip → `database/amanah-Y-m-d-His.sql.gz` on `filesystems.backup_disk` (`BACKUP_DISK`, default local disk
+  `backups` = storage/app/backups; use an S3-type disk in production) → files older than 7 days deleted. MySQL/MariaDB only.
+  Restore tested with the 500k data (~2 min). **Check free disk space before big restores/seeds.**
+- `SystemHealth`: "Queue workers (Horizon)" check (redis queue only: not reachable / not running = problem, paused = warning)
+  and the backup task.
+- `/admin/health` = one monitoring page (the user's choice): checks + **Background jobs** card (`Platform\QueueOverview`, read
+  from Horizon's Redis repositories: per minute, last hour, waiting, failed 7 days, latest failed with **Retry** → `POST
+  admin.health.retry` → `Actions\RetryFailedJob` (Horizon's retry + removes the `failed_jobs` row, logged `JobRetried`, limiter
+  `admin-retry`), latest jobs) + **Latest errors** card (`Platform\SentryIssues`: Sentry API with a read-only token
+  `SENTRY_API_TOKEN` + `SENTRY_ORG` + `SENTRY_PROJECT`; API region from the DSN host (`.ingest.de.` → `https://de.sentry.io`)
+  or `SENTRY_API_URL`; cached 60 s; off/unreachable states; only https *.sentry.io links printed). Tests mock the Horizon
+  repositories and `Http::fake()` Sentry. phpunit.xml forces `SENTRY_LARAVEL_DSN` and `SENTRY_API_TOKEN` empty: with a DSN in
+  .env, test runs had sent their deliberate errors to Sentry. Local Sentry: org `amanah-s0`, project slug `php-laravel` (EU).
+- Ubuntu's disk (with Docker + MySQL data) lives on `D:\WSL\Ubuntu` since 2026-12-05 (C: had filled up).
+
 ## Billing (app/Domain/Billing)
 
 - Plans + placeholder prices (Starter $19 / Pro $49 / Enterprise $99, yearly = 10×) and limits in `config/billing.php`;
@@ -166,7 +191,7 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 - Public live total: Livewire `Public\CampaignProgress` (`wire:poll.15s.visible`) on the donation and thanks pages.
 - Local: the Stripe CLI (1.55) did **not** forward events of the connected account (`--forward-connect-to` set; no
   request ever reached the app, even with `--api-key`), so locally one-time gifts are recorded by the thanks page.
-  Webhooks are processed by a queue worker (`amanah-queue` alias = `sail artisan queue:work`). To replay a missed
+  Webhooks are processed by the queue worker (`amanah-queue` alias, now `sail artisan horizon`). To replay a missed
   Connect event, sign it with the local secret and POST it (done once in Week 6). Test card 4242 4242 4242 4242.
 - Tests: `stripeAccount()`, `stripeConnectWebhook()` (StripeConnectTest), `checkoutSession()`, `donationWebhook()`
   (tests/Pest.php). FakeStripeClient responses accept `'headers' => [...]`; `accountOf($route)` = Stripe-Account
