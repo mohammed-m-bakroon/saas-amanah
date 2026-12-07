@@ -19,7 +19,7 @@
     $completed = $campaign->status === CampaignStatus::Completed;
     $pageUrl = route('tenant.donate', $campaign);
 @endphp
-<x-layouts.public :title="$campaign->title" :description="\Illuminate\Support\Str::limit($campaign->description, 160)">
+<x-layouts.public :title="$campaign->title" :description="\Illuminate\Support\Str::limit($campaign->description, 160)" :image="$campaign->imageUrl()" type="article">
     <nav aria-label="{{ __('Breadcrumb') }}" class="mb-6 text-sm">
         <ol class="flex flex-wrap items-center gap-1 text-muted-foreground">
             <li><a href="{{ $tenant->url() }}" class="inline-flex min-h-11 items-center hover:text-foreground hover:underline">{{ $tenant->name }}</a></li>

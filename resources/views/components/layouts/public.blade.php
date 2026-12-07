@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'nav' => []])
+@props(['title' => null, 'description' => null, 'nav' => [], 'image' => null, 'type' => 'website', 'schema' => null])
 @php
     $locale = app()->getLocale();
     $currentTenant = app(\App\Domain\Tenancy\TenantManager::class)->current() ?? abort(404);
@@ -8,7 +8,8 @@
     white top bar, the page on a light grey canvas with white rounded cards, a footer. The charity's own color
     is an accent only (buttons, progress, tints); text on it uses --brand-on-primary, computed for contrast.
     Pages may pass a `hero` slot (under the top bar), `nav` = [#anchor => label] for the top bar's section
-    links, and a `bottomBar` slot (fixed to the bottom on phones).
+    links, a `bottomBar` slot (fixed to the bottom on phones), and for link previews / Google an `image`
+    (absolute URL; the charity logo by default), a `type` (Open Graph) and a JSON-LD `schema` array.
 --}}
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ \App\Support\Locale::direction($locale) }}">
@@ -16,6 +17,13 @@
     @include('partials.head', [
         'pageTitle' => ($title ? $title.' · ' : '').$currentTenant->name,
         'metaDescription' => $description,
+        // Link previews + Google: the page URL without the query string, the page's photo (or the logo).
+        'share' => [
+            'url' => url()->current(),
+            'image' => $image ?? $currentTenant->logoUrl(),
+            'type' => $type,
+            'schema' => $schema,
+        ],
     ])
 </head>
 <body class="flex min-h-screen flex-col bg-canvas text-base leading-relaxed text-foreground antialiased">

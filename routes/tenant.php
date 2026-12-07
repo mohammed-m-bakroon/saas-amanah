@@ -8,6 +8,7 @@ use App\Http\Controllers\Tenant\HomeController;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Controllers\Tenant\ReceiptController;
 use App\Http\Controllers\Tenant\RecurringDonationController;
+use App\Http\Controllers\Tenant\SitemapController;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
 use App\Livewire\Tenant\Billing;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public charity site: open campaigns are published ones only (FR-13). Drafts never show.
 Route::get('/', HomeController::class)->name('tenant.home');
+Route::get('/sitemap.xml', SitemapController::class)->name('tenant.sitemap');
 
 // FR-14 → FR-16: public donation page of a published campaign (guests). Paying happens in Stripe Checkout.
 // NFR-04: the routes that call Stripe or send files are rate limited per visitor.

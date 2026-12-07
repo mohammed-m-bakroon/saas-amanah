@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Reporting\DonationStats;
+use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use Illuminate\Contracts\View\View;
 
@@ -29,6 +30,31 @@ class HomeController
                 ->latest('updated_at')->limit(self::COMPLETED_SHOWN)->get(),
             'completedCount' => Campaign::query()->where('status', CampaignStatus::Completed)->count(),
             'totals' => DonationStats::allTime($tenant),
+            'schema' => $this->organization($tenant),
         ]);
+    }
+
+    /**
+     * schema.org NGO data for Google: only what the charity published on its site.
+     *
+     * @return array<string, mixed>
+     */
+    private function organization(Tenant $tenant): array
+    {
+        $site = $tenant->site();
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'NGO',
+            'name' => $tenant->name,
+            'url' => $tenant->url(),
+            'logo' => $tenant->logoUrl(),
+            'image' => $site->coverUrl(),
+            'description' => $site->text('intro') ?: ($site->text('headline') ?: null),
+            'email' => $site->email(),
+            'telephone' => $site->phone(),
+            'address' => $site->text('address') ?: null,
+            'sameAs' => array_values($site->social()) ?: null,
+        ], fn (mixed $value): bool => $value !== null);
     }
 }
