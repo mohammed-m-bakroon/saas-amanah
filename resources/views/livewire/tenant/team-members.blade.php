@@ -9,10 +9,10 @@
     $initials = fn (string $name): string => collect(preg_split('/\s+/u', trim($name)) ?: [])->filter()->take(2)
         ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 
-    $tableCard = 'overflow-hidden rounded-xl border border-border bg-card shadow-sm';
+    $tableCard = 'overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft';
     $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
     $td = 'px-4 py-3 text-sm';
-    $rowAction = 'inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150';
+    $rowAction = 'inline-flex min-h-11 items-center gap-1 rounded-xl px-2.5 text-sm font-medium transition-colors duration-150';
     $seatsLeft = $this->seatsLeft();
     $maxRows = $this->maxRows();
     $plan = $this->tenant->currentPlan();
@@ -22,13 +22,13 @@
     <x-page-header :title="__('Team')" :description="__('Invite the people who run your charity and choose what each one can do.')" />
 
     @if ($status)
-        <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+        <p class="flex items-center gap-2 rounded-2xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
             <x-icon name="check-circle" class="size-5" />{{ $status }}
         </p>
     @endif
 
     @if ($error)
-        <p class="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
+        <p class="flex items-center gap-2 rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
             <x-icon name="warning" class="size-5" />{{ $error }}
         </p>
     @endif
@@ -38,7 +38,7 @@
         <form wire:submit="invite" class="space-y-4">
             {{-- FR-09: how many people the plan still allows; a full team cannot send. --}}
             @if ($seatsLeft === 0)
-                <div class="flex items-start gap-3 rounded-xl bg-warning-bg p-4 text-sm text-warning ring-1 ring-warning/25" role="status">
+                <div class="flex items-start gap-3 rounded-2xl bg-warning-bg p-4 text-sm text-warning ring-1 ring-warning/25" role="status">
                     <x-icon name="warning" class="mt-0.5 size-5" />
                     <div>
                         <p class="font-medium">
@@ -82,7 +82,7 @@
                             @if (count($invites) > 1)
                                 <button type="button" wire:click="removeRow({{ $i }})"
                                     aria-label="{{ __('Remove row :number', ['number' => $i + 1]) }}"
-                                    class="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive">
+                                    class="inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive">
                                     <x-icon name="trash" />
                                 </button>
                             @endif
@@ -94,7 +94,7 @@
             @if ($seatsLeft === 0)
                 {{-- Nothing to add: the notice above explains why. --}}
             @elseif (count($invites) < $maxRows)
-                <button type="button" wire:click="addRow" class="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-2 border-dashed border-foreground/15 text-sm font-medium text-primary transition-colors duration-150 hover:border-primary hover:bg-primary/5">
+                <button type="button" wire:click="addRow" class="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border-2 border-dashed border-foreground/15 text-sm font-medium text-primary transition-colors duration-150 hover:border-primary hover:bg-primary/5">
                     <x-icon name="plus" class="size-4" />
                     {{ __('Add another member') }}
                 </button>

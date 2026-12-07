@@ -9,7 +9,7 @@
 <div class="max-w-5xl">
     <x-page-header :title="__('Site')" :description="__('Choose what donors see on your public site. Empty sections are hidden automatically.')">
         <x-slot:actions>
-            <a href="{{ $this->tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-canvas">
+            <a href="{{ $this->tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-canvas">
                 <x-icon name="external" class="size-4 rtl:-scale-x-100" />
                 {{ __('View public site') }}
             </a>
@@ -72,7 +72,7 @@
         </x-form.section>
 
         <x-form.section :heading="__('Sections')" :description="__('Turn sections on or off and set their order. The top of the page always comes first.')">
-            <ol class="divide-y divide-border overflow-hidden rounded-lg ring-1 ring-foreground/10">
+            <ol class="divide-y divide-border overflow-hidden rounded-xl ring-1 ring-foreground/10">
                 @foreach ($sections as $i => $section)
                     @php($sectionName = $this->sectionLabel($section['key']))
                     <li class="flex flex-wrap items-center gap-3 bg-card px-4 py-1" wire:key="section-{{ $section['key'] }}">
@@ -83,12 +83,12 @@
                         <div class="flex gap-1">
                             <button type="button" wire:click="moveUp({{ $i }})" @disabled($i === 0)
                                 aria-label="{{ __('Move :section up', ['section' => $sectionName]) }}"
-                                class="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30">
+                                class="inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30">
                                 <x-icon name="chevron-down" class="rotate-180" />
                             </button>
                             <button type="button" wire:click="moveDown({{ $i }})" @disabled($i === count($sections) - 1)
                                 aria-label="{{ __('Move :section down', ['section' => $sectionName]) }}"
-                                class="inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30">
+                                class="inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30">
                                 <x-icon name="chevron-down" />
                             </button>
                         </div>

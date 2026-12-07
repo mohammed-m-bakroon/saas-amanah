@@ -3,7 +3,7 @@
     use Illuminate\Support\Number;
 
     $locale = app()->getLocale();
-    $pageLink = 'inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted';
+    $pageLink = 'inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted';
     $th = 'px-5 py-3 text-start text-xs font-semibold text-muted-foreground';
 @endphp
 <x-layouts.admin :title="__('Donations')">
@@ -16,7 +16,7 @@
             @else
                 <dl class="space-y-3">
                     @foreach ($totals as $currency => $total)
-                        <div class="flex items-center justify-between gap-4 rounded-lg bg-muted/60 px-4 py-3">
+                        <div class="flex items-center justify-between gap-4 rounded-xl bg-muted/60 px-4 py-3">
                             <dt class="text-sm font-medium text-muted-foreground" dir="ltr">{{ $currency }}</dt>
                             <dd class="text-lg font-semibold text-foreground">{{ Money::format($total, $currency) }}</dd>
                         </div>

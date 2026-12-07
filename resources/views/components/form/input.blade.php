@@ -17,7 +17,7 @@
 @endphp
 <x-form.field :id="$id" :label="$label" :required="$required" :hint="$hint" :error="$error" :sr-label="$srLabel" :class="$wrapperClass">
     <div @class([
-        'flex min-h-11 overflow-hidden rounded-lg bg-card shadow-sm ring-1 transition duration-75 focus-within:ring-2',
+        'flex min-h-11 overflow-hidden rounded-xl bg-card shadow-sm ring-1 transition duration-75 focus-within:ring-2',
         'ring-destructive focus-within:ring-destructive' => $error,
         'ring-foreground/15 focus-within:ring-primary' => ! $error,
     ])>

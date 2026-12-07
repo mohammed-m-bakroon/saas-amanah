@@ -15,25 +15,30 @@
 
     // FR-22: donation numbers (UTC month), from the daily summaries.
     $other = collect($donationStats->otherCurrencies)->map(fn (int $amount, string $code): string => Money::format($amount, $code))->implode(' · ');
+    // Each card has a mini chart: money per day, new donors per day, new monthly gifts per day, campaign progress.
     $stats = [
         [
             'label' => __('Raised this month'), 'value' => Money::format($donationStats->raisedThisMonth, $currency), 'icon' => 'banknotes',
             'note' => __('Last month: :amount', ['amount' => Money::format($donationStats->raisedLastMonth, $currency)])
                 .($other !== '' ? ' · '.__('also :amounts', ['amounts' => $other]) : ''),
+            'chart' => ['type' => 'area', 'values' => array_column($dailyDonations, 'amount'), 'max' => null, 'label' => __('Money raised per day, last 30 days')],
         ],
         [
             'label' => __('Donors'), 'value' => Number::format($donationStats->donorCount, locale: $locale), 'icon' => 'heart',
             'note' => trans_choice(':count new this month|:count new this month', $donationStats->newDonorsThisMonth),
+            'chart' => ['type' => 'bars', 'values' => $newDonorsDaily, 'max' => null, 'label' => __('New donors per day, last 30 days')],
         ],
         [
             'label' => __('Active monthly gifts'), 'value' => Number::format($donationStats->activeMonthlyGifts, locale: $locale), 'icon' => 'arrow-path',
             'note' => __(':amount every month', ['amount' => Money::format($donationStats->monthlyIncome, $currency)]),
+            'chart' => ['type' => 'area', 'values' => $newMonthlyGiftsDaily, 'max' => null, 'label' => __('New monthly gifts per day, last 30 days')],
         ],
         [
             'label' => __('Published campaigns'), 'value' => Number::format($publishedCount, locale: $locale), 'icon' => 'megaphone',
             'note' => $endingSoonCount > 0
                 ? trans_choice(':count ends this week|:count end this week', $endingSoonCount)
                 : __('None end this week'),
+            'chart' => ['type' => 'bars', 'values' => $publishedProgress, 'max' => 100, 'label' => __('How far each published campaign is toward its goal')],
         ],
     ];
 
@@ -64,7 +69,7 @@
     <x-page-header :title="__('Overview')" :description="__('Welcome back, :name.', ['name' => $user->name])">
         @if ($canManageCampaigns)
             <x-slot:actions>
-                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                     <x-icon name="plus" class="size-5" />{{ __('New campaign') }}
                 </a>
             </x-slot:actions>
@@ -74,16 +79,9 @@
     {{-- Numbers --}}
     <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($stats as $stat)
-            <div class="flex flex-col rounded-xl border border-border bg-card shadow-sm">
-                <div class="flex items-start justify-between gap-3 p-5">
-                    <div class="min-w-0">
-                        <dt class="text-sm font-medium text-muted-foreground">{{ $stat['label'] }}</dt>
-                        <dd class="mt-2 truncate text-2xl font-semibold text-foreground">{{ $stat['value'] }}</dd>
-                    </div>
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-hover"><x-icon :name="$stat['icon']" class="size-5" /></span>
-                </div>
-                <dd class="mt-auto border-t border-border px-5 py-3 text-xs text-muted-foreground">{{ $stat['note'] }}</dd>
-            </div>
+            <x-stat-card :label="$stat['label']" :value="$stat['value']" :icon="$stat['icon']" :note="$stat['note']">
+                <x-sparkline :type="$stat['chart']['type']" :values="$stat['chart']['values']" :max="$stat['chart']['max']" :label="$stat['chart']['label']" />
+            </x-stat-card>
         @endforeach
     </dl>
 
@@ -181,7 +179,7 @@
                 @foreach ($quickActions as $action)
                     <li>
                         <a href="{{ $action['url'] }}" class="flex min-h-12 items-center gap-3 px-5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted">
-                            <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-hover"><x-icon :name="$action['icon']" class="size-4" /></span>
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-hover"><x-icon :name="$action['icon']" class="size-4" /></span>
                             <span class="flex-1">{{ $action['label'] }}</span>
                             <x-icon name="chevron-down" class="size-4 -rotate-90 text-muted-foreground rtl:rotate-90" />
                         </a>
@@ -207,7 +205,7 @@
                     @foreach ($recentCampaigns as $campaign)
                         <li class="flex gap-4 px-5 py-4">
                             @if ($campaign->imageUrl())
-                                <img src="{{ $campaign->imageUrl() }}" alt="" width="80" height="56" loading="lazy" class="hidden h-14 w-20 shrink-0 rounded-lg bg-muted object-cover sm:block">
+                                <img src="{{ $campaign->imageUrl() }}" alt="" width="80" height="56" loading="lazy" class="hidden h-14 w-20 shrink-0 rounded-xl bg-muted object-cover sm:block">
                             @endif
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center justify-between gap-2">

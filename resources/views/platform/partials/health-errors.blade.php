@@ -5,7 +5,7 @@
 <x-card class="mt-6" :heading="__('Latest errors')" :description="__('Unresolved errors reported to Sentry in the last 14 days.')" :padded="false">
     @if ($sentry['link'])
         <x-slot:actions>
-            <a href="{{ $sentry['link'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-muted">
+            <a href="{{ $sentry['link'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-muted">
                 <x-icon name="external" class="size-4" />{{ __('Open Sentry') }}
             </a>
         </x-slot:actions>

@@ -9,7 +9,7 @@
             <div class="min-w-0 flex-1">
                 <p class="text-sm text-foreground">{{ $action->sentence() }}</p>
                 @if ($action->details())
-                    <p class="mt-1 rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{{ $action->details() }}</p>
+                    <p class="mt-1 rounded-xl bg-muted/60 px-3 py-2 text-sm text-muted-foreground">{{ $action->details() }}</p>
                 @endif
                 <p class="mt-0.5 text-xs text-muted-foreground">
                     <time datetime="{{ $action->created_at->toIso8601String() }}" title="{{ $action->created_at->translatedFormat('j F Y, H:i') }}">{{ $action->created_at->diffForHumans() }}</time>

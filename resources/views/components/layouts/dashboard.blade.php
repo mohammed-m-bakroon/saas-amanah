@@ -37,13 +37,16 @@
         ],
     ];
 
-    $navLink = 'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150';
-    $iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground';
+    // Soft look: rounded items; the open page gets a tinted pill and a bar on the sidebar's inner edge.
+    $navLink = 'relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors duration-150';
+    $navActive = 'bg-primary/10 font-semibold text-primary-hover before:absolute before:inset-y-2 before:-start-3 before:w-1 before:rounded-e-full before:bg-primary';
+    $iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground';
     $menuItem = 'flex min-h-11 w-full items-center gap-3 px-4 text-sm text-foreground transition-colors duration-150 hover:bg-muted';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ \App\Support\Locale::direction($locale) }}">
 <head>
+    @include('partials.theme-script')
     @include('partials.head', ['pageTitle' => ($title ? $title.' · ' : '').$currentTenant->name])
 </head>
 <body class="min-h-screen bg-canvas text-base leading-relaxed text-foreground antialiased"
@@ -66,14 +69,14 @@
     <div data-sidebar-backdrop hidden class="fixed inset-0 z-30 bg-foreground/40 lg:hidden"></div>
 
     <aside id="sidebar" data-sidebar aria-label="{{ __('Main menu') }}"
-        class="fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-border bg-card transition-transform duration-200
+        class="fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-border/60 bg-card transition-transform duration-200
                max-lg:invisible max-lg:shadow-xl max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full
                max-lg:data-[open]:visible max-lg:data-[open]:translate-x-0">
-        <div class="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
+        <div class="flex h-16 shrink-0 items-center gap-3 border-b border-border/60 px-4">
             @if ($currentTenant->logoUrl())
-                <img src="{{ $currentTenant->logoUrl() }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5">
+                <img src="{{ $currentTenant->logoUrl() }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-xl border border-border bg-white object-contain p-0.5">
             @else
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary font-bold text-on-primary" aria-hidden="true">{{ mb_substr($currentTenant->name, 0, 1) }}</span>
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary font-bold text-on-primary" aria-hidden="true">{{ mb_substr($currentTenant->name, 0, 1) }}</span>
             @endif
             <div class="min-w-0 flex-1 leading-tight">
                 <p class="truncate font-semibold text-foreground">{{ $currentTenant->name }}</p>
@@ -96,8 +99,8 @@
                                     <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
                                         @class([
                                             $navLink,
-                                            'bg-primary/10 font-semibold text-primary-hover' => $active,
-                                            'font-medium text-foreground/80 hover:bg-muted hover:text-foreground' => ! $active,
+                                            $navActive => $active,
+                                            'font-medium text-muted-foreground hover:bg-muted hover:text-foreground' => ! $active,
                                         ])>
                                         <x-icon :name="$item['icon']" class="size-5" />
                                         {{ $item['label'] }}
@@ -120,8 +123,8 @@
             @endforeach
         </nav>
 
-        <div class="shrink-0 border-t border-border p-3">
-            <a href="{{ $currentTenant->url() }}" class="{{ $navLink }} font-medium text-foreground/80 hover:bg-muted hover:text-foreground">
+        <div class="shrink-0 border-t border-border/60 p-3">
+            <a href="{{ $currentTenant->url() }}" class="{{ $navLink }} font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
                 <x-icon name="external" class="size-5 rtl:-scale-x-100" />
                 {{ __('View public site') }}
             </a>
@@ -131,7 +134,7 @@
     <div class="lg:ps-64">
         @if ($inspecting)
             {{-- FR-24: the Super Admin always sees they are inside someone else's charity, and how to leave. --}}
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-foreground px-4 py-2.5 text-sm text-white sm:px-6 lg:px-8" role="status">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-foreground px-4 py-2.5 text-sm text-background sm:px-6 lg:px-8" role="status">
                 <x-icon name="shield" class="size-5 shrink-0" />
                 <p class="min-w-0 flex-1">
                     <span class="font-semibold">{{ __('Viewing :charity as a platform admin.', ['charity' => $currentTenant->name]) }}</span>
@@ -140,13 +143,13 @@
                 <form method="POST" action="{{ route('admin.inspect.stop') }}">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white/15 px-3 font-semibold text-white transition-colors duration-150 hover:bg-white/25">
+                    <button type="submit" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-background/15 px-4 font-semibold text-background transition-colors duration-150 hover:bg-background/25">
                         <x-icon name="logout" class="size-4 rtl:-scale-x-100" />{{ __('Back to admin') }}
                     </button>
                 </form>
             </div>
         @endif
-        <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/60 bg-card/90 px-4 backdrop-blur sm:px-6 lg:px-8">
             <button type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false"
                 class="{{ $iconButton }} -ms-2 text-foreground lg:hidden" aria-label="{{ __('Open menu') }}">
                 <x-icon name="menu" class="size-6" />
@@ -158,15 +161,16 @@
                     <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <input id="global-search" type="search" name="search" value="{{ request()->routeIs('tenant.campaigns') ? request('search') : '' }}"
                         placeholder="{{ __('Search campaigns…') }}" autocomplete="off"
-                        class="block min-h-10 w-full rounded-lg border border-border bg-muted/50 pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input focus:bg-card">
+                        class="block min-h-10 w-full rounded-full border border-transparent bg-muted pe-4 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input focus:bg-card">
                 </form>
             @endif
 
             <div class="ms-auto flex shrink-0 items-center gap-1">
+                <x-theme-toggle />
                 @foreach (\App\Support\Locale::supported() as $code => $nativeName)
                     @if ($code !== $locale)
                         <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}"
-                            class="hidden min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground sm:inline-flex">
+                            class="hidden min-h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground sm:inline-flex">
                             <x-icon name="globe" class="size-4" />{{ $nativeName }}
                         </a>
                     @endif
@@ -174,7 +178,7 @@
 
                 {{-- Account menu: who you are, switch charity (FR-05), language on phones, log out. --}}
                 <details class="relative">
-                    <summary class="flex min-h-11 list-none items-center gap-2 rounded-lg px-2 transition-colors duration-150 hover:bg-muted [&::-webkit-details-marker]:hidden"
+                    <summary class="flex min-h-11 list-none items-center gap-2 rounded-full px-2 transition-colors duration-150 hover:bg-muted [&::-webkit-details-marker]:hidden"
                         aria-label="{{ __('Account menu') }}">
                         <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ $initials }}</span>
                         <span class="hidden min-w-0 text-start leading-tight md:block">
@@ -183,7 +187,7 @@
                         </span>
                         <x-icon name="chevron-down" class="hidden size-4 text-muted-foreground md:block" />
                     </summary>
-                    <div class="absolute end-0 z-40 mt-2 w-64 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
+                    <div class="absolute end-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-border/60 bg-card py-1 shadow-soft">
                         <div class="border-b border-border px-4 py-3">
                             <p class="truncate text-sm font-semibold text-foreground">{{ $user->name }}</p>
                             <p class="truncate text-xs text-muted-foreground" dir="ltr">{{ $user->email }}</p>
@@ -223,8 +227,8 @@
         <main id="main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8">
             {{-- FR-10: everything stays visible, changes are refused (ReadOnlyGuard). --}}
             @if ($currentTenant->isReadOnly() && ! $inspecting)
-                <div class="mb-6 flex flex-wrap items-start gap-3 rounded-xl border border-destructive/25 bg-destructive/5 p-4" role="status">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive"><x-icon name="warning" /></span>
+                <div class="mb-6 flex flex-wrap items-start gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4" role="status">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive"><x-icon name="warning" /></span>
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold text-destructive">{{ __('Your charity is read-only') }}</p>
                         <p class="mt-0.5 text-sm text-foreground">
@@ -233,7 +237,7 @@
                     </div>
                     @can('manageBilling', $currentTenant)
                         @unless (request()->routeIs('tenant.billing'))
-                            <a href="{{ route('tenant.billing') }}" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                            <a href="{{ route('tenant.billing') }}" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                                 <x-icon name="credit-card" class="size-5" />{{ __('Reactivate in Billing') }}
                             </a>
                         @endunless

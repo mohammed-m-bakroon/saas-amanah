@@ -11,7 +11,7 @@
         @if ($state['key'] === 'ready')
             <x-slot:actions>
                 <a href="https://dashboard.stripe.com/" target="_blank" rel="noopener"
-                    class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground ring-1 ring-input transition-colors duration-150 hover:bg-muted">
+                    class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-card px-4 py-2 text-sm font-semibold text-foreground ring-1 ring-input transition-colors duration-150 hover:bg-muted">
                     {{ __('Open Stripe Dashboard') }}
                     <x-icon name="external" class="size-4" />
                     <span class="sr-only">{{ __('(opens in a new tab)') }}</span>
@@ -21,13 +21,13 @@
     </x-page-header>
 
     @if ($linkExpired && $state['key'] !== 'ready')
-        <p class="flex items-center gap-2 rounded-xl bg-info/10 p-3 text-sm font-medium text-info ring-1 ring-info/20" role="status">
+        <p class="flex items-center gap-2 rounded-2xl bg-info/10 p-3 text-sm font-medium text-info ring-1 ring-info/20" role="status">
             <x-icon name="info" class="size-5" />{{ __('The setup link expired. Click the button below to continue.') }}
         </p>
     @endif
 
     @if ($error)
-        <p class="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
+        <p class="flex items-center gap-2 rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
             <x-icon name="warning" class="size-5" />{{ $error }}
         </p>
     @endif
@@ -51,7 +51,7 @@
     </section>
 
     {{-- How donations work --}}
-    <section class="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="how-heading">
+    <section class="rounded-2xl border border-border/60 bg-card p-5 shadow-soft" aria-labelledby="how-heading">
         <h2 id="how-heading" class="text-lg font-semibold text-foreground">{{ __('How donations work') }}</h2>
         <ul class="mt-3 space-y-3 text-sm text-foreground">
             @foreach ([

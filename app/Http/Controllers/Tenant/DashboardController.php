@@ -6,6 +6,8 @@ use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Models\Donation;
+use App\Domain\Donations\Models\RecurringDonation;
+use App\Domain\Donors\Models\Donor;
 use App\Domain\Reporting\DonationStats;
 use App\Domain\Reporting\Models\Activity;
 use App\Domain\Tenancy\Models\Tenant;
@@ -28,6 +30,9 @@ class DashboardController extends Controller
     public const CHART_DAYS = 30;
 
     private const LATEST_DONATIONS = 6;
+
+    /** Published campaigns drawn as progress bars in the "Published campaigns" card. */
+    private const PROGRESS_BARS = 12;
 
     /** Campaigns ending within this many days are listed under "Needs attention". */
     public const ENDING_SOON_DAYS = 7;
@@ -69,6 +74,11 @@ class DashboardController extends Controller
             'alerts' => $this->alerts($tenant, $user, $publishedCount, $draftCount),
             'donationStats' => DonationStats::for($tenant),
             'dailyDonations' => DonationStats::daily($tenant, self::CHART_DAYS),
+            // Mini charts in the stat cards.
+            'newDonorsDaily' => DonationStats::countsPerDay(Donor::query(), 'first_donated_at', self::CHART_DAYS),
+            'newMonthlyGiftsDaily' => DonationStats::countsPerDay(RecurringDonation::query(), 'created_at', self::CHART_DAYS),
+            'publishedProgress' => Campaign::query()->where('status', CampaignStatus::Published)->latest()
+                ->limit(self::PROGRESS_BARS)->get()->map(fn (Campaign $campaign): int => $campaign->progressPercent())->all(),
             'latestDonations' => Donation::query()->with('campaign')->latest('paid_at')->latest('id')->limit(self::LATEST_DONATIONS)->get(),
             'recentActivity' => $user->can('viewActivity', $tenant)
                 ? Activity::query()->with('user')->orderByDesc('created_at')->orderByDesc('id')->limit(self::RECENT_ACTIVITY)->get()

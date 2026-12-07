@@ -20,6 +20,7 @@
             'label' => __('Charities'), 'icon' => 'building',
             'value' => Number::format($metrics->charityCount, locale: $locale),
             'note' => trans_choice(':count new in the last 30 days|:count new in the last 30 days', $metrics->newCharities),
+            'chart' => array_column($signups, 'count'),
         ],
         [
             'label' => __('On free trial'), 'icon' => 'clock',
@@ -47,7 +48,7 @@
 <x-layouts.admin :title="__('Overview')">
     <x-page-header :title="__('Platform overview')" :description="__('Every charity on Amanah at a glance.')">
         <x-slot:actions>
-            <a href="{{ route('admin.charities') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+            <a href="{{ route('admin.charities') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                 <x-icon name="building" class="size-5" />{{ __('All charities') }}
             </a>
         </x-slot:actions>
@@ -55,16 +56,11 @@
 
     <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($cards as $stat)
-            <div class="flex flex-col rounded-xl border border-border bg-card shadow-sm">
-                <div class="flex items-start justify-between gap-3 p-5">
-                    <div class="min-w-0">
-                        <dt class="text-sm font-medium text-muted-foreground">{{ $stat['label'] }}</dt>
-                        <dd class="mt-2 truncate text-2xl font-semibold text-foreground">{{ $stat['value'] }}</dd>
-                    </div>
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-hover"><x-icon :name="$stat['icon']" class="size-5" /></span>
-                </div>
-                <dd class="mt-auto border-t border-border px-5 py-3 text-xs text-muted-foreground">{{ $stat['note'] }}</dd>
-            </div>
+            <x-stat-card :label="$stat['label']" :value="$stat['value']" :icon="$stat['icon']" :note="$stat['note']">
+                @isset($stat['chart'])
+                    <x-sparkline type="bars" :values="$stat['chart']" :label="__('New charities per day, last 30 days')" />
+                @endisset
+            </x-stat-card>
         @endforeach
     </dl>
 
@@ -83,7 +79,7 @@
                             $owner = $charity->owners()->first();
                         @endphp
                         <li class="flex flex-wrap items-center gap-3 px-5 py-3">
-                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning-bg text-warning"><x-icon name="clock" class="size-4" /></span>
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-warning-bg text-warning"><x-icon name="clock" class="size-4" /></span>
                             <div class="min-w-0 flex-1">
                                 <a href="{{ route('admin.charities.show', $charity) }}" class="block truncate text-sm font-medium text-foreground hover:underline">{{ $charity->name }}</a>
                                 @if ($owner)
@@ -155,7 +151,7 @@
             @else
                 <dl class="space-y-3">
                     @foreach ($metrics->donations as $currency => $total)
-                        <div class="flex items-center justify-between gap-4 rounded-lg bg-muted/60 px-4 py-3">
+                        <div class="flex items-center justify-between gap-4 rounded-xl bg-muted/60 px-4 py-3">
                             <dt class="text-sm font-medium text-muted-foreground" dir="ltr">{{ $currency }}</dt>
                             <dd class="text-lg font-semibold text-foreground">{{ Money::format($total, $currency) }}</dd>
                         </div>
@@ -215,7 +211,7 @@
                     @foreach ($unverified as $charity)
                         <li>
                             <a href="{{ route('admin.charities.show', $charity) }}" class="flex items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-muted/50">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><x-icon name="mail" class="size-4" /></span>
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"><x-icon name="mail" class="size-4" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-medium text-foreground">{{ $charity->name }}</span>
                                     <span class="block text-xs text-muted-foreground">{{ __('Registered :when', ['when' => $charity->created_at?->diffForHumans()]) }}</span>
@@ -280,7 +276,7 @@
                 @forelse ($newest as $tenant)
                     <li>
                         <a href="{{ route('admin.charities.show', $tenant) }}" class="flex items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-muted/50">
-                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-sm font-medium text-foreground">{{ $tenant->name }}</span>
                                 <span class="block text-xs text-muted-foreground">{{ $tenant->created_at?->diffForHumans() }}</span>

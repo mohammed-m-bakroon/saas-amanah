@@ -6,6 +6,8 @@ use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donors\Models\Donor;
 use App\Domain\Reporting\Models\DailySummary;
 use App\Domain\Tenancy\Models\Tenant;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
@@ -77,6 +79,37 @@ final readonly class DonationStats
         $series = [];
         for ($day = $from->copy(); $day->lte($today); $day->addDay()) {
             $series[] = ['date' => $day->copy(), ...($rows[$day->toDateString()] ?? ['amount' => 0, 'gifts' => 0])];
+        }
+
+        return $series;
+    }
+
+    /**
+     * How many rows of `$query` have `$column` on each of the last `$days` (UTC) days, oldest first,
+     * days without any included (0). For the overview's mini charts (new donors, new monthly gifts).
+     *
+     * @param  Builder<covariant Model>  $query
+     * @return list<int>
+     */
+    public static function countsPerDay(Builder $query, string $column, int $days = 30, ?Carbon $now = null): array
+    {
+        $today = ($now ?? now())->copy()->utc()->startOfDay();
+        $from = $today->copy()->subDays($days - 1);
+
+        /** @var array<string, int> $counts */
+        $counts = (clone $query)
+            ->where($column, '>=', $from)
+            ->where($column, '<', $today->copy()->addDay())
+            ->toBase()
+            ->selectRaw('DATE('.$query->getQuery()->getGrammar()->wrap($column).') as day, COUNT(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day')
+            ->map(fn (mixed $total): int => (int) $total)
+            ->all();
+
+        $series = [];
+        for ($day = $from->copy(); $day->lte($today); $day->addDay()) {
+            $series[] = $counts[$day->toDateString()] ?? 0;
         }
 
         return $series;

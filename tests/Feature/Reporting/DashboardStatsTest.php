@@ -9,6 +9,7 @@ use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
+use App\Domain\Donors\Models\Donor;
 use App\Domain\Reporting\DonationStats;
 use App\Domain\Reporting\Models\DailySummary;
 use App\Domain\Tenancy\Models\Tenant;
@@ -91,6 +92,31 @@ it('fills days without gifts with zero in the chart series', function () {
         ->and($series[29]['date']->toDateString())->toBe('2026-03-15')
         ->and(collect($series)->firstWhere(fn (array $day) => $day['date']->toDateString() === '2026-03-10'))->toMatchArray(['amount' => 5_000, 'gifts' => 1])
         ->and(array_sum(array_column($series, 'amount')))->toBe(5_000);
+});
+
+it('counts new donors and new monthly gifts per day for the stat card charts', function () {
+    recordMarchGifts($this->tenant, $this->campaign);
+    asTenant($this->tenant, function () {
+        RecurringDonation::factory()->create(['created_at' => Carbon::parse('2026-03-15 08:00', 'UTC')]);
+        RecurringDonation::factory()->create(['created_at' => Carbon::parse('2026-03-15 09:00', 'UTC')]);
+        RecurringDonation::factory()->create(['created_at' => Carbon::parse('2026-01-01 09:00', 'UTC')]);
+    });
+    $otherCharity = Tenant::factory()->create();
+    asTenant($otherCharity, fn () => RecurringDonation::factory()->create());
+
+    [$donors, $monthly] = asTenant($this->tenant, fn () => [
+        DonationStats::countsPerDay(Donor::query(), 'first_donated_at', 30),
+        DonationStats::countsPerDay(RecurringDonation::query(), 'created_at', 30),
+    ]);
+
+    // Oldest first, Feb 14 → Mar 15: old@ on Feb 28 (index 14), huda@ on Mar 1 (15), omar@ on Mar 15 (29).
+    expect($donors)->toHaveCount(30)->and(array_sum($donors))->toBe(3)
+        ->and([$donors[14], $donors[15], $donors[29]])->toBe([1, 1, 1])
+        ->and($monthly)->toHaveCount(30)->and(array_sum($monthly))->toBe(2)->and($monthly[29])->toBe(2);
+
+    $this->actingAs($this->owner)->get('http://sawt.amanah.test/dashboard')->assertOk()
+        ->assertSee('New donors per day, last 30 days')
+        ->assertSee('aria-label="Dark mode"', false);
 });
 
 it('keeps one row per day and currency, however often a day is recomputed', function () {

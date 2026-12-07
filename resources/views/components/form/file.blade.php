@@ -12,11 +12,11 @@
 @endphp
 <x-form.field :id="$id" :label="$label" :hint="$hint" :error="$error">
     @if ($preview)
-        <img src="{{ $preview }}" alt="{{ $previewAlt }}" class="mb-3 {{ $aspect }} w-full rounded-lg object-cover ring-1 ring-foreground/10">
+        <img src="{{ $preview }}" alt="{{ $previewAlt }}" class="mb-3 {{ $aspect }} w-full rounded-xl object-cover ring-1 ring-foreground/10">
     @endif
 
     <div @class([
-        'relative flex min-h-28 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed bg-muted/40 px-4 py-5 text-center transition-colors duration-75 focus-within:border-primary hover:bg-muted',
+        'relative flex min-h-28 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed bg-muted/40 px-4 py-5 text-center transition-colors duration-75 focus-within:border-primary hover:bg-muted',
         'border-destructive' => $error,
         'border-foreground/15' => ! $error,
     ])>
