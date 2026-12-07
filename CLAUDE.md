@@ -389,6 +389,13 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   5. FAQ: `site.faq` (≤ `SiteContent::MAX_FAQ`, both languages) + standard questions always shown (`tenant/site/faq`);
      `/privacy` + `/terms` (`LegalPageController`, plain-language template, `LAST_UPDATED`), footer links,
      "By giving you accept…" under the Donate button. **The legal text is a general template, not legal advice.**
+- **Public home redesign** (`site/redesign`, on top of `site/unified-style`): hero = headline + all-time totals
+  (`tenant/site/hero-text`, moved out of the trust section) + the newest open campaign as a floating card
+  (`tenant/partials/featured-campaign`); "Recent gifts" strip under the hero (`tenant/partials/recent-gifts`,
+  `HomeController::RECENT_GIFTS`, published/completed campaigns only, `publicName()`); campaign list = cards
+  (`tenant/partials/campaign-card`, photo or green pattern + "% funded" tag). Card numbers come from
+  `Campaigns\CampaignSummary::for($campaign, $tenant)` (Blade includes can't hand variables back to the parent).
+  Campaign page: registration number next to the Donate button, bigger amount choices.
 - **Forms & tables (Filament look, no Filament package):** dashboard forms use `<x-form.section heading description>`
   (heading beside a card on wide screens), `<x-form.input>` (prefix / suffix / prefix-icon), `<x-form.textarea>`,
   `<x-form.select>`, `<x-form.file>` (drop area + preview), `<x-form.toggle>` (role="switch"), `<x-form.actions>`

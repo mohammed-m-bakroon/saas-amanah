@@ -834,5 +834,9 @@
     "Terms of giving": "شروط التبرع",
     "Last updated :date": "آخر تحديث: :date",
     "Site information": "معلومات الموقع",
-    "By giving you accept the :terms and the :privacy.": "بتبرعك فإنك توافق على :terms و:privacy."
+    "By giving you accept the :terms and the :privacy.": "بتبرعك فإنك توافق على :terms و:privacy.",
+    ":percent funded": "تحقق :percent",
+    "Newest campaign": "أحدث حملة",
+    "See all campaigns": "كل الحملات",
+    "Recent gifts": "أحدث التبرعات"
 }

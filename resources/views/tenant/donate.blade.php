@@ -10,7 +10,7 @@
     $oldCustom = (string) old('custom_amount', '');
     $oldFrequency = old('frequency', DonationFrequency::Once->value);
     $isPreset = $oldCustom === '' && in_array((int) $oldAmount, $presets, true);
-    $choice = 'flex min-h-12 cursor-pointer items-center justify-center rounded-2xl border border-input bg-card px-4 py-2 font-semibold text-foreground transition-colors duration-150
+    $choice = 'flex min-h-14 cursor-pointer items-center justify-center rounded-2xl border border-input bg-card px-4 py-2 text-lg font-semibold text-foreground transition-colors duration-150
                hover:border-site has-[:checked]:border-site has-[:checked]:bg-site has-[:checked]:text-on-site
                has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring';
     $donateButton = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold px-6 py-3 text-lg font-bold text-on-gold shadow-sm transition-colors duration-150 hover:bg-gold-hover';
@@ -148,6 +148,12 @@
                         <button type="submit" class="{{ $donateButton }}">{{ __('Donate') }}</button>
 
                         <ul class="space-y-2 text-sm text-muted-foreground">
+                            @if ($tenant->site()->registrationNumber())
+                                <li class="flex items-start gap-2 font-semibold text-foreground">
+                                    <x-icon name="check-badge" class="mt-0.5 size-4 shrink-0 text-success" />
+                                    <span>{{ __('Registered charity: :number', ['number' => $tenant->site()->registrationNumber()]) }}</span>
+                                </li>
+                            @endif
                             <li class="flex items-start gap-2">
                                 <x-icon name="lock" class="mt-0.5 size-4 shrink-0 text-success" />
                                 <span>{{ __('You pay securely on Stripe. Your card details never reach :charity or :platform.', ['charity' => $tenant->name, 'platform' => config('app.name')]) }}</span>

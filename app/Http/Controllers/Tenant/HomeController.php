@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Models\Donation;
 use App\Domain\Reporting\DonationStats;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The charity's public home page (FR-13): open campaigns (published only, drafts never show), the
@@ -17,6 +19,9 @@ class HomeController
 {
     /** Completed campaigns shown under "Completed campaigns". */
     public const COMPLETED_SHOWN = 6;
+
+    /** Latest gifts in the "Recent gifts" strip (social proof under the hero). */
+    public const RECENT_GIFTS = 5;
 
     public function __invoke(TenantManager $tenants): View
     {
@@ -30,6 +35,13 @@ class HomeController
                 ->latest('updated_at')->limit(self::COMPLETED_SHOWN)->get(),
             'completedCount' => Campaign::query()->where('status', CampaignStatus::Completed)->count(),
             'totals' => DonationStats::allTime($tenant),
+            // Gifts to campaigns visitors can open (never an archived one); names follow publicName().
+            'recentGifts' => Donation::query()
+                ->whereHas('campaign', fn (Builder $campaign) => $campaign->whereIn('status', [CampaignStatus::Published, CampaignStatus::Completed]))
+                ->with('campaign:id,tenant_id,title')
+                ->latest('paid_at')->latest('id')
+                ->limit(self::RECENT_GIFTS)
+                ->get(['id', 'tenant_id', 'campaign_id', 'amount', 'currency', 'donor_name', 'is_anonymous', 'paid_at']),
             'schema' => $this->organization($tenant),
         ]);
     }

@@ -6,7 +6,10 @@
 
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Models\Donation;
 use App\Domain\Tenancy\Models\Tenant;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->tenant = Tenant::factory()->create([
@@ -72,12 +75,27 @@ it('shows progress, amounts and end date', function () {
         ->assertSee('Ends on 15 March 2027');
 });
 
-it('lists newest first, the newest one featured', function () {
-    publicCampaign($this->tenant, 'Older campaign', attributes: ['created_at' => now()->subWeek()]);
-    publicCampaign($this->tenant, 'Newest campaign');
+it('features the newest campaign in the hero and lists all newest first', function () {
+    publicCampaign($this->tenant, 'Older title', attributes: ['created_at' => now()->subWeek()]);
+    publicCampaign($this->tenant, 'Newest title');
 
     $this->get('http://sawt.amanah.test/')
-        ->assertSeeInOrder(['Newest campaign', 'More campaigns', 'Older campaign']);
+        // Hero card first, then the list.
+        ->assertSeeInOrder(['id="featured-campaign"', 'Newest title', 'Our campaigns', 'Newest title', 'Older title'], false)
+        ->assertSee('See all campaigns');
+});
+
+it('shows the latest gifts, anonymous donors without their name', function () {
+    Storage::fake(Donation::RECEIPT_DISK);
+    Notification::fake();
+    $campaign = publicCampaign($this->tenant, 'Winter clothes');
+    giveTo($this->tenant, $campaign, 'cs_1', 5_000, 'sara@example.com', 'Sara Ali', now()->subHour());
+    giveTo($this->tenant, $campaign, 'cs_2', 7_500, 'hidden@example.com', 'Hidden Person', anonymous: true);
+
+    $this->get('http://sawt.amanah.test/')
+        ->assertSee('Recent gifts')
+        ->assertSeeInOrder(['Anonymous donor', 'Sara Ali'])
+        ->assertDontSee('Hidden Person');
 });
 
 it('shows a clear message when nothing is published', function () {
