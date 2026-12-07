@@ -57,6 +57,33 @@
             @endforeach
         </x-form.section>
 
+        <x-form.section :heading="__('Questions')" :description="__('Your own questions and answers, in both languages. Standard questions about receipts, monthly gifts and safe payment are always shown after yours.')">
+            @foreach ($faq as $i => $item)
+                <fieldset wire:key="faq-{{ $i }}" @class(['space-y-4', 'border-t border-border/60 pt-6' => ! $loop->first])>
+                    <legend class="text-sm font-semibold text-foreground">{{ __('Question :number', ['number' => $i + 1]) }}</legend>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        @foreach ($locales as $locale => $nativeName)
+                            <div lang="{{ $locale }}" dir="{{ Locale::direction($locale) }}" class="space-y-3">
+                                <x-form.input :id="'faq-'.$i.'-question-'.$locale" :label="__('Question').' ('.$nativeName.')'" wire:model="faq.{{ $i }}.question.{{ $locale }}" maxlength="200" />
+                                <x-form.textarea :id="'faq-'.$i.'-answer-'.$locale" :label="__('Answer').' ('.$nativeName.')'" wire:model="faq.{{ $i }}.answer.{{ $locale }}" :rows="3" maxlength="1500" />
+                            </div>
+                        @endforeach
+                    </div>
+                    <button type="button" wire:click="removeQuestion({{ $i }})"
+                        class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-destructive hover:underline">
+                        <x-icon name="trash" class="size-4" />{{ __('Remove question :number', ['number' => $i + 1]) }}
+                    </button>
+                </fieldset>
+            @endforeach
+
+            @if (count($faq) < \App\Domain\Tenancy\SiteContent::MAX_FAQ)
+                <button type="button" wire:click="addQuestion"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-input px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
+                    <x-icon name="plus" class="size-4" />{{ __('Add a question') }}
+                </button>
+            @endif
+        </x-form.section>
+
         <x-form.section :heading="__('Contact & social links')" :description="__('Shown at the bottom of your site. Leave empty what you do not use.')">
             <div class="grid gap-6 md:grid-cols-3">
                 <x-form.input id="phone" type="tel" :label="__('Phone')" wire:model="phone" prefix-icon="phone" dir="ltr" placeholder="+966 11 123 4567" autocomplete="off" />

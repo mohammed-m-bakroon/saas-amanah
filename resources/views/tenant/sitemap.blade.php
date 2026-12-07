@@ -5,6 +5,12 @@
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
     </url>
+    @foreach ([route('tenant.privacy'), route('tenant.terms')] as $page)
+        <url>
+            <loc>{{ $page }}</loc>
+            <changefreq>yearly</changefreq>
+        </url>
+    @endforeach
     @foreach ($campaigns as $campaign)
         <url>
             <loc>{{ route('tenant.donate', $campaign) }}</loc>

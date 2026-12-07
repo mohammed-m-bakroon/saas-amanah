@@ -57,6 +57,6 @@ it('puts a section added later at its default place in an order the charity save
         ['key' => 'campaigns', 'visible' => true],
     ]]]);
 
-    expect(array_column($site->sections(), 'key'))->toBe(['trust', 'contact', 'about', 'impact', 'campaigns'])
-        ->and($site->visibleSections())->toBe(['trust', 'contact', 'impact', 'campaigns']);
+    expect(array_column($site->sections(), 'key'))->toBe(['trust', 'contact', 'about', 'impact', 'faq', 'campaigns'])
+        ->and($site->visibleSections())->toBe(['trust', 'contact', 'impact', 'faq', 'campaigns']);
 });

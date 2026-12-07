@@ -366,6 +366,24 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   `partials/theme-script` from the `amanah-theme` cookie on `SESSION_DOMAIN` (shared by admin + every subdomain),
   toggled by `<x-theme-toggle>` / `resources/js/theme.js`. **Use tokens only** (no `text-white`/`bg-white` on dark
   surfaces) so new views work in both themes.
+- **Public site, professional pass** (`site/public-pro`, on top of `ui/dashboard-soft`; 5 commits, one per feature):
+  canvas page + white `rounded-3xl shadow-soft` cards; charity color only as accent (progress, Donate, `color-mix` tints).
+  1. Campaign page = `/donate/{campaign}` (`Campaign::isPublic()`: published **and completed**; store/thanks stay
+     published-only): live money panel (`Public\CampaignProgress`: raised, bar, reached %, gifts, days left via
+     `Campaign::daysLeft()`), share links (`tenant/partials/share-links`, plain links, no third-party scripts), recent
+     donors by `publicName()`, phone Donate bar (`bottomBar` slot of `<x-layouts.public>`).
+  2. Home section `trust` (first by default): `DonationStats::allTime()` totals (only once there are gifts), 3 steps,
+     trust signs, `site.registration_number` (edited on /site). Completed campaigns listed under the open ones.
+     `SiteContent::sections()` inserts a section added later **at its default position** in a saved order.
+     Home = `Tenant\HomeController`.
+  3. `partials/head` `$share` (canonical, Open Graph/X tags, JSON-LD with `JSON_HEX_TAG`), public layout props
+     `image`/`type`/`schema`; NGO schema on home; `/sitemap.xml` (`SitemapController`). public/robots.txt is shared by all hosts.
+  4. `campaign_updates` (`CampaignUpdate`, tenant-scoped, title/body per language with fallback, optional photo):
+     `/campaigns/{campaign}/updates` (`Tenant\CampaignUpdates`, manageCampaigns), timeline on the campaign page,
+     activity `CampaignUpdatePosted/Deleted`.
+  5. FAQ: `site.faq` (≤ `SiteContent::MAX_FAQ`, both languages) + standard questions always shown (`tenant/site/faq`);
+     `/privacy` + `/terms` (`LegalPageController`, plain-language template, `LAST_UPDATED`), footer links,
+     "By giving you accept…" under the Donate button. **The legal text is a general template, not legal advice.**
 - **Forms & tables (Filament look, no Filament package):** dashboard forms use `<x-form.section heading description>`
   (heading beside a card on wide screens), `<x-form.input>` (prefix / suffix / prefix-icon), `<x-form.textarea>`,
   `<x-form.select>`, `<x-form.file>` (drop area + preview), `<x-form.toggle>` (role="switch"), `<x-form.actions>`

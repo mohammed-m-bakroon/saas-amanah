@@ -161,6 +161,12 @@
                                 <span>{{ __('Monthly gifts are charged on the same day each month until you stop them.') }}</span>
                             </li>
                         </ul>
+                        <p class="text-xs text-muted-foreground">
+                            {!! __('By giving you accept the :terms and the :privacy.', [
+                                'terms' => '<a href="'.e(route('tenant.terms')).'" class="underline underline-offset-2 hover:text-foreground">'.e(__('Terms of giving')).'</a>',
+                                'privacy' => '<a href="'.e(route('tenant.privacy')).'" class="underline underline-offset-2 hover:text-foreground">'.e(__('Privacy policy')).'</a>',
+                            ]) !!}
+                        </p>
                     </form>
                 @endif
             </div>

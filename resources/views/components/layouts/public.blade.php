@@ -87,9 +87,18 @@
                     <p class="text-sm text-muted-foreground">{{ __('Donations for :charity are run on :platform.', ['charity' => $currentTenant->name, 'platform' => config('app.name')]) }}</p>
                 </div>
             </div>
-            <p class="flex items-center gap-2 text-sm text-muted-foreground">
-                <x-icon name="shield" class="size-4" />{{ __('Secure payments by Stripe') }}
-            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <nav aria-label="{{ __('Site information') }}">
+                    <ul class="flex flex-wrap items-center gap-x-1 text-sm">
+                        <li><a href="{{ $currentTenant->url() }}#faq" class="inline-flex min-h-11 items-center rounded-full px-3 text-muted-foreground hover:bg-muted hover:text-foreground">{{ __('Questions') }}</a></li>
+                        <li><a href="{{ route('tenant.privacy') }}" class="inline-flex min-h-11 items-center rounded-full px-3 text-muted-foreground hover:bg-muted hover:text-foreground">{{ __('Privacy policy') }}</a></li>
+                        <li><a href="{{ route('tenant.terms') }}" class="inline-flex min-h-11 items-center rounded-full px-3 text-muted-foreground hover:bg-muted hover:text-foreground">{{ __('Terms of giving') }}</a></li>
+                    </ul>
+                </nav>
+                <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                    <x-icon name="shield" class="size-4" />{{ __('Secure payments by Stripe') }}
+                </p>
+            </div>
         </div>
     </footer>
 </body>

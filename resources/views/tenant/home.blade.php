@@ -10,6 +10,7 @@
     $nav = array_filter([
         '#campaigns' => $showCampaignsLink ? __('Campaigns') : null,
         '#about-heading' => in_array('about', $sections, true) && $site->text('about') !== '' ? __('About') : null,
+        '#faq' => in_array('faq', $sections, true) ? __('Questions') : null,
         '#contact-heading' => in_array('contact', $sections, true) && $site->hasContact() ? __('Contact') : null,
     ]);
 @endphp

@@ -58,7 +58,7 @@ describe('saving', function () {
             ->set('social.instagram', 'https://www.instagram.com/sawt')
             ->set('registrationNumber', ' 1234-RC ')
             ->call('moveDown', 0)           // trust ↔ campaigns
-            ->set('sections.4.visible', false) // contact hidden
+            ->set('sections.5.visible', false) // contact hidden
             ->call('save')
             ->assertHasNoErrors()
             ->assertSet('status', 'Your site was updated.');
@@ -71,7 +71,7 @@ describe('saving', function () {
             ->and($site->whatsappUrl())->toBe('https://wa.me/966501234567')
             ->and($site->social())->toBe(['instagram' => 'https://www.instagram.com/sawt'])
             ->and($site->registrationNumber())->toBe('1234-RC')
-            ->and($site->visibleSections())->toBe(['campaigns', 'trust', 'about', 'impact']);
+            ->and($site->visibleSections())->toBe(['campaigns', 'trust', 'about', 'impact', 'faq']);
     });
 
     it('keeps the branding settings when saving the site', function () {
@@ -140,7 +140,7 @@ describe('saving', function () {
     });
 
     it('does not move sections past the ends', function () {
-        $page = sitePageAs($this->owner)->call('moveUp', 0)->call('moveDown', 4);
+        $page = sitePageAs($this->owner)->call('moveUp', 0)->call('moveDown', 5);
 
         expect(array_column($page->get('sections'), 'key'))->toBe(SiteContent::SECTIONS);
     });
@@ -204,8 +204,8 @@ describe('stored content is never trusted', function () {
         ]]);
 
         expect($site->social())->toBe(['facebook' => 'https://www.facebook.com/sawt'])
-            ->and(array_column($site->sections(), 'key'))->toBe(['trust', 'campaigns', 'about', 'impact', 'contact'])
-            ->and($site->visibleSections())->toBe(['trust', 'campaigns', 'about', 'impact'])
+            ->and(array_column($site->sections(), 'key'))->toBe(['trust', 'campaigns', 'about', 'impact', 'faq', 'contact'])
+            ->and($site->visibleSections())->toBe(['trust', 'campaigns', 'about', 'impact', 'faq'])
             ->and($site->text('headline'))->toBe('')
             ->and($site->email())->toBeNull()
             ->and($site->stats())->toBe([]);
