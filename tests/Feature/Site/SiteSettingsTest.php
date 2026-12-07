@@ -75,11 +75,11 @@ describe('saving', function () {
     });
 
     it('keeps the branding settings when saving the site', function () {
-        $this->tenant->mergeSettings(['primary_color' => '#123abc']);
+        $this->tenant->mergeSettings(['currency' => 'KWD']);
 
         sitePageAs($this->owner)->set('headline.ar', 'أ')->set('headline.en', 'A')->call('save')->assertHasNoErrors();
 
-        expect($this->tenant->fresh()->primaryColor())->toBe('#123abc');
+        expect($this->tenant->fresh()->currency())->toBe('KWD');
     });
 
     it('asks for the other language when only one is filled in', function () {

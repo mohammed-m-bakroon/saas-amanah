@@ -33,12 +33,3 @@
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=cairo:400,500,600,700&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
-{{-- Charity branding (FR-03) on a charity's subdomain; Amanah's own colors on the platform domain.
-     Tenant color accessors only ever return #rrggbb. --}}
-<style>
-    :root {
-        --brand-primary: {{ $currentTenant?->primaryColor() ?? 'var(--color-primary)' }};
-        --brand-secondary: {{ $currentTenant?->secondaryColor() ?? 'var(--color-primary)' }};
-        --brand-on-primary: {{ $currentTenant?->brandTextColor() ?? 'var(--color-on-primary)' }};
-    }
-</style>

@@ -22,7 +22,7 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
      FR-05: header "Switch charity" menu + central `/charities` chooser (`User::homeUrl()` sends multi-charity
      users there). Merged as PR #4 → **Week 2 is complete** (2026-11-30). Laravel Boost added in PR #5.
   2. `week-2/onboarding` (merged, PR #3): FR-03 wizard `App\Livewire\Tenant\OnboardingWizard` at `/onboarding`
-     (logo → colors → currency → locale, saved per step). `tenants.onboarded_at`; `EnsureTenantOnboarded` sends
+     (logo → currency → locale; the color step was removed in `site/unified-style`, saved per step). `tenants.onboarded_at`; `EnsureTenantOnboarded` sends
      Owner/Admin from the dashboard to the wizard until done. `TenantPolicy::updateSettings` (Owner/Admin, bound
      tenant only). Branding = settings JSON (`logo_path`, `primary_color`, `secondary_color`, `currency`,
      `locale`) read through `Tenant` accessors (colors validated as #rrggbb again on output → CSS vars
@@ -336,9 +336,14 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   `emerald-*`/`gray-*` in new views. Font: Cairo (Bunny Fonts, both languages).
 - Components: `<x-button variant="primary|accent|secondary" loading>` (`loading` = Livewire spinner),
   `<x-field ... hint="">`. Global 3px `:focus-visible` outline and reduced-motion rule live in app.css.
-- `--brand-primary/secondary` = charity colors on a tenant subdomain, Amanah `--color-primary` on the platform domain.
-- Dashboard UI (buttons, links, inputs) always uses Amanah tokens (`primary`), never `--brand-*`: a charity can
-  pick a color that fails contrast with white text. `--brand-*` is used only on the public site (and the wizard's color preview).
+- **No per-charity colors any more** (`site/unified-style`, the user's choice): every public site uses the shared
+  `site-*` / `gold` tokens in app.css ("giving green + gold": `bg-site` progress/selected, `bg-gold text-on-gold
+  hover:bg-gold-hover` for Donate only, `bg-site-soft` tints, `bg-site-canvas` page, `bg-site-deep site-pattern` hero
+  without a cover photo). `--brand-*`, `Tenant::primaryColor()/secondaryColor()/brandTextColor()` are gone; old
+  `primary_color`/`secondary_color` values stay in settings JSON, unused. Receipt PDF uses the same hex values.
+  (Lines above that mention `--brand-*` describe the history.)
+- Dashboard UI (buttons, links, inputs) always uses Amanah tokens (`primary`), never site/gold tokens. (Historic: a charity could
+  pick a color that fails contrast with white text. )
 - **Layouts:** `<x-layouts.dashboard>` = charity dashboard shell (sidebar menu filtered by policies, off-canvas on
   phones via `resources/js/dashboard-nav.js`, tenant switcher in the sidebar); every tenant dashboard page uses it
   (Livewire: `#[Layout('components.layouts.dashboard')]`). `<x-layouts.public>` = charity public site.

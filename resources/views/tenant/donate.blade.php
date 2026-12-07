@@ -11,10 +11,10 @@
     $oldFrequency = old('frequency', DonationFrequency::Once->value);
     $isPreset = $oldCustom === '' && in_array((int) $oldAmount, $presets, true);
     $choice = 'flex min-h-12 cursor-pointer items-center justify-center rounded-2xl border border-input bg-card px-4 py-2 font-semibold text-foreground transition-colors duration-150
-               hover:border-[var(--brand-primary)] has-[:checked]:border-[var(--brand-primary)] has-[:checked]:bg-[var(--brand-primary)] has-[:checked]:text-[var(--brand-on-primary)]
+               hover:border-site has-[:checked]:border-site has-[:checked]:bg-site has-[:checked]:text-on-site
                has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring';
-    $donateButton = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand-primary)] px-6 py-3 text-lg font-bold text-[var(--brand-on-primary)] shadow-sm transition-opacity duration-150 hover:opacity-90';
-    $tint = 'bg-[color-mix(in_oklab,var(--brand-primary)_12%,var(--color-card))]';
+    $donateButton = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gold px-6 py-3 text-lg font-bold text-on-gold shadow-sm transition-colors duration-150 hover:bg-gold-hover';
+    $tint = 'bg-site-soft';
     $daysLeft = $campaign->daysLeft();
     $completed = $campaign->status === CampaignStatus::Completed;
     $pageUrl = route('tenant.donate', $campaign);
@@ -138,7 +138,7 @@
                         <div class="flex items-start gap-3">
                             <input id="anonymous" name="anonymous" type="checkbox" value="1" @checked(old('anonymous'))
                                 aria-describedby="anonymous-hint"
-                                class="mt-1 size-5 shrink-0 rounded border-input accent-[var(--brand-primary)]">
+                                class="mt-1 size-5 shrink-0 rounded border-input accent-site">
                             <div>
                                 <label for="anonymous" class="font-medium text-foreground">{{ __('Don’t show my name publicly') }}</label>
                                 <p id="anonymous-hint" class="text-sm text-muted-foreground">{{ __(':charity still sees your name, and you still get a receipt.', ['charity' => $tenant->name]) }}</p>
@@ -183,10 +183,10 @@
                 {{-- News from the charity, newest first, as a timeline (dates in order are the structure here). --}}
                 <section aria-labelledby="updates-heading" class="rounded-3xl border border-border/60 bg-card p-6 shadow-soft sm:p-8">
                     <h2 id="updates-heading" class="text-xl font-bold text-foreground">{{ __('Updates') }}</h2>
-                    <ol class="mt-6 space-y-8 border-s-2 border-[color-mix(in_oklab,var(--brand-primary)_35%,var(--color-border))] ps-6">
+                    <ol class="mt-6 space-y-8 border-s-2 border-site/25 ps-6">
                         @foreach ($updates as $update)
                             <li class="relative">
-                                <span class="absolute -start-[1.95rem] top-1.5 size-3.5 rounded-full border-2 border-card bg-[var(--brand-primary)]" aria-hidden="true"></span>
+                                <span class="absolute -start-[1.95rem] top-1.5 size-3.5 rounded-full border-2 border-card bg-gold" aria-hidden="true"></span>
                                 <article aria-labelledby="update-{{ $update->id }}">
                                     <p class="text-sm text-muted-foreground"><time datetime="{{ $update->created_at->toDateString() }}">{{ $update->created_at->translatedFormat('j F Y') }}</time></p>
                                     <h3 id="update-{{ $update->id }}" class="mt-1 text-lg font-bold leading-snug text-foreground">{{ $update->text('title') }}</h3>

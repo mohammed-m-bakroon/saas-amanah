@@ -156,12 +156,12 @@ describe('site content', function () {
             ->assertDontSee('Founded in 2010.');
     });
 
-    it('falls back to a light band with the brand color as accent and the charity name without a cover or headline', function () {
+    it('falls back to the green band and the charity name without a cover or headline', function () {
         $this->tenant->update(['settings' => ['locale' => 'en']]);
 
         $this->get('http://sawt.amanah.test/')
-            ->assertSee('<h1 class="text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight text-foreground">Sawt Charity</h1>', false)
-            ->assertSee('h-1.5 w-16 rounded-full bg-[var(--brand-primary)]', false)
+            ->assertSee('<h1 class="text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight">Sawt Charity</h1>', false)
+            ->assertSee('site-pattern bg-site-deep', false)
             ->assertDontSee('Contact us')
             ->assertDontSee('About Sawt Charity')
             ->assertDontSee('href="#campaigns"', false);
@@ -178,20 +178,13 @@ describe('site content', function () {
     });
 });
 
-describe('readable text on the brand color', function () {
-    it('picks dark or white text by contrast', function (string $brand, string $text) {
-        $tenant = Tenant::factory()->make(['settings' => ['primary_color' => $brand]]);
+describe('one look for every charity', function () {
+    it('ignores colors a charity saved before the shared look', function () {
+        $this->tenant->update(['settings' => ['locale' => 'en', 'primary_color' => '#ff00ff', 'secondary_color' => '#00ff00']]);
 
-        expect($tenant->brandTextColor())->toBe($text);
-    })->with([
-        'dark green' => ['#0f766e', '#ffffff'],
-        'navy' => ['#1e3a8a', '#ffffff'],
-        'yellow' => ['#facc15', Tenant::DARK_TEXT_COLOR],
-        'light sky' => ['#bae6fd', Tenant::DARK_TEXT_COLOR],
-        'white' => ['#ffffff', Tenant::DARK_TEXT_COLOR],
-    ]);
-
-    it('prints it as a CSS variable', function () {
-        $this->get('http://sawt.amanah.test/')->assertSee('--brand-on-primary: #ffffff', false);
+        $this->get('http://sawt.amanah.test/')->assertOk()
+            ->assertDontSee('#ff00ff', false)
+            ->assertDontSee('--brand-', false)
+            ->assertSee('bg-site-deep', false);
     });
 });

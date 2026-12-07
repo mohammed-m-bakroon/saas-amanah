@@ -11,7 +11,7 @@
 /*
  * Amanah design tokens — see design-system/amanah/MASTER.md (contrast ratios are documented there).
  * Use the utilities (bg-primary, text-muted-foreground, border-input…), never raw hex in views.
- * Charity branding (--brand-primary / --brand-secondary) is separate and set by the layout.
+ * The public charity sites use the site-* and gold tokens (same for every charity).
  */
 @theme {
     --font-sans: 'Cairo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -38,6 +38,21 @@
     --color-ring: #0e7490;
     --color-canvas: #f4f6f9;
     --color-info: #1d4ed8;
+
+    /*
+     * Public charity sites: one look for every charity (the user chose "giving green + gold").
+     * Green carries structure (progress, selected choices, links); gold is only for Donate actions.
+     * White on site = 7.1:1, white on gold = 5.0:1, site on site-soft = 6.4:1.
+     */
+    --color-site: #166534;
+    --color-site-hover: #14532d;
+    --color-site-deep: #0f3d24;
+    --color-on-site: #ffffff;
+    --color-site-soft: #e8f1ea;
+    --color-site-canvas: #f5f7f4;
+    --color-gold: #b45309;
+    --color-gold-hover: #92400e;
+    --color-on-gold: #ffffff;
 
     /* Soft look (ui/dashboard-soft): cards float on the page with a wide, faint shadow instead of a hard border. */
     --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 24px -6px rgb(15 23 42 / 0.08);
@@ -76,7 +91,7 @@
 
 /*
  * Dashboard v4: one look for every charity. Dashboards, the Super Admin panel and the auth pages all use
- * the Amanah tokens above; a charity's own colors (--brand-*) appear only on its public site.
+ * the Amanah tokens above. The public charity sites use the shared site-* / gold tokens (no per-charity colors).
  */
 
 @layer base {
@@ -111,4 +126,13 @@
             scroll-behavior: auto !important;
         }
     }
+}
+
+/*
+ * Public site hero without a cover photo: a faint eight-point star lattice (two squares, one turned 45°)
+ * on the deep green band. Decorative only; at 9% white it never competes with the text.
+ */
+.site-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Cpath d='M28 11 45 28 28 45 11 28z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 56px 56px;
 }

@@ -63,16 +63,14 @@ it('takes a new charity from registration to its dashboard', function () {
     livewireAsTenant($tenant, OnboardingWizard::class)
         ->call('next')->assertHasErrors(['logo' => 'required'])
         ->set('logo', UploadedFile::fake()->image('logo.png'))->call('next')  // logo
-        ->set('primary_color', '#0f766e')->call('next')  // colors
         ->set('currency', 'SAR')->call('next')           // currency
         ->set('locale', 'ar')->call('next')              // language
         ->assertRedirect('http://fajr.amanah.test/dashboard');
 
-    // 5. The dashboard on the charity's own subdomain, with its branding.
+    // 5. The dashboard on the charity's own subdomain.
     $this->get('http://fajr.amanah.test/dashboard')
         ->assertOk()
         ->assertSee('Fajr Foundation')
         ->assertSee('Owner')
-        ->assertSee('SAR')
-        ->assertSee('--brand-primary: #0f766e', false);
+        ->assertSee('SAR');
 });

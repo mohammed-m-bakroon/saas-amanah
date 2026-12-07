@@ -44,14 +44,14 @@
                     <p class="text-3xl font-bold text-foreground">{{ $f['raised'] }}</p>
                     <p class="text-muted-foreground">{{ __('raised of :goal', ['goal' => $f['goal']]) }}</p>
                     <div class="mt-4 flex items-center gap-3">
-                        <x-progress-bar class="h-3" fill="bg-[var(--brand-primary)]" :value="$f['percent']" :label="__('Donations raised')" />
+                        <x-progress-bar class="h-3" fill="bg-site" :value="$f['percent']" :label="__('Donations raised')" />
                         <span class="shrink-0 font-semibold text-foreground">{{ $f['percentText'] }}</span>
                     </div>
                     @if ($featured->ends_at)
                         <p class="mt-3 text-sm text-muted-foreground">{{ __('Ends on :date', ['date' => $featured->ends_at->translatedFormat('j F Y')]) }}</p>
                     @endif
                     <a href="{{ $f['url'] }}" aria-describedby="campaign-{{ $featured->id }}"
-                        class="mt-6 inline-flex min-h-12 items-center justify-center rounded-2xl bg-[var(--brand-primary)] px-8 py-3 text-lg font-bold text-[var(--brand-on-primary)] transition-opacity duration-150 hover:opacity-90">
+                        class="mt-6 inline-flex min-h-12 items-center justify-center rounded-2xl bg-gold px-8 py-3 text-lg font-bold text-on-gold transition-colors duration-150 hover:bg-gold-hover">
                         {{ $donateLabel }}
                     </a>
                 </div>
@@ -75,14 +75,14 @@
                             <div class="mt-auto pt-5">
                                 <p class="text-foreground"><span class="text-xl font-bold">{{ $c['raised'] }}</span> <span class="text-sm text-muted-foreground">{{ __('raised of :goal', ['goal' => $c['goal']]) }}</span></p>
                                 <div class="mt-2 flex items-center gap-3">
-                                    <x-progress-bar fill="bg-[var(--brand-primary)]" :value="$c['percent']" :label="__('Donations raised')" />
+                                    <x-progress-bar fill="bg-site" :value="$c['percent']" :label="__('Donations raised')" />
                                     <span class="shrink-0 text-sm font-semibold text-foreground">{{ $c['percentText'] }}</span>
                                 </div>
                                 @if ($campaign->ends_at)
                                     <p class="mt-2 text-sm text-muted-foreground">{{ __('Ends on :date', ['date' => $campaign->ends_at->translatedFormat('j F Y')]) }}</p>
                                 @endif
                                 <a href="{{ $c['url'] }}" aria-describedby="campaign-{{ $campaign->id }}"
-                                    class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-2xl bg-[var(--brand-primary)] px-4 py-2 font-semibold text-[var(--brand-on-primary)] transition-opacity duration-150 hover:opacity-90">
+                                    class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-2xl bg-gold px-4 py-2 font-semibold text-on-gold transition-colors duration-150 hover:bg-gold-hover">
                                     {{ $donateLabel }}
                                 </a>
                             </div>

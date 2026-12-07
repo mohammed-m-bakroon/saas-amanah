@@ -21,7 +21,7 @@ use LogicException;
 use RuntimeException;
 
 /**
- * FR-03: logo, brand colors, currency, default language.
+ * FR-03: logo, currency, default language. (Colors are the same for every charity: no color step.)
  * Every step is saved when the user moves on, so nothing is lost on refresh.
  * Re-opening the wizard later works as a settings page.
  *
@@ -32,17 +32,13 @@ class OnboardingWizard extends Component
 {
     use WithFileUploads;
 
-    public const STEPS = ['logo', 'colors', 'currency', 'locale'];
+    public const STEPS = ['logo', 'currency', 'locale'];
 
     #[Locked]
     public int $step = 1;
 
     /** @var TemporaryUploadedFile|null */
     public $logo = null;
-
-    public string $primary_color = '';
-
-    public string $secondary_color = '';
 
     public string $currency = '';
 
@@ -53,8 +49,6 @@ class OnboardingWizard extends Component
         $tenant = $this->tenant;
         $this->authorize('updateSettings', $tenant);
 
-        $this->primary_color = $tenant->primaryColor();
-        $this->secondary_color = $tenant->secondaryColor();
         $this->currency = $tenant->currency();
         $this->locale = $tenant->locale();
     }
@@ -114,8 +108,6 @@ class OnboardingWizard extends Component
     {
         return FieldNames::for([
             'logo' => 'Logo',
-            'primary_color' => 'Main color',
-            'secondary_color' => 'Accent color',
             'currency' => 'Currency',
             'locale' => 'Default language',
         ]);
@@ -140,28 +132,13 @@ class OnboardingWizard extends Component
     {
         return [
             'logo' => [$this->tenant->logoPath() === null ? 'required' : 'nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
-            'primary_color' => ['required', 'regex:'.Tenant::HEX_COLOR],
-            'secondary_color' => ['required', 'regex:'.Tenant::HEX_COLOR],
             'currency' => ['required', Rule::in(array_keys((array) config('tenancy.currencies')))],
             'locale' => ['required', Rule::in(array_keys(Locale::supported()))],
         ];
     }
 
     /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        $colorFormat = __('Use a color code like #047857.');
-
-        return [
-            'primary_color.regex' => $colorFormat,
-            'secondary_color.regex' => $colorFormat,
-        ];
-    }
-
-    /**
-     * Show a field's error as soon as it changes (a wrong file, a bad color),
+     * Show a field's error as soon as it changes (a wrong file),
      * not only when "Next" is pressed.
      */
     public function updated(string $property): void
@@ -178,7 +155,6 @@ class OnboardingWizard extends Component
     {
         return match ($step) {
             'logo' => ['logo'],
-            'colors' => ['primary_color', 'secondary_color'],
             'currency' => ['currency'],
             'locale' => ['locale'],
             default => throw new LogicException('Unknown onboarding step.'),

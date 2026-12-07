@@ -19,8 +19,9 @@
     <meta charset="utf-8">
     <style>
         body { font-size: 11pt; color: #0f172a; }
-        .band { background-color: {{ $tenant->primaryColor() }}; color: {{ $tenant->brandTextColor() }}; padding: 28px 40px; }
-        .accent { background-color: {{ $tenant->secondaryColor() }}; height: 5px; }
+        /* mPDF has no CSS variables: the site-deep and gold tokens of app.css, the same for every charity. */
+        .band { background-color: #0f3d24; color: #ffffff; padding: 28px 40px; }
+        .accent { background-color: #b45309; height: 5px; }
         .content { padding: 32px 40px; }
         .muted { color: #475569; }
         table.details { width: 100%; border-collapse: collapse; margin-top: 18px; }
