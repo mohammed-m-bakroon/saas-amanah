@@ -48,6 +48,8 @@ class SiteSettings extends Component
     /** @var list<array{value: string, label: array<string, string>}> */
     public array $stats = [];
 
+    public string $registrationNumber = '';
+
     public string $phone = '';
 
     public string $email = '';
@@ -78,6 +80,7 @@ class SiteSettings extends Component
         $blankLabel = array_fill_keys(array_keys(Locale::supported()), '');
         $this->stats = array_pad($site->rawStats(), SiteContent::MAX_STATS, ['value' => '', 'label' => $blankLabel]);
 
+        $this->registrationNumber = $site->registrationNumber() ?? '';
         $this->phone = $site->phone() ?? '';
         $this->email = $site->email() ?? '';
         $this->whatsapp = $site->whatsapp() !== null ? '+'.$site->whatsapp() : '';
@@ -128,6 +131,7 @@ class SiteSettings extends Component
             'intro' => $this->intro,
             'about' => $this->about,
             'stats' => $this->stats,
+            'registration_number' => $this->registrationNumber,
             'phone' => $this->phone,
             'email' => $this->email,
             'whatsapp' => preg_replace('/\D/', '', $this->whatsapp),
@@ -170,6 +174,7 @@ class SiteSettings extends Component
             'cover' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
             'stats' => ['array', 'max:'.SiteContent::MAX_STATS],
             'stats.*.value' => ['nullable', 'string', 'max:12'],
+            'registrationNumber' => ['nullable', 'string', 'max:60'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()\-]{6,30}$/'],
             'email' => ['nullable', 'email', 'max:120'],
             'whatsapp' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()\-]{6,30}$/'],
@@ -215,7 +220,7 @@ class SiteSettings extends Component
      */
     public function validationAttributes(): array
     {
-        $labels = ['cover' => 'Cover photo', 'phone' => 'Phone', 'email' => 'Email', 'whatsapp' => 'WhatsApp'];
+        $labels = ['cover' => 'Cover photo', 'registrationNumber' => 'Registration or licence number', 'phone' => 'Phone', 'email' => 'Email', 'whatsapp' => 'WhatsApp'];
         $attributes = FieldNames::for($labels);
 
         foreach (Locale::supported() as $locale => $nativeName) {
@@ -237,6 +242,7 @@ class SiteSettings extends Component
     public function sectionLabel(string $key): string
     {
         return match ($key) {
+            'trust' => __('Trust & totals'),
             'about' => __('About'),
             'impact' => __('Impact numbers'),
             'campaigns' => __('Campaigns'),
@@ -278,6 +284,7 @@ class SiteSettings extends Component
             $this->stats[$index]['value'] = trim((string) $stat['value']);
             $this->stats[$index]['label'] = array_map(fn (mixed $value): string => trim((string) $value), $stat['label']);
         }
+        $this->registrationNumber = trim($this->registrationNumber);
         $this->phone = trim($this->phone);
         $this->email = trim($this->email);
         $this->whatsapp = trim($this->whatsapp);

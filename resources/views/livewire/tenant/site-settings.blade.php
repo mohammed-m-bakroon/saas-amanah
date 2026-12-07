@@ -34,6 +34,11 @@
             <x-translated-field name="intro" :label="__('Introduction')" multiline :rows="2" :max="300" />
         </x-form.section>
 
+        <x-form.section :heading="__('Trust')" :description="__('Donors see your live totals, how giving works, and these trust signs under the top of the page.')">
+            <x-form.input id="registration_number" :label="__('Registration or licence number')" wire:model="registrationNumber" prefix-icon="shield"
+                :hint="__('Your official charity registration number, shown as “Registered charity”. Leave empty if you prefer not to show it.')" autocomplete="off" />
+        </x-form.section>
+
         <x-form.section :heading="__('About')" :description="__('Your mission and the people you help. Line breaks are kept.')">
             <x-translated-field name="about" :label="__('About text')" multiline :rows="6" :max="3000" />
         </x-form.section>

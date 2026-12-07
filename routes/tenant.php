@@ -1,11 +1,10 @@
 <?php
 
-use App\Domain\Campaigns\Models\Campaign;
-use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Tenant\ActivityController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DonationController;
 use App\Http\Controllers\Tenant\ExportController;
+use App\Http\Controllers\Tenant\HomeController;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Controllers\Tenant\ReceiptController;
 use App\Http\Controllers\Tenant\RecurringDonationController;
@@ -26,16 +25,8 @@ use Illuminate\Support\Facades\Route;
 | ResolveTenant, so a tenant is always bound.
 */
 
-// Public charity site: published campaigns only (FR-13). Drafts never show.
-Route::get('/', function (TenantManager $tenants) {
-    $tenant = $tenants->current() ?? abort(404);
-
-    return view('tenant.home', [
-        'tenant' => $tenant,
-        'site' => $tenant->site(),
-        'campaigns' => Campaign::query()->published()->latest()->get(),
-    ]);
-})->name('tenant.home');
+// Public charity site: open campaigns are published ones only (FR-13). Drafts never show.
+Route::get('/', HomeController::class)->name('tenant.home');
 
 // FR-14 → FR-16: public donation page of a published campaign (guests). Paying happens in Stripe Checkout.
 // NFR-04: the routes that call Stripe or send files are rate limited per visitor.

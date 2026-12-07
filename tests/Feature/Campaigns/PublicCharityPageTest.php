@@ -38,8 +38,9 @@ it('shows published campaigns and nothing else', function () {
         ->assertSee('Sawt Charity')
         ->assertSee('Winter clothes')
         ->assertDontSee('Secret draft')
-        ->assertDontSee('Old completed')
-        ->assertDontSee('Old archived');
+        ->assertDontSee('Old archived')
+        // Completed campaigns are listed apart, as what the charity achieved (no donation form).
+        ->assertSeeInOrder(['Winter clothes', 'Completed campaigns', 'Old completed']);
 });
 
 it('never shows another charity\'s campaigns', function () {

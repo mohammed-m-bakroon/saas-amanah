@@ -9,7 +9,7 @@
         ])>
             @foreach ($stats as $stat)
                 {{-- The brand color is a decorative rule only; the number stays in the high-contrast text color. --}}
-                <div class="flex flex-col-reverse rounded-xl border border-border border-t-4 border-t-[var(--brand-primary)] bg-card p-6 shadow-sm">
+                <div class="flex flex-col-reverse rounded-3xl border border-border/60 border-t-4 border-t-[var(--brand-primary)] bg-card p-6 shadow-soft">
                     <dt class="mt-1 text-base text-muted-foreground">{{ $stat['label'] }}</dt>
                     <dd class="text-4xl font-bold text-foreground" dir="auto">{{ $stat['value'] }}</dd>
                 </div>

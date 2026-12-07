@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Storage;
  */
 final class SiteContent
 {
-    /** Sections a charity can show, hide and reorder. The hero is always first. */
-    public const SECTIONS = ['about', 'impact', 'campaigns', 'contact'];
+    /** Sections a charity can show, hide and reorder, in their default order. The hero is always first. */
+    public const SECTIONS = ['trust', 'campaigns', 'about', 'impact', 'contact'];
 
     public const MAX_STATS = 3;
 
@@ -184,8 +184,17 @@ final class SiteContent
     }
 
     /**
-     * Every section exactly once, in the charity's order; sections it never
-     * placed are appended, visible.
+     * The charity's registration / licence number, shown as a trust sign (optional).
+     */
+    public function registrationNumber(): ?string
+    {
+        return self::cleanString($this->data['registration_number'] ?? '') ?: null;
+    }
+
+    /**
+     * Every section exactly once, in the charity's order. A section it never placed (e.g. one added
+     * to Amanah later) goes where it sits in the default order — right after the section that
+     * precedes it there — and is visible.
      *
      * @return list<array{key: string, visible: bool}>
      */
@@ -198,11 +207,19 @@ final class SiteContent
                 $sections[$key] = ['key' => $key, 'visible' => (bool) ($section['visible'] ?? true)];
             }
         }
-        foreach (self::SECTIONS as $key) {
-            $sections[$key] ??= ['key' => $key, 'visible' => true];
+
+        $ordered = array_values($sections);
+        foreach (self::SECTIONS as $index => $key) {
+            if (isset($sections[$key])) {
+                continue;
+            }
+            $found = $index > 0 ? array_search(self::SECTIONS[$index - 1], array_column($ordered, 'key'), true) : false;
+            $position = $index === 0 ? 0 : ($found === false ? count($ordered) : $found + 1);
+            array_splice($ordered, $position, 0, [['key' => $key, 'visible' => true]]);
+            $sections[$key] = true;
         }
 
-        return array_values($sections);
+        return $ordered;
     }
 
     /**

@@ -57,6 +57,40 @@ final readonly class DonationStats
     }
 
     /**
+     * All-time totals for the public site's trust section, from the daily summaries: the amount in the
+     * charity's currency (or, when it has no gifts in it, in the currency it got most gifts in), the
+     * number of gifts in every currency, and the number of donors.
+     *
+     * @return array{amount: int, currency: string, gifts: int, donors: int}
+     */
+    public static function allTime(Tenant $tenant): array
+    {
+        /** @var array<string, array{amount: int, gifts: int}> $byCurrency */
+        $byCurrency = DailySummary::query()
+            ->selectRaw('currency, SUM(amount_total) as amount, SUM(donations_count) as gifts')
+            ->groupBy('currency')
+            ->get()
+            ->mapWithKeys(fn (DailySummary $row): array => [(string) $row->currency => [
+                'amount' => (int) $row->getAttribute('amount'),
+                'gifts' => (int) $row->getAttribute('gifts'),
+            ]])
+            ->all();
+
+        $currency = $tenant->currency();
+        if (! isset($byCurrency[$currency]) && $byCurrency !== []) {
+            uasort($byCurrency, fn (array $a, array $b): int => $b['gifts'] <=> $a['gifts']);
+            $currency = (string) array_key_first($byCurrency);
+        }
+
+        return [
+            'amount' => $byCurrency[$currency]['amount'] ?? 0,
+            'currency' => $currency,
+            'gifts' => array_sum(array_column($byCurrency, 'gifts')),
+            'donors' => Donor::query()->count(),
+        ];
+    }
+
+    /**
      * What came in on each of the last `$days` (UTC) days in the charity's currency, oldest first,
      * days without gifts included (amount 0). For the overview chart.
      *
