@@ -714,5 +714,11 @@
     "Late · last backup :when": "متأخرة · آخر نسخة :when",
     "Last backup :when · :size": "آخر نسخة :when · :size",
     "The backup storage cannot be read. Check BACKUP_DISK.": "تعذّرت قراءة مكان حفظ النسخ الاحتياطية. تحقّق من BACKUP_DISK.",
-    "Run one now with `sail artisan backup:database`. Every night the scheduler runs it (locally `sail artisan schedule:work`; in production a cron).": "شغّل نسخة الآن بالأمر `sail artisan backup:database`. كل ليلة يشغّلها المجدول (محليًا `sail artisan schedule:work`؛ وفي الإنتاج مهمة cron)."
+    "Run one now with `sail artisan backup:database`. Every night the scheduler runs it (locally `sail artisan schedule:work`; in production a cron).": "شغّل نسخة الآن بالأمر `sail artisan backup:database`. كل ليلة يشغّلها المجدول (محليًا `sail artisan schedule:work`؛ وفي الإنتاج مهمة cron).",
+    "Dark mode": "الوضع الداكن",
+    "Money raised per day, last 30 days": "المبلغ المجموع يوميًا، آخر 30 يومًا",
+    "New donors per day, last 30 days": "المتبرعون الجدد يوميًا، آخر 30 يومًا",
+    "New monthly gifts per day, last 30 days": "التبرعات الشهرية الجديدة يوميًا، آخر 30 يومًا",
+    "How far each published campaign is toward its goal": "مدى تقدّم كل حملة منشورة نحو هدفها",
+    "New charities per day, last 30 days": "الجمعيات الجديدة يوميًا، آخر 30 يومًا"
 }

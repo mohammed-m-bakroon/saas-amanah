@@ -1,5 +1,5 @@
 @php
-    $pageLink = 'inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted';
+    $pageLink = 'inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted';
 @endphp
 <x-layouts.admin :title="__('Admin activity')">
     <x-page-header :title="__('Admin activity')" :description="__('What platform admins did, newest first: suspensions, reactivations, dashboards opened and trials extended.')" />

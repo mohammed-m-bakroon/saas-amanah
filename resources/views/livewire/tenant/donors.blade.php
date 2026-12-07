@@ -1,7 +1,7 @@
 @php
     $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
     $td = 'px-4 py-3 text-sm';
-    $pageButton = 'inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-canvas';
+    $pageButton = 'inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-canvas';
     $donors = $this->donors;
 @endphp
 
@@ -10,19 +10,19 @@
 
     <div aria-live="polite">
         @if ($status)
-            <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+            <p class="flex items-center gap-2 rounded-2xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
                 <x-icon name="check-circle" class="size-5" />{{ $status }}
             </p>
         @endif
     </div>
 
-    <section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="{{ __('Donors') }}">
+    <section class="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Donors') }}">
         <div class="flex flex-wrap items-center gap-3 p-4">
             <div class="relative min-w-0 flex-1 sm:max-w-sm">
                 <label for="donor-search" class="sr-only">{{ __('Search donors') }}</label>
                 <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <input id="donor-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search by name or email…') }}" autocomplete="off"
-                    class="block min-h-11 w-full rounded-lg border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
+                    class="block min-h-11 w-full rounded-xl border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
             </div>
         </div>
 
@@ -92,7 +92,7 @@
     </section>
 
     {{-- FR-21 --}}
-    <section class="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6" aria-labelledby="export-heading">
+    <section class="rounded-2xl border border-border/60 bg-card p-4 shadow-soft sm:p-6" aria-labelledby="export-heading">
         <h2 id="export-heading" class="font-semibold text-foreground">{{ __('Export donations') }}</h2>
         <p class="mt-0.5 text-sm text-muted-foreground">{{ __('A CSV file (opens in Excel) with every donation between two dates. We email you a link when it is ready.') }}</p>
 

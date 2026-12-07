@@ -7,7 +7,7 @@
     ];
     $current = $this->currentStep();
     $isLast = $step === count(\App\Livewire\Tenant\OnboardingWizard::STEPS);
-    $control = 'mt-2 block min-h-11 w-full rounded-lg border bg-card px-3 py-2 text-base text-foreground';
+    $control = 'mt-2 block min-h-11 w-full rounded-xl border bg-card px-3 py-2 text-base text-foreground';
 @endphp
 
 <div class="max-w-xl">
@@ -27,7 +27,7 @@
         @endforeach
     </ol>
 
-    <form wire:submit="next" class="mt-6 space-y-5 rounded-xl border border-border bg-card p-6 shadow-sm">
+    <form wire:submit="next" class="mt-6 space-y-5 rounded-2xl border border-border/60 bg-card p-6 shadow-soft">
         @if ($current === 'logo')
             <div>
                 <label for="logo" class="block text-sm font-medium text-foreground">
@@ -69,7 +69,7 @@
                             <input id="{{ $field }}" type="text" wire:model.live.debounce.400ms="{{ $field }}" maxlength="7" placeholder="#000000"
                                 @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
                                 @class([
-                                    'block min-h-11 w-full rounded-lg border bg-card px-3 py-2 font-mono text-base text-foreground',
+                                    'block min-h-11 w-full rounded-xl border bg-card px-3 py-2 font-mono text-base text-foreground',
                                     'border-destructive' => $errors->has($field),
                                     'border-input' => ! $errors->has($field),
                                 ])>

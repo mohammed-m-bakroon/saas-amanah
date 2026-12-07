@@ -357,6 +357,15 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   (aria-label + title). `<x-badge>` = outlined pill with a dot. Warning color: `text-warning` / `bg-warning-bg`.
   Public site v4: white sticky top bar (logo, section links, language), light hero band (or cover photo), white
   cards; `--brand-primary` is only an accent (lines, progress, Donate buttons with `--brand-on-primary` text).
+- **Soft look + dark mode** (`ui/dashboard-soft`, dashboards + admin only; public site/auth unchanged): cards
+  `rounded-2xl border border-border/60 bg-card shadow-soft` (`--shadow-soft` token), soft filled `<x-badge>`, `rounded-xl`
+  buttons/inputs, pill search, active menu item = tinted pill + bar on the inner edge. `<x-stat-card label value icon note>`
+  (inside a `<dl>`, only dt/dd children) with `<x-sparkline values type="area|bars" max label>` (own SVG, mirrored in RTL);
+  per-day counts via `DonationStats::countsPerDay($query, $column, $days)`. Dark mode = `[data-theme='dark']` overrides
+  the same token vars in app.css (`dark:` variant available); set only by the dashboard/admin layouts through
+  `partials/theme-script` from the `amanah-theme` cookie on `SESSION_DOMAIN` (shared by admin + every subdomain),
+  toggled by `<x-theme-toggle>` / `resources/js/theme.js`. **Use tokens only** (no `text-white`/`bg-white` on dark
+  surfaces) so new views work in both themes.
 - **Forms & tables (Filament look, no Filament package):** dashboard forms use `<x-form.section heading description>`
   (heading beside a card on wide screens), `<x-form.input>` (prefix / suffix / prefix-icon), `<x-form.textarea>`,
   `<x-form.select>`, `<x-form.file>` (drop area + preview), `<x-form.toggle>` (role="switch"), `<x-form.actions>`

@@ -12,23 +12,23 @@
     <x-slot:actions>
         {{-- Same filters as the list; a plain link so the browser downloads the file. --}}
         <a href="{{ route('admin.charities.export', array_filter(['search' => trim($search), 'status' => $status])) }}"
-            class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
+            class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
             <x-icon name="arrow-down-tray" class="size-5" />{{ __('Export CSV') }}
         </a>
     </x-slot:actions>
 </x-page-header>
 
-<section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="{{ __('Charities') }}">
+<section class="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Charities') }}">
     <div class="flex flex-wrap items-center gap-4 p-4">
         <div class="flex w-full flex-wrap gap-2">
             <div class="relative min-w-0 flex-1 sm:max-w-sm">
                 <label for="charity-search" class="sr-only">{{ __('Search charities') }}</label>
                 <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <input id="charity-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Name, subdomain or member email…') }}" autocomplete="off"
-                    class="block min-h-11 w-full rounded-lg border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
+                    class="block min-h-11 w-full rounded-xl border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
             </div>
             <label for="charity-status" class="sr-only">{{ __('Status') }}</label>
-            <select id="charity-status" wire:model.live="status" class="block min-h-11 rounded-lg border border-border bg-card pe-8 text-sm text-foreground focus:border-input">
+            <select id="charity-status" wire:model.live="status" class="block min-h-11 rounded-xl border border-border bg-card pe-8 text-sm text-foreground focus:border-input">
                 <option value="">{{ __('All statuses') }}</option>
                 @foreach (TenantStatus::cases() as $case)
                     <option value="{{ $case->value }}">{{ $case->label() }}</option>
@@ -68,9 +68,9 @@
                             <td class="{{ $td }} sm:ps-6">
                                 <div class="flex items-center gap-3">
                                     @if ($charity->logoUrl())
-                                        <img src="{{ $charity->logoUrl() }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5">
+                                        <img src="{{ $charity->logoUrl() }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-xl border border-border bg-white object-contain p-0.5">
                                     @else
-                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($charity->name, 0, 1) }}</span>
+                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($charity->name, 0, 1) }}</span>
                                     @endif
                                     <div class="min-w-0">
                                         <a href="{{ route('admin.charities.show', $charity) }}" class="font-medium text-foreground underline-offset-2 hover:underline">{{ $charity->name }}</a>

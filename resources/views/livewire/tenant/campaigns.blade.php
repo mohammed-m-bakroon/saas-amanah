@@ -8,14 +8,14 @@
     $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
     $td = 'px-4 py-3 text-sm';
     // Icon-only row actions: the aria-label is the name, the title shows it on hover.
-    $iconAction = 'inline-flex size-11 items-center justify-center rounded-lg transition-colors duration-150';
+    $iconAction = 'inline-flex size-11 items-center justify-center rounded-xl transition-colors duration-150';
 @endphp
 
 <div class="space-y-4">
     <x-page-header :title="__('Campaigns')" :description="__('Plan and follow your fundraising campaigns.')" class="!mb-2">
         @if ($canManage)
             <x-slot:actions>
-                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                     <x-icon name="plus" class="size-5" />
                     {{ __('New campaign') }}
                 </a>
@@ -25,24 +25,24 @@
 
     <div aria-live="polite">
         @if ($status)
-            <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+            <p class="flex items-center gap-2 rounded-2xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
                 <x-icon name="check-circle" class="size-5" />{{ $status }}
             </p>
         @endif
         @if ($error)
-            <p class="flex items-center gap-2 rounded-xl bg-card p-3 text-sm font-medium text-destructive ring-1 ring-destructive/30" role="alert">
+            <p class="flex items-center gap-2 rounded-2xl bg-card p-3 text-sm font-medium text-destructive ring-1 ring-destructive/30" role="alert">
                 <x-icon name="warning" class="size-5" />{{ $error }}
             </p>
         @endif
     </div>
 
-    <section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="{{ __('Campaigns') }}">
+    <section class="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Campaigns') }}">
         <div class="flex flex-wrap items-center gap-3 p-4">
             <div class="relative min-w-0 flex-1 sm:max-w-sm">
                 <label for="campaign-search" class="sr-only">{{ __('Search campaigns') }}</label>
                 <x-icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <input id="campaign-search" type="search" wire:model.live.debounce.400ms="search" placeholder="{{ __('Search campaigns…') }}" autocomplete="off"
-                    class="block min-h-11 w-full rounded-lg border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
+                    class="block min-h-11 w-full rounded-xl border border-border bg-card pe-3 ps-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-input">
             </div>
         </div>
 
@@ -88,9 +88,9 @@
                                 <td class="{{ $td }} sm:ps-6">
                                     <div class="flex items-center gap-3">
                                         @if ($campaign->imageUrl())
-                                            <img src="{{ $campaign->imageUrl() }}" alt="" width="56" height="40" loading="lazy" class="h-10 w-14 shrink-0 rounded-lg bg-muted object-cover">
+                                            <img src="{{ $campaign->imageUrl() }}" alt="" width="56" height="40" loading="lazy" class="h-10 w-14 shrink-0 rounded-xl bg-muted object-cover">
                                         @else
-                                            <span class="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-canvas text-muted-foreground" aria-hidden="true"><x-icon name="photo" /></span>
+                                            <span class="flex h-10 w-14 shrink-0 items-center justify-center rounded-xl bg-canvas text-muted-foreground" aria-hidden="true"><x-icon name="photo" /></span>
                                         @endif
                                         <p class="min-w-0 max-w-xs truncate font-medium text-foreground">{{ $campaign->title }}</p>
                                     </div>

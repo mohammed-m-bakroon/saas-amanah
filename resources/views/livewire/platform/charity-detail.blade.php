@@ -8,7 +8,7 @@
     $locale = app()->getLocale();
     $plan = app(\App\Domain\Tenancy\TenantManager::class)->runAs($tenant, fn () => $tenant->currentPlan());
     $subscription = $details['subscription'];
-    $card = 'rounded-xl border border-border bg-card shadow-sm';
+    $card = 'rounded-2xl border border-border/60 bg-card shadow-soft';
     $row = 'flex justify-between gap-4 py-2 text-sm';
     $canSuspend = in_array($tenant->status, [TenantStatus::Active, TenantStatus::ReadOnly], true);
     $canExtendTrial = \App\Domain\Platform\Actions\ExtendTrial::canExtend($tenant, app(\App\Domain\Tenancy\TenantManager::class));
@@ -18,7 +18,7 @@
     <x-page-header :title="$tenant->name" :breadcrumbs="[route('admin.charities') => __('Charities'), $tenant->name]" class="!mb-0" />
 
     {{-- Who this charity is, and the way into its dashboard (read-only). --}}
-    <section class="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card p-5 shadow-sm" aria-label="{{ __('Charity') }}">
+    <section class="flex flex-wrap items-center gap-4 rounded-2xl border border-border/60 bg-card p-5 shadow-soft" aria-label="{{ __('Charity') }}">
         @if ($tenant->logoUrl())
             <img src="{{ $tenant->logoUrl() }}" alt="" width="56" height="56" class="size-14 shrink-0 rounded-xl border border-border bg-white object-contain p-1">
         @else
@@ -32,13 +32,13 @@
             <a href="{{ $tenant->url() }}" dir="ltr" class="text-sm text-muted-foreground underline-offset-2 hover:underline">{{ $tenant->subdomain }}.{{ config('tenancy.central_domain') }}</a>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ $tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
+            <a href="{{ $tenant->url() }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
                 <x-icon name="external" class="size-5 rtl:-scale-x-100" />{{ __('Public site') }}
             </a>
             @if ($tenant->status !== TenantStatus::Suspended)
                 <form method="POST" action="{{ route('admin.charities.inspect', $tenant) }}">
                     @csrf
-                    <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                    <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                         <x-icon name="eye" class="size-5" />{{ __('Open dashboard (read-only)') }}
                     </button>
                 </form>
@@ -48,7 +48,7 @@
 
     <div aria-live="polite">
         @if ($status)
-            <p class="flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+            <p class="flex items-center gap-2 rounded-2xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
                 <x-icon name="check-circle" class="size-5" />{{ $status }}
             </p>
         @endif
@@ -167,7 +167,7 @@
                     @foreach (\App\Domain\Platform\Actions\ExtendTrial::DAYS as $days)
                         <button type="button" wire:click="extendTrial({{ $days }})" wire:loading.attr="disabled"
                             wire:confirm="{{ __('Add :days days to the free trial of :charity?', ['days' => $days, 'charity' => $tenant->name]) }}"
-                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted disabled:opacity-60">
+                            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted disabled:opacity-60">
                             <x-icon name="plus" class="size-4" />{{ trans_choice(':count day|:count days', $days) }}
                         </button>
                     @endforeach
@@ -191,7 +191,7 @@
                     <x-form.textarea id="reason" wire:model="reason" :label="__('Reason (sent to the Owners)')" rows="4" required maxlength="{{ \App\Livewire\Platform\CharityDetail::REASON_MAX }}" />
                     <button type="submit" wire:loading.attr="disabled"
                         wire:confirm="{{ __('Suspend :charity now?', ['charity' => $tenant->name]) }}"
-                        class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-destructive/90 disabled:opacity-60">
+                        class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-destructive/90 disabled:opacity-60">
                         <x-icon name="warning" class="size-5" />{{ __('Suspend charity') }}
                     </button>
                 </form>

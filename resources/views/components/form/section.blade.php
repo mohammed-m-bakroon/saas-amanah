@@ -17,7 +17,7 @@
     </div>
 
     <div {{ $attributes->class([
-        'space-y-6 rounded-xl border border-border bg-card p-6 shadow-sm',
+        'space-y-6 rounded-2xl border border-border/60 bg-card p-6 shadow-soft',
         'lg:col-span-2' => $aside,
     ]) }}>
         {{ $slot }}

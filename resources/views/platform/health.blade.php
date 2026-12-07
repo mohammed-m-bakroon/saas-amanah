@@ -10,22 +10,22 @@
 <x-layouts.admin :title="__('System health')">
     <x-page-header :title="__('System health')" :description="__('The background work behind donations, receipts and billing.')">
         <x-slot:actions>
-            <a href="{{ route('horizon.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
+            <a href="{{ route('horizon.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
                 <x-icon name="external" class="size-5" />{{ __('Queue dashboard') }}
             </a>
-            <a href="{{ route('admin.health') }}" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
+            <a href="{{ route('admin.health') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted">
                 <x-icon name="arrow-path" class="size-5" />{{ __('Check again') }}
             </a>
         </x-slot:actions>
     </x-page-header>
 
     @if (session('status'))
-        <p class="mb-4 flex items-center gap-2 rounded-xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
+        <p class="mb-4 flex items-center gap-2 rounded-2xl bg-success-bg p-3 text-sm font-medium text-success ring-1 ring-success/20" role="status">
             <x-icon name="check-circle" class="size-5" />{{ session('status') }}
         </p>
     @endif
     @if (session('error'))
-        <p class="mb-4 flex items-center gap-2 rounded-xl bg-destructive/5 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
+        <p class="mb-4 flex items-center gap-2 rounded-2xl bg-destructive/5 p-3 text-sm font-medium text-destructive ring-1 ring-destructive/20" role="alert">
             <x-icon name="warning" class="size-5" />{{ session('error') }}
         </p>
     @endif
@@ -42,7 +42,7 @@
                         <p class="font-medium text-foreground">{{ $check['label'] }}</p>
                         <p class="text-sm text-muted-foreground">{{ $check['value'] }}</p>
                         @if ($check['help'])
-                            <p class="mt-2 rounded-lg bg-muted/60 px-3 py-2 text-sm text-foreground">{{ $check['help'] }}</p>
+                            <p class="mt-2 rounded-xl bg-muted/60 px-3 py-2 text-sm text-foreground">{{ $check['help'] }}</p>
                         @endif
                     </div>
                     <x-health-status :status="$check['status']" />

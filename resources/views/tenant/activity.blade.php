@@ -1,5 +1,5 @@
 @php
-    $pageLink = 'inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted';
+    $pageLink = 'inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted';
 @endphp
 <x-layouts.dashboard :title="__('Activity')">
     <x-page-header :title="__('Activity')" :description="__('Who changed what in your charity, newest first.')" />
