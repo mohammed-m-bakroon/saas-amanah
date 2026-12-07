@@ -173,6 +173,28 @@
                 <div class="mt-4 max-w-prose whitespace-pre-line text-lg leading-8 text-foreground">{{ $campaign->description }}</div>
             </article>
 
+            @if ($updates->isNotEmpty())
+                {{-- News from the charity, newest first, as a timeline (dates in order are the structure here). --}}
+                <section aria-labelledby="updates-heading" class="rounded-3xl border border-border/60 bg-card p-6 shadow-soft sm:p-8">
+                    <h2 id="updates-heading" class="text-xl font-bold text-foreground">{{ __('Updates') }}</h2>
+                    <ol class="mt-6 space-y-8 border-s-2 border-[color-mix(in_oklab,var(--brand-primary)_35%,var(--color-border))] ps-6">
+                        @foreach ($updates as $update)
+                            <li class="relative">
+                                <span class="absolute -start-[1.95rem] top-1.5 size-3.5 rounded-full border-2 border-card bg-[var(--brand-primary)]" aria-hidden="true"></span>
+                                <article aria-labelledby="update-{{ $update->id }}">
+                                    <p class="text-sm text-muted-foreground"><time datetime="{{ $update->created_at->toDateString() }}">{{ $update->created_at->translatedFormat('j F Y') }}</time></p>
+                                    <h3 id="update-{{ $update->id }}" class="mt-1 text-lg font-bold leading-snug text-foreground">{{ $update->text('title') }}</h3>
+                                    <p class="mt-2 max-w-prose whitespace-pre-line text-foreground">{{ $update->text('body') }}</p>
+                                    @if ($update->imageUrl())
+                                        <img src="{{ $update->imageUrl() }}" alt="" width="1280" height="720" loading="lazy" class="mt-4 aspect-video w-full rounded-2xl bg-muted object-cover">
+                                    @endif
+                                </article>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            @endif
+
             <section aria-labelledby="donors-heading" class="rounded-3xl border border-border/60 bg-card p-6 shadow-soft sm:p-8">
                 <h2 id="donors-heading" class="text-xl font-bold text-foreground">{{ __('Recent donors') }}</h2>
                 @if ($recentDonations->isEmpty())

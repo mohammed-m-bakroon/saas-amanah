@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Campaigns\Models\CampaignUpdate;
 use App\Domain\Donations\Contracts\PaymentGateway;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
 use App\Domain\Donations\Models\Donation;
@@ -27,6 +28,9 @@ class DonationController
     /** Latest gifts listed on the campaign page (by their public name, FR-18). */
     private const RECENT_DONORS = 8;
 
+    /** Latest campaign updates on the campaign page. */
+    private const UPDATES_SHOWN = 20;
+
     public function __construct(private readonly TenantManager $tenants) {}
 
     /**
@@ -43,6 +47,11 @@ class DonationController
             'campaign' => $campaign,
             'canDonate' => $tenant->acceptsDonations() && $campaign->isOpenForDonations(),
             'presets' => array_map('intval', (array) config('donations.preset_amounts')),
+            'updates' => CampaignUpdate::query()
+                ->where('campaign_id', $campaign->id)
+                ->latest()->latest('id')
+                ->limit(self::UPDATES_SHOWN)
+                ->get(),
             'recentDonations' => Donation::query()
                 ->where('campaign_id', $campaign->id)
                 ->latest('paid_at')->latest('id')
