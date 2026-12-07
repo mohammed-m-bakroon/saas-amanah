@@ -14,10 +14,13 @@ use Illuminate\Support\Facades\Storage;
  */
 final class SiteContent
 {
-    /** Sections a charity can show, hide and reorder. The hero is always first. */
-    public const SECTIONS = ['about', 'impact', 'campaigns', 'contact'];
+    /** Sections a charity can show, hide and reorder, in their default order. The hero is always first. */
+    public const SECTIONS = ['trust', 'campaigns', 'about', 'impact', 'faq', 'contact'];
 
     public const MAX_STATS = 3;
+
+    /** The charity's own questions; Amanah's standard ones about giving are always added after them. */
+    public const MAX_FAQ = 8;
 
     public const COVER_DISK = 'public';
 
@@ -129,6 +132,50 @@ final class SiteContent
         return $stats;
     }
 
+    /**
+     * The charity's questions as stored, cleaned (for the settings form).
+     *
+     * @return list<array{question: array<string, string>, answer: array<string, string>}>
+     */
+    public function rawFaq(): array
+    {
+        $items = [];
+        foreach (array_slice((array) ($this->data['faq'] ?? []), 0, self::MAX_FAQ) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $items[] = [
+                'question' => self::cleanTranslations(is_array($item['question'] ?? null) ? $item['question'] : []),
+                'answer' => self::cleanTranslations(is_array($item['answer'] ?? null) ? $item['answer'] : []),
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * The charity's questions that have a question and an answer, in the current language (or the other
+     * one when this one is empty).
+     *
+     * @return list<array{question: string, answer: string}>
+     */
+    public function faq(?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+        $pick = fn (array $values): string => $values[$locale] !== '' ? $values[$locale] : (string) collect($values)->first(fn (string $v): bool => $v !== '', '');
+
+        $items = [];
+        foreach ($this->rawFaq() as $item) {
+            $question = $pick($item['question']);
+            $answer = $pick($item['answer']);
+            if ($question !== '' && $answer !== '') {
+                $items[] = ['question' => $question, 'answer' => $answer];
+            }
+        }
+
+        return $items;
+    }
+
     public function phone(): ?string
     {
         return self::cleanString($this->data['phone'] ?? '') ?: null;
@@ -184,8 +231,17 @@ final class SiteContent
     }
 
     /**
-     * Every section exactly once, in the charity's order; sections it never
-     * placed are appended, visible.
+     * The charity's registration / licence number, shown as a trust sign (optional).
+     */
+    public function registrationNumber(): ?string
+    {
+        return self::cleanString($this->data['registration_number'] ?? '') ?: null;
+    }
+
+    /**
+     * Every section exactly once, in the charity's order. A section it never placed (e.g. one added
+     * to Amanah later) goes where it sits in the default order — right after the section that
+     * precedes it there — and is visible.
      *
      * @return list<array{key: string, visible: bool}>
      */
@@ -198,11 +254,19 @@ final class SiteContent
                 $sections[$key] = ['key' => $key, 'visible' => (bool) ($section['visible'] ?? true)];
             }
         }
-        foreach (self::SECTIONS as $key) {
-            $sections[$key] ??= ['key' => $key, 'visible' => true];
+
+        $ordered = array_values($sections);
+        foreach (self::SECTIONS as $index => $key) {
+            if (isset($sections[$key])) {
+                continue;
+            }
+            $found = $index > 0 ? array_search(self::SECTIONS[$index - 1], array_column($ordered, 'key'), true) : false;
+            $position = $index === 0 ? 0 : ($found === false ? count($ordered) : $found + 1);
+            array_splice($ordered, $position, 0, [['key' => $key, 'visible' => true]]);
+            $sections[$key] = true;
         }
 
-        return array_values($sections);
+        return $ordered;
     }
 
     /**

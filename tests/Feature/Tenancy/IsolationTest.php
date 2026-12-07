@@ -11,6 +11,7 @@ use App\Domain\Accounts\Enums\TenantRole;
 use App\Domain\Accounts\Models\Invitation;
 use App\Domain\Billing\Models\Subscription;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Campaigns\Models\CampaignUpdate;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donors\Models\Donor;
@@ -37,6 +38,10 @@ dataset('tenantModels', [
     'Campaign' => [
         Campaign::class,
         fn (): Model => Campaign::factory()->create(),
+    ],
+    'CampaignUpdate' => [
+        CampaignUpdate::class,
+        fn (): Model => CampaignUpdate::factory()->create(),
     ],
     'Subscription' => [
         Subscription::class,

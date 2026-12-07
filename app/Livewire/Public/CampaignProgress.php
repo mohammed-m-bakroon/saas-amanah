@@ -3,6 +3,7 @@
 namespace App\Livewire\Public;
 
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Donations\Models\Donation;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -25,6 +26,7 @@ class CampaignProgress extends Component
     {
         return view('livewire.public.campaign-progress', [
             'campaign' => Campaign::query()->findOrFail($this->campaignId),
+            'gifts' => Donation::query()->where('campaign_id', $this->campaignId)->count(),
         ]);
     }
 }

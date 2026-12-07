@@ -13,6 +13,8 @@ enum ActivityAction: string
     case CampaignCompleted = 'campaign.completed';
     case CampaignArchived = 'campaign.archived';
     case CampaignDeleted = 'campaign.deleted';
+    case CampaignUpdatePosted = 'campaign_update.posted';
+    case CampaignUpdateDeleted = 'campaign_update.deleted';
     case MemberInvited = 'member.invited';
     case MemberJoined = 'member.joined';
     case MemberRemoved = 'member.removed';
@@ -44,6 +46,8 @@ enum ActivityAction: string
             self::CampaignCompleted => __(':user marked the campaign “:title” as completed.', $replace),
             self::CampaignArchived => __(':user archived the campaign “:title”.', $replace),
             self::CampaignDeleted => __(':user deleted the draft “:title”.', $replace),
+            self::CampaignUpdatePosted => __(':user posted an update on the campaign “:title”.', $replace),
+            self::CampaignUpdateDeleted => __(':user deleted an update from the campaign “:title”.', $replace),
             self::MemberInvited => __(':user invited :email as :role.', $replace),
             self::MemberJoined => __(':user joined the team as :role.', $replace),
             self::MemberRemoved => __(':user removed :email from the team.', $replace),
@@ -58,6 +62,7 @@ enum ActivityAction: string
         return match ($this) {
             self::CampaignCreated, self::CampaignUpdated, self::CampaignPublished,
             self::CampaignCompleted, self::CampaignArchived, self::CampaignDeleted => 'megaphone',
+            self::CampaignUpdatePosted, self::CampaignUpdateDeleted => 'newspaper',
             self::MemberInvited, self::MemberJoined, self::MemberRemoved => 'users',
             self::SiteUpdated => 'globe',
             self::BrandingUpdated => 'swatch',

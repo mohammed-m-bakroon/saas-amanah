@@ -4,7 +4,7 @@
         $address = $site->text('address');
         $item = 'flex min-h-11 items-center gap-3 text-lg text-foreground';
     @endphp
-    <section aria-labelledby="contact-heading" class="scroll-mt-24 rounded-xl border border-border bg-card p-6 shadow-sm sm:p-10">
+    <section aria-labelledby="contact-heading" class="scroll-mt-24 rounded-3xl border border-border/60 bg-card p-6 shadow-soft sm:p-10">
         <h2 id="contact-heading" class="text-2xl font-bold text-foreground sm:text-3xl">{{ __('Contact us') }}</h2>
 
         <ul class="mt-6 grid gap-x-10 gap-y-3 md:grid-cols-2">

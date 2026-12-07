@@ -4,6 +4,7 @@ namespace App\Livewire\Tenant;
 
 use App\Domain\Reporting\ActivityLog;
 use App\Domain\Reporting\Enums\ActivityAction;
+use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\SiteContent;
 use App\Domain\Tenancy\TenantManager;
@@ -48,6 +49,11 @@ class SiteSettings extends Component
     /** @var list<array{value: string, label: array<string, string>}> */
     public array $stats = [];
 
+    public string $registrationNumber = '';
+
+    /** @var list<array{question: array<string, string>, answer: array<string, string>}> */
+    public array $faq = [];
+
     public string $phone = '';
 
     public string $email = '';
@@ -78,6 +84,8 @@ class SiteSettings extends Component
         $blankLabel = array_fill_keys(array_keys(Locale::supported()), '');
         $this->stats = array_pad($site->rawStats(), SiteContent::MAX_STATS, ['value' => '', 'label' => $blankLabel]);
 
+        $this->registrationNumber = $site->registrationNumber() ?? '';
+        $this->faq = $site->rawFaq();
         $this->phone = $site->phone() ?? '';
         $this->email = $site->email() ?? '';
         $this->whatsapp = $site->whatsapp() !== null ? '+'.$site->whatsapp() : '';
@@ -89,6 +97,28 @@ class SiteSettings extends Component
     public function tenant(): Tenant
     {
         return app(TenantManager::class)->current() ?? abort(404);
+    }
+
+    /**
+     * Adds an empty question row (stores nothing until Save).
+     */
+    #[AllowedWhenReadOnly]
+    public function addQuestion(): void
+    {
+        if (count($this->faq) < SiteContent::MAX_FAQ) {
+            $blank = array_fill_keys(array_keys(Locale::supported()), '');
+            $this->faq[] = ['question' => $blank, 'answer' => $blank];
+        }
+    }
+
+    #[AllowedWhenReadOnly]
+    public function removeQuestion(int $index): void
+    {
+        unset($this->faq[$index]);
+        $this->faq = array_values($this->faq);
+
+        // Row numbers shifted, so old errors would point at the wrong rows.
+        $this->resetErrorBag();
     }
 
     public function moveUp(int $index): void
@@ -128,6 +158,12 @@ class SiteSettings extends Component
             'intro' => $this->intro,
             'about' => $this->about,
             'stats' => $this->stats,
+            'registration_number' => $this->registrationNumber,
+            // Rows left completely empty are dropped.
+            'faq' => array_values(array_filter(
+                $this->faq,
+                fn (array $item): bool => implode('', $item['question']).implode('', $item['answer']) !== '',
+            )),
             'phone' => $this->phone,
             'email' => $this->email,
             'whatsapp' => preg_replace('/\D/', '', $this->whatsapp),
@@ -170,6 +206,7 @@ class SiteSettings extends Component
             'cover' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
             'stats' => ['array', 'max:'.SiteContent::MAX_STATS],
             'stats.*.value' => ['nullable', 'string', 'max:12'],
+            'registrationNumber' => ['nullable', 'string', 'max:60'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()\-]{6,30}$/'],
             'email' => ['nullable', 'email', 'max:120'],
             'whatsapp' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()\-]{6,30}$/'],
@@ -182,6 +219,15 @@ class SiteSettings extends Component
             foreach ($this->pairedLocales() as $locale => $others) {
                 $rules["$field.$locale"] = ['nullable', 'string', 'max:'.$max, 'required_with:'.$this->prefixed("$field.", $others)];
             }
+        }
+
+        // FAQ: a question needs its answer (and the other way round), in both languages once one is written.
+        $rules['faq'] = ['array', 'max:'.SiteContent::MAX_FAQ];
+        foreach ($this->pairedLocales() as $locale => $others) {
+            $rules["faq.*.question.$locale"] = ['nullable', 'string', 'max:200',
+                'required_with:faq.*.answer.'.$locale.','.$this->prefixed('faq.*.question.', $others)];
+            $rules["faq.*.answer.$locale"] = ['nullable', 'string', 'max:1500',
+                'required_with:faq.*.question.'.$locale.','.$this->prefixed('faq.*.answer.', $others)];
         }
 
         foreach ($this->pairedLocales() as $locale => $others) {
@@ -206,6 +252,7 @@ class SiteSettings extends Component
             'whatsapp.regex' => __('Use digits only, for example +966 50 123 4567.'),
             // Specific keys first: Laravel uses the first message whose key matches.
             'stats.*.value.required_with' => __('Add the number for this label.'),
+            'faq.*.required_with' => __('Fill in the question and the answer in both languages, or leave the row empty.'),
             '*.required_with' => __('Fill in the :attribute too, or leave both languages empty.'),
         ];
     }
@@ -215,7 +262,7 @@ class SiteSettings extends Component
      */
     public function validationAttributes(): array
     {
-        $labels = ['cover' => 'Cover photo', 'phone' => 'Phone', 'email' => 'Email', 'whatsapp' => 'WhatsApp'];
+        $labels = ['cover' => 'Cover photo', 'registrationNumber' => 'Registration or licence number', 'phone' => 'Phone', 'email' => 'Email', 'whatsapp' => 'WhatsApp'];
         $attributes = FieldNames::for($labels);
 
         foreach (Locale::supported() as $locale => $nativeName) {
@@ -223,6 +270,8 @@ class SiteSettings extends Component
                 $attributes["$field.$locale"] = mb_strtolower(__($label))." ($nativeName)";
             }
             $attributes["stats.*.label.$locale"] = mb_strtolower(__('Label'))." ($nativeName)";
+            $attributes["faq.*.question.$locale"] = mb_strtolower(__('Question'))." ($nativeName)";
+            $attributes["faq.*.answer.$locale"] = mb_strtolower(__('Answer'))." ($nativeName)";
         }
         $attributes['stats.*.value'] = mb_strtolower(__('Number'));
 
@@ -237,6 +286,8 @@ class SiteSettings extends Component
     public function sectionLabel(string $key): string
     {
         return match ($key) {
+            'trust' => __('Trust & totals'),
+            'faq' => __('Questions'),
             'about' => __('About'),
             'impact' => __('Impact numbers'),
             'campaigns' => __('Campaigns'),
@@ -274,10 +325,15 @@ class SiteSettings extends Component
         foreach (['headline', 'intro', 'about', 'address', 'social'] as $field) {
             $this->{$field} = array_map(fn (mixed $value): string => trim((string) $value), $this->{$field});
         }
+        foreach ($this->faq as $index => $item) {
+            $this->faq[$index]['question'] = array_map(fn (mixed $value): string => trim((string) $value), $item['question']);
+            $this->faq[$index]['answer'] = array_map(fn (mixed $value): string => trim((string) $value), $item['answer']);
+        }
         foreach ($this->stats as $index => $stat) {
             $this->stats[$index]['value'] = trim((string) $stat['value']);
             $this->stats[$index]['label'] = array_map(fn (mixed $value): string => trim((string) $value), $stat['label']);
         }
+        $this->registrationNumber = trim($this->registrationNumber);
         $this->phone = trim($this->phone);
         $this->email = trim($this->email);
         $this->whatsapp = trim($this->whatsapp);

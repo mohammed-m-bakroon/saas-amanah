@@ -1,19 +1,21 @@
 <?php
 
-use App\Domain\Campaigns\Models\Campaign;
-use App\Domain\Tenancy\TenantManager;
 use App\Http\Controllers\Tenant\ActivityController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DonationController;
 use App\Http\Controllers\Tenant\ExportController;
+use App\Http\Controllers\Tenant\HomeController;
 use App\Http\Controllers\Tenant\InvitationController;
+use App\Http\Controllers\Tenant\LegalPageController;
 use App\Http\Controllers\Tenant\ReceiptController;
 use App\Http\Controllers\Tenant\RecurringDonationController;
+use App\Http\Controllers\Tenant\SitemapController;
 use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
 use App\Livewire\Tenant\Billing;
 use App\Livewire\Tenant\CampaignForm;
 use App\Livewire\Tenant\Campaigns;
+use App\Livewire\Tenant\CampaignUpdates;
 use App\Livewire\Tenant\Donors;
 use App\Livewire\Tenant\OnboardingWizard;
 use App\Livewire\Tenant\Payments;
@@ -26,16 +28,11 @@ use Illuminate\Support\Facades\Route;
 | ResolveTenant, so a tenant is always bound.
 */
 
-// Public charity site: published campaigns only (FR-13). Drafts never show.
-Route::get('/', function (TenantManager $tenants) {
-    $tenant = $tenants->current() ?? abort(404);
-
-    return view('tenant.home', [
-        'tenant' => $tenant,
-        'site' => $tenant->site(),
-        'campaigns' => Campaign::query()->published()->latest()->get(),
-    ]);
-})->name('tenant.home');
+// Public charity site: open campaigns are published ones only (FR-13). Drafts never show.
+Route::get('/', HomeController::class)->name('tenant.home');
+Route::get('/sitemap.xml', SitemapController::class)->name('tenant.sitemap');
+Route::get('/privacy', [LegalPageController::class, 'privacy'])->name('tenant.privacy');
+Route::get('/terms', [LegalPageController::class, 'terms'])->name('tenant.terms');
 
 // FR-14 → FR-16: public donation page of a published campaign (guests). Paying happens in Stripe Checkout.
 // NFR-04: the routes that call Stripe or send files are rate limited per visitor.
@@ -71,6 +68,7 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
         Route::get('/campaigns', Campaigns::class)->name('tenant.campaigns');
         Route::get('/campaigns/create', CampaignForm::class)->name('tenant.campaigns.create');
         Route::get('/campaigns/{campaign}/edit', CampaignForm::class)->name('tenant.campaigns.edit');
+        Route::get('/campaigns/{campaign}/updates', CampaignUpdates::class)->name('tenant.campaigns.updates');
 
         // FR-20/21: donors and the donations export. Every member, checked in the component / controller.
         Route::get('/donors', Donors::class)->name('tenant.donors');

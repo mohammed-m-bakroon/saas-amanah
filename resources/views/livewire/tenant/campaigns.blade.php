@@ -116,6 +116,10 @@
                                                 <a href="{{ route('tenant.campaigns.edit', $campaign) }}" class="{{ $iconAction }} text-info hover:bg-info/10"
                                                     aria-label="{{ __('Edit') }}" title="{{ __('Edit') }}"><x-icon name="pencil" class="size-4" /></a>
                                             @endif
+                                            @if ($campaign->isPublic())
+                                                <a href="{{ route('tenant.campaigns.updates', $campaign) }}" class="{{ $iconAction }} text-foreground hover:bg-muted"
+                                                    aria-label="{{ __('Post updates') }}" title="{{ __('Post updates') }}"><x-icon name="newspaper" class="size-4" /></a>
+                                            @endif
                                             @switch($campaign->status)
                                                 @case(CampaignStatus::Draft)
                                                     <button type="button" wire:click="publish({{ $campaign->id }})"

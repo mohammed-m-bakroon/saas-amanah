@@ -12,7 +12,7 @@
 
     @if ($showCampaignsLink)
         <a href="#campaigns" @class([
-            'mt-8 inline-flex min-h-12 items-center gap-2 rounded-lg px-6 py-3 font-semibold transition-opacity duration-150 hover:opacity-90',
+            'mt-8 inline-flex min-h-12 items-center gap-2 rounded-2xl px-6 py-3 font-semibold transition-opacity duration-150 hover:opacity-90',
             'bg-white text-foreground focus-visible:outline-white' => $onDark,
             'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]' => ! $onDark,
         ])>{{ __('See our campaigns') }}<x-icon name="chevron-down" class="size-5" /></a>

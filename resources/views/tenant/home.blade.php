@@ -10,10 +10,11 @@
     $nav = array_filter([
         '#campaigns' => $showCampaignsLink ? __('Campaigns') : null,
         '#about-heading' => in_array('about', $sections, true) && $site->text('about') !== '' ? __('About') : null,
+        '#faq' => in_array('faq', $sections, true) ? __('Questions') : null,
         '#contact-heading' => in_array('contact', $sections, true) && $site->hasContact() ? __('Contact') : null,
     ]);
 @endphp
-<x-layouts.public :description="$intro !== '' ? $intro : ($headline !== '' ? $headline : $campaignCount)" :nav="$nav">
+<x-layouts.public :description="$intro !== '' ? $intro : ($headline !== '' ? $headline : $campaignCount)" :nav="$nav" :image="$cover" :schema="$schema">
     <x-slot:hero>
         @if ($cover)
             {{-- Photo-led hero: a dark gradient keeps white text readable on any photo. --}}
