@@ -80,6 +80,11 @@
  */
 
 @layer base {
+    /* Alpine: hide x-cloak elements until Alpine has started. */
+    [x-cloak] {
+        display: none !important;
+    }
+
     /* One visible focus style for every control (keyboard users). */
     :focus-visible {
         outline: 3px solid var(--color-ring);

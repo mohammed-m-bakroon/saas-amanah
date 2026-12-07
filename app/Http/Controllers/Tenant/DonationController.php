@@ -6,6 +6,7 @@ use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Contracts\PaymentGateway;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
+use App\Domain\Donations\Models\Donation;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Http\Requests\StartDonationRequest;
@@ -23,11 +24,18 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class DonationController
 {
+    /** Latest gifts listed on the campaign page (by their public name, FR-18). */
+    private const RECENT_DONORS = 8;
+
     public function __construct(private readonly TenantManager $tenants) {}
 
+    /**
+     * The campaign page: story, live progress, recent donors, sharing and the donation form. Completed
+     * campaigns stay visible (without the form) so donors can see what was achieved.
+     */
     public function show(Campaign $campaign): View
     {
-        $this->ensurePublished($campaign);
+        abort_unless($campaign->isPublic(), 404);
         $tenant = $this->tenant();
 
         return view('tenant.donate', [
@@ -35,6 +43,11 @@ class DonationController
             'campaign' => $campaign,
             'canDonate' => $tenant->acceptsDonations() && $campaign->isOpenForDonations(),
             'presets' => array_map('intval', (array) config('donations.preset_amounts')),
+            'recentDonations' => Donation::query()
+                ->where('campaign_id', $campaign->id)
+                ->latest('paid_at')->latest('id')
+                ->limit(self::RECENT_DONORS)
+                ->get(['id', 'amount', 'currency', 'donor_name', 'is_anonymous', 'paid_at']),
         ]);
     }
 

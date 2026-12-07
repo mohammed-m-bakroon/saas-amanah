@@ -124,6 +124,26 @@ class Campaign extends Model
         return $this->status === CampaignStatus::Published && ! ($this->ends_at?->isPast() ?? false);
     }
 
+    /**
+     * Shown on the public site: published campaigns, and completed ones (so donors can see what was achieved).
+     */
+    public function isPublic(): bool
+    {
+        return in_array($this->status, [CampaignStatus::Published, CampaignStatus::Completed], true);
+    }
+
+    /**
+     * Whole days left until `ends_at` (0 on the last day), or null when the campaign has no end date or has ended.
+     */
+    public function daysLeft(): ?int
+    {
+        if ($this->ends_at === null || $this->ends_at->isPast()) {
+            return null;
+        }
+
+        return (int) now()->startOfDay()->diffInDays($this->ends_at->copy()->startOfDay());
+    }
+
     public function imageUrl(): ?string
     {
         return $this->image_path === null ? null : Storage::disk(self::IMAGE_DISK)->url($this->image_path);
