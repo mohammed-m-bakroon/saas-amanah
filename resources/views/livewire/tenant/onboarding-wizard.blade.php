@@ -1,7 +1,6 @@
 @php
     $labels = [
         'logo' => __('Logo'),
-        'colors' => __('Colors'),
         'currency' => __('Currency'),
         'locale' => __('Language'),
     ];
@@ -14,12 +13,12 @@
     <h1 class="text-xl font-bold text-foreground sm:text-2xl">{{ __('Set up your charity') }}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{{ __('Step :current of :total', ['current' => $step, 'total' => count($labels)]) }}</p>
 
-    {{-- The step bar shows the charity's own color (decorative: the text carries the meaning). --}}
-    <ol class="mt-4 grid grid-cols-4 gap-2 text-center text-xs font-medium">
+    {{-- The step bar (decorative: the text carries the meaning). --}}
+    <ol class="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-medium">
         @foreach (\App\Livewire\Tenant\OnboardingWizard::STEPS as $index => $key)
             <li @class([
                 'border-b-4 pb-1',
-                'border-[var(--brand-primary)] text-foreground' => $index + 1 <= $step,
+                'border-primary text-foreground' => $index + 1 <= $step,
                 'border-border text-muted-foreground' => $index + 1 > $step,
             ]) @if ($index + 1 === $step) aria-current="step" @endif>
                 {{ $labels[$key] }}
@@ -57,37 +56,6 @@
                     <button type="button" wire:click="removeLogo" class="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-destructive underline underline-offset-2">{{ __('Remove logo') }}</button>
                 @endif
             </div>
-        @elseif ($current === 'colors')
-            <div class="grid gap-5 sm:grid-cols-2">
-                @foreach (['primary_color' => __('Main color'), 'secondary_color' => __('Accent color')] as $field => $label)
-                    <div>
-                        <label for="{{ $field }}" class="block text-sm font-medium text-foreground">
-                            {{ $label }} <span class="text-destructive" aria-hidden="true">*</span>
-                        </label>
-                        <div class="mt-1 flex items-center gap-2" dir="ltr">
-                            <input type="color" wire:model.live="{{ $field }}" aria-label="{{ $label }}" class="h-11 w-12 shrink-0 cursor-pointer rounded-md border border-input bg-card p-1">
-                            <input id="{{ $field }}" type="text" wire:model.live.debounce.400ms="{{ $field }}" maxlength="7" placeholder="#000000"
-                                @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
-                                @class([
-                                    'block min-h-11 w-full rounded-xl border bg-card px-3 py-2 font-mono text-base text-foreground',
-                                    'border-destructive' => $errors->has($field),
-                                    'border-input' => ! $errors->has($field),
-                                ])>
-                        </div>
-                        @error($field) <p id="{{ $field }}-error" class="mt-1 text-sm text-destructive">{{ $message }}</p> @enderror
-                    </div>
-                @endforeach
-            </div>
-
-            @if (preg_match(\App\Domain\Tenancy\Models\Tenant::HEX_COLOR, $primary_color) && preg_match(\App\Domain\Tenancy\Models\Tenant::HEX_COLOR, $secondary_color))
-                <div class="rounded-xl bg-canvas p-4">
-                    <p class="text-sm text-muted-foreground">{{ __('Preview') }}</p>
-                    <div class="mt-2 flex items-center gap-3">
-                        <span class="rounded-md px-4 py-2 font-semibold text-white" style="background-color: {{ $primary_color }}">{{ __('Donate now') }}</span>
-                        <span class="h-3 flex-1 rounded-full" style="background-color: {{ $secondary_color }}"></span>
-                    </div>
-                </div>
-            @endif
         @elseif ($current === 'currency')
             <div>
                 <label for="currency" class="block text-sm font-medium text-foreground">{{ __('Currency') }}</label>

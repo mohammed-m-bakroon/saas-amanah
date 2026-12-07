@@ -15,7 +15,7 @@
     <p class="mt-1 text-muted-foreground">{{ __('raised of :goal', ['goal' => Money::format($campaign->goal_amount, $campaign->currency)]) }}</p>
 
     <div class="mt-5">
-        <x-progress-bar class="h-3.5" fill="bg-[var(--brand-primary)]" :value="$percent" :label="__('Donations raised')" />
+        <x-progress-bar class="h-3.5" fill="bg-site" :value="$percent" :label="__('Donations raised')" />
     </div>
 
     <dl class="mt-5 grid grid-cols-3 gap-2 text-center">

@@ -27,11 +27,11 @@
                 </div>
             </section>
         @else
-            {{-- No photo: a calm light band with the charity's color as a thin accent line. --}}
-            <section class="border-b border-border bg-card">
-                <div class="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:pb-20 sm:pt-16">
-                    <span class="mb-6 block h-1.5 w-16 rounded-full bg-[var(--brand-primary)]" aria-hidden="true"></span>
-                    @include('tenant.site.hero-text', ['onDark' => false])
+            {{-- No photo: the deep green band with the faint star lattice and a gold rule. --}}
+            <section class="site-pattern bg-site-deep text-white">
+                <div class="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-20">
+                    <span class="mb-6 block h-1.5 w-16 rounded-full bg-gold" aria-hidden="true"></span>
+                    @include('tenant.site.hero-text', ['onDark' => true])
                 </div>
             </section>
         @endif

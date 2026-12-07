@@ -38,11 +38,10 @@ it('saves to the right charity from a Livewire request', function () {
     $step2 = livewireResult(livewireUpdate('http://sawt.amanah.test', $snapshot, 'next')->assertOk());
 
     livewireUpdate('http://sawt.amanah.test', $step2['snapshot'], 'next', [
-        'primary_color' => '#123abc',
-        'secondary_color' => '#fedcba',
+        'currency' => 'KWD',
     ])->assertOk();
 
-    expect($this->tenant->fresh()->primaryColor())->toBe('#123abc');
+    expect($this->tenant->fresh()->currency())->toBe('KWD');
 });
 
 it('leaves no tenant bound after a Livewire request', function () {
@@ -72,7 +71,7 @@ it('refuses to replay a charity\'s component on another charity\'s subdomain', f
 
     livewireUpdate('http://fajr.amanah.test', $snapshot, 'next')->assertNotFound();
 
-    expect($this->tenant->fresh()->settings)->not->toHaveKey('primary_color');
+    expect($this->tenant->fresh()->settings)->toBe($this->tenant->settings);
 });
 
 it('re-checks membership on every Livewire request', function () {

@@ -5,8 +5,8 @@
 @endphp
 {{--
     Public site of a charity (donors, no login), soft look: the same clean structure for every charity — a
-    white top bar, the page on a light grey canvas with white rounded cards, a footer. The charity's own color
-    is an accent only (buttons, progress, tints); text on it uses --brand-on-primary, computed for contrast.
+    white top bar, the page on a light green-grey canvas with white rounded cards, a footer. Every charity gets the
+    same colors (site-* tokens: green for structure, gold for Donate); the charity brings its logo, photos and words.
     Pages may pass a `hero` slot (under the top bar), `nav` = [#anchor => label] for the top bar's section
     links, a `bottomBar` slot (fixed to the bottom on phones), and for link previews / Google an `image`
     (absolute URL; the charity logo by default), a `type` (Open Graph) and a JSON-LD `schema` array.
@@ -26,7 +26,7 @@
         ],
     ])
 </head>
-<body class="flex min-h-screen flex-col bg-canvas text-base leading-relaxed text-foreground antialiased">
+<body class="flex min-h-screen flex-col bg-site-canvas text-base leading-relaxed text-foreground antialiased">
     <a href="#main" class="sr-only rounded-md bg-card px-4 py-2 font-semibold text-foreground focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50">
         {{ __('Skip to content') }}
     </a>
@@ -37,7 +37,7 @@
                 @if ($currentTenant->logoUrl())
                     <img src="{{ $currentTenant->logoUrl() }}" alt="" width="40" height="40" class="size-10 shrink-0 rounded-xl border border-border/60 bg-white object-contain p-0.5">
                 @else
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)] font-bold text-[var(--brand-on-primary)]" aria-hidden="true">{{ mb_substr($currentTenant->name, 0, 1) }}</span>
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-site font-bold text-on-site" aria-hidden="true">{{ mb_substr($currentTenant->name, 0, 1) }}</span>
                 @endif
                 <span class="truncate text-lg">{{ $currentTenant->name }}</span>
             </a>
@@ -81,7 +81,7 @@
     <footer class="border-t border-border/60 bg-card">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8">
             <div class="flex items-center gap-3">
-                <span class="h-8 w-1 rounded-full bg-[var(--brand-primary)]" aria-hidden="true"></span>
+                <span class="h-8 w-1 rounded-full bg-gold" aria-hidden="true"></span>
                 <div>
                     <p class="font-semibold text-foreground">{{ $currentTenant->name }}</p>
                     <p class="text-sm text-muted-foreground">{{ __('Donations for :charity are run on :platform.', ['charity' => $currentTenant->name, 'platform' => config('app.name')]) }}</p>

@@ -127,7 +127,7 @@ class LoadTestSeed extends Command
             'name' => sprintf('Load test %02d', $number),
             'subdomain' => sprintf('%s%02d', self::SUBDOMAIN_PREFIX, $number),
             'status' => TenantStatus::Active,
-            'settings' => ['locale' => 'ar', 'currency' => 'SAR', 'primary_color' => '#0f766e'],
+            'settings' => ['locale' => 'ar', 'currency' => 'SAR'],
             'onboarded_at' => now(),
             'trial_ends_at' => now()->addDays(14),
         ]);

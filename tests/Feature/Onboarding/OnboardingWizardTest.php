@@ -97,18 +97,15 @@ describe('access', function () {
 });
 
 describe('steps', function () {
-    it('walks through all four steps and saves everything', function () {
+    it('walks through all three steps and saves everything', function () {
         [$tenant, $owner] = charityWith();
 
         wizardFor($tenant, $owner)
             ->assertSet('step', 1)
             ->set('logo', UploadedFile::fake()->image('logo.png', 200, 200))
             ->call('next')->assertHasNoErrors()->assertSet('step', 2)
-            ->set('primary_color', '#123ABC')
-            ->set('secondary_color', '#fedcba')
-            ->call('next')->assertHasNoErrors()->assertSet('step', 3)
             ->set('currency', 'KWD')
-            ->call('next')->assertHasNoErrors()->assertSet('step', 4)
+            ->call('next')->assertHasNoErrors()->assertSet('step', 3)
             ->set('locale', 'ar')
             ->call('next')->assertHasNoErrors()
             ->assertRedirect('http://sawt.amanah.test/dashboard');
@@ -116,8 +113,6 @@ describe('steps', function () {
         $tenant->refresh();
 
         expect($tenant->isOnboarded())->toBeTrue()
-            ->and($tenant->primaryColor())->toBe('#123abc')
-            ->and($tenant->secondaryColor())->toBe('#fedcba')
             ->and($tenant->currency())->toBe('KWD')
             ->and($tenant->locale())->toBe('ar')
             ->and($tenant->logoPath())->toStartWith('tenants/'.$tenant->id.'/');
@@ -127,11 +122,9 @@ describe('steps', function () {
 
     it('starts from the charity\'s current settings', function () {
         [$tenant, $owner] = charityWith();
-        $tenant->mergeSettings(['primary_color' => '#111111', 'currency' => 'SAR', 'locale' => 'ar']);
+        $tenant->mergeSettings(['currency' => 'SAR', 'locale' => 'ar']);
 
         wizardFor($tenant, $owner)
-            ->assertSet('primary_color', '#111111')
-            ->assertSet('secondary_color', Tenant::DEFAULT_SECONDARY_COLOR)
             ->assertSet('currency', 'SAR')
             ->assertSet('locale', 'ar');
     });
@@ -249,37 +242,11 @@ describe('logo', function () {
 });
 
 describe('validation', function () {
-    it('accepts only #rrggbb colors', function (string $color) {
-        [$tenant, $owner] = charityWith();
-
-        wizardFor($tenant, $owner)
-            ->set('logo', fakeLogo())->call('next')
-            ->set('primary_color', $color)
-            ->call('next')
-            ->assertHasErrors('primary_color')
-            ->assertSet('step', 2)
-            ->assertSee('Use a color code like #047857.');
-
-        expect($tenant->fresh()->settings)->not->toHaveKey('primary_color');
-    })->with(['red', '#12345', '#12345g', '#1234567', 'url(x)', '#fff;}body{display:none']);
-
-    it('requires both colors, and shows the error while typing', function () {
-        [$tenant, $owner] = charityWith();
-
-        wizardFor($tenant, $owner)
-            ->set('logo', fakeLogo())->call('next')
-            ->set('secondary_color', '')
-            ->assertHasErrors(['secondary_color' => 'required'])
-            ->assertSee('The accent color field is required.')
-            ->call('next')
-            ->assertSet('step', 2);
-    });
-
     it('accepts only supported currencies', function () {
         [$tenant, $owner] = charityWith();
 
         wizardFor($tenant, $owner)
-            ->set('logo', fakeLogo())->call('next')->call('next')
+            ->set('logo', fakeLogo())->call('next')
             ->set('currency', 'XYZ')
             ->call('next')
             ->assertHasErrors('currency');
@@ -289,7 +256,7 @@ describe('validation', function () {
         [$tenant, $owner] = charityWith();
 
         wizardFor($tenant, $owner)
-            ->set('logo', fakeLogo())->call('next')->call('next')->call('next')
+            ->set('logo', fakeLogo())->call('next')->call('next')
             ->set('locale', 'fr')
             ->call('next')
             ->assertHasErrors('locale');
@@ -299,33 +266,10 @@ describe('validation', function () {
 });
 
 describe('branding', function () {
-    it('shows the charity\'s colors and logo on its site', function () {
-        $tenant = Tenant::factory()->create(['subdomain' => 'sawt', 'settings' => [
-            'primary_color' => '#123abc',
-            'secondary_color' => '#fedcba',
-            'logo_path' => 'tenants/1/logo.png',
-        ]]);
+    it('shows the charity\'s logo on its site', function () {
+        $tenant = Tenant::factory()->create(['subdomain' => 'sawt', 'settings' => ['logo_path' => 'tenants/1/logo.png']]);
 
-        $this->get('http://sawt.amanah.test/')
-            ->assertSee('--brand-primary: #123abc', false)
-            ->assertSee('--brand-secondary: #fedcba', false)
-            ->assertSee($tenant->logoUrl(), false);
-    });
-
-    it('falls back to the default colors when a stored value is unsafe', function () {
-        Tenant::factory()->create(['subdomain' => 'sawt', 'settings' => [
-            'primary_color' => 'red;}</style><script>alert(1)</script>',
-        ]]);
-
-        $this->get('http://sawt.amanah.test/')
-            ->assertSee('--brand-primary: '.Tenant::DEFAULT_PRIMARY_COLOR, false)
-            ->assertDontSee('<script>alert(1)</script>', false);
-    });
-
-    it('uses Amanah\'s own colors, not a charity default, on the platform domain', function () {
-        $this->get('http://amanah.test/login')
-            ->assertSee('--brand-primary: var(--color-primary)', false)
-            ->assertDontSee(Tenant::DEFAULT_PRIMARY_COLOR, false);
+        $this->get('http://sawt.amanah.test/')->assertSee($tenant->logoUrl(), false);
     });
 
     it('falls back to the default currency when none is set', function () {

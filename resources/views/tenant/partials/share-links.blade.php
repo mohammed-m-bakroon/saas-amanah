@@ -8,7 +8,7 @@
         'X' => 'https://x.com/intent/post?text='.rawurlencode($text).'&url='.rawurlencode($url),
         'Facebook' => 'https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($url),
     ];
-    $pill = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-[var(--brand-primary)] hover:bg-muted';
+    $pill = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-site hover:bg-muted';
 @endphp
 <div x-data="{ copied: false }" class="flex flex-wrap items-center gap-2">
     <span class="me-1 flex items-center gap-2 text-sm font-medium text-muted-foreground">

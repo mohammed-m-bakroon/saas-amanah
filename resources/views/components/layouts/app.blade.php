@@ -56,7 +56,7 @@
                                             @if ($currentTenant?->is($charity)) aria-current="page" @endif
                                             @class([
                                                 'block px-4 py-3 hover:bg-muted',
-                                                'font-semibold text-[var(--brand-primary)]' => $currentTenant?->is($charity),
+                                                'font-semibold text-primary' => $currentTenant?->is($charity),
                                             ])>{{ $charity->name }}</a>
                                     </li>
                                 @endforeach

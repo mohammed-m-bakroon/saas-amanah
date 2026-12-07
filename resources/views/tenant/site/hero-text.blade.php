@@ -1,4 +1,4 @@
-{{-- Hero copy. $onDark: on the cover photo (white text) vs. on the light band (normal text). --}}
+{{-- Hero copy. $onDark: on the cover photo or the green band (white text) vs. on a light background. --}}
 <div class="max-w-3xl">
     <h1 @class([
         'text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight',
@@ -12,9 +12,8 @@
 
     @if ($showCampaignsLink)
         <a href="#campaigns" @class([
-            'mt-8 inline-flex min-h-12 items-center gap-2 rounded-2xl px-6 py-3 font-semibold transition-opacity duration-150 hover:opacity-90',
-            'bg-white text-foreground focus-visible:outline-white' => $onDark,
-            'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]' => ! $onDark,
+            'mt-8 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gold px-6 py-3 font-semibold text-on-gold shadow-sm transition-colors duration-150 hover:bg-gold-hover',
+            'focus-visible:outline-white' => $onDark,
         ])>{{ __('See our campaigns') }}<x-icon name="chevron-down" class="size-5" /></a>
     @endif
 </div>

@@ -47,16 +47,6 @@ class Tenant extends Model
     /** @use HasFactory<TenantFactory> */
     use HasFactory;
 
-    /** Brand colors are stored as #rrggbb only: they are printed into a <style> tag. */
-    public const HEX_COLOR = '/^#[0-9a-fA-F]{6}$/';
-
-    public const DEFAULT_PRIMARY_COLOR = '#047857';
-
-    public const DEFAULT_SECONDARY_COLOR = '#f59e0b';
-
-    /** Dark text used on light brand colors (the Amanah foreground token). */
-    public const DARK_TEXT_COLOR = '#0f172a';
-
     /** Where uploaded logos go, on the `public` disk. */
     public const LOGO_DISK = 'public';
 
@@ -180,30 +170,6 @@ class Tenant extends Model
             : (string) config('tenancy.default_currency');
     }
 
-    public function primaryColor(): string
-    {
-        return $this->colorSetting('primary_color', self::DEFAULT_PRIMARY_COLOR);
-    }
-
-    public function secondaryColor(): string
-    {
-        return $this->colorSetting('secondary_color', self::DEFAULT_SECONDARY_COLOR);
-    }
-
-    /**
-     * Text color for anything placed on the brand primary color: dark slate or white,
-     * whichever contrasts more (WCAG relative luminance). A charity can pick any color,
-     * so this is never hard-coded to white.
-     */
-    public function brandTextColor(): string
-    {
-        $luminance = self::luminance($this->primaryColor());
-        $onWhite = 1.05 / ($luminance + 0.05);
-        $onDark = ($luminance + 0.05) / (self::luminance(self::DARK_TEXT_COLOR) + 0.05);
-
-        return $onDark > $onWhite ? self::DARK_TEXT_COLOR : '#ffffff';
-    }
-
     /**
      * Public site content (cover, texts, impact numbers, contact, section order).
      */
@@ -231,29 +197,5 @@ class Tenant extends Model
         $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'http';
 
         return $scheme.'://'.$this->subdomain.'.'.config('tenancy.central_domain').'/'.ltrim($path, '/');
-    }
-
-    /**
-     * WCAG 2 relative luminance of a #rrggbb color.
-     */
-    private static function luminance(string $hex): float
-    {
-        $channels = array_map(function (string $pair): float {
-            $value = hexdec($pair) / 255;
-
-            return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
-        }, str_split(substr($hex, 1), 2));
-
-        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
-    }
-
-    /**
-     * Never trust the stored value blindly: anything that is not #rrggbb falls back.
-     */
-    private function colorSetting(string $key, string $default): string
-    {
-        $color = $this->settings[$key] ?? null;
-
-        return is_string($color) && preg_match(self::HEX_COLOR, $color) === 1 ? strtolower($color) : $default;
     }
 }

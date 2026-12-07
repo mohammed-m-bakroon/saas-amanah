@@ -4,7 +4,7 @@
 
     $locale = app()->getLocale();
     $registration = $site->registrationNumber();
-    $tint = 'bg-[color-mix(in_oklab,var(--brand-primary)_10%,var(--color-card))]';
+    $tint = 'bg-site-soft';
     $steps = [
         ['title' => __('Choose a campaign'), 'text' => __('Read what each campaign is for and how close it is to its goal.')],
         ['title' => __('Give securely'), 'text' => __('Pay by card on Stripe, once or every month. Your card details never reach :charity.', ['charity' => $tenant->name])],
