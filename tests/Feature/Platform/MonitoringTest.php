@@ -13,6 +13,7 @@ use App\Domain\Platform\SystemHealth;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -143,6 +144,27 @@ describe('database backup', function () {
     it('is a daily task that System health watches', function () {
         expect(SystemHealth::tasks())->toHaveKey('backup:database')
             ->and(BackupDatabase::KEEP_DAYS)->toBe(7);
+    });
+
+    it('is judged on System health by the newest backup file, so a backup run by hand counts', function () {
+        $check = fn (): array => collect(SystemHealth::checks())->firstWhere('key', 'task:backup:database');
+        $disk = Storage::disk('backups');
+
+        expect($check())->status->toBe(SystemHealth::WARNING)->value->toBe('No backup yet');
+
+        $disk->put('database/amanah-old.sql.gz', 'old dump');
+        touch($disk->path('database/amanah-old.sql.gz'), now()->subDays(2)->timestamp);
+        expect($check())->status->toBe(SystemHealth::WARNING)->value->toStartWith('Late · last backup');
+
+        $disk->put('database/amanah-new.sql.gz', str_repeat('x', 2048));
+        expect($check())->status->toBe(SystemHealth::OK)->value->toContain('2.0 KB')->help->toBeNull();
+
+        // A scheduled run that fails after the newest file is still a problem.
+        $this->travel(1)->minute();
+        $task = app(Schedule::class)->command('backup:database');
+        $task->exitCode = 1;
+        SystemHealth::recordTask($task);
+        expect($check())->status->toBe(SystemHealth::PROBLEM);
     });
 });
 

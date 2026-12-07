@@ -709,5 +709,10 @@
     "Sentry could not be reached. Check the token, the organization and the project.": "تعذّر الوصول إلى Sentry. تحقّق من الرمز والمؤسسة والمشروع.",
     "{1} :count time|[2,*] :count times": "{1} مرة واحدة|{2} مرتان|[3,10] :count مرات|[11,*] :count مرة",
     "last :when": "آخرها :when",
-    "No unresolved errors in the last 14 days.": "لا أخطاء غير محلولة في آخر 14 يومًا."
+    "No unresolved errors in the last 14 days.": "لا أخطاء غير محلولة في آخر 14 يومًا.",
+    "No backup yet": "لا توجد نسخة احتياطية بعد",
+    "Late · last backup :when": "متأخرة · آخر نسخة :when",
+    "Last backup :when · :size": "آخر نسخة :when · :size",
+    "The backup storage cannot be read. Check BACKUP_DISK.": "تعذّرت قراءة مكان حفظ النسخ الاحتياطية. تحقّق من BACKUP_DISK.",
+    "Run one now with `sail artisan backup:database`. Every night the scheduler runs it (locally `sail artisan schedule:work`; in production a cron).": "شغّل نسخة الآن بالأمر `sail artisan backup:database`. كل ليلة يشغّلها المجدول (محليًا `sail artisan schedule:work`؛ وفي الإنتاج مهمة cron)."
 }

@@ -85,7 +85,8 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   `backups` = storage/app/backups; use an S3-type disk in production) → files older than 7 days deleted. MySQL/MariaDB only.
   Restore tested with the 500k data (~2 min). **Check free disk space before big restores/seeds.**
 - `SystemHealth`: "Queue workers (Horizon)" check (redis queue only: not reachable / not running = problem, paused = warning)
-  and the backup task.
+  and the backup row, judged by the **newest `.sql.gz` on the backup disk** (so a hand-run backup counts; none = warning,
+  older than 26 h = warning, a scheduled run that failed after it = problem), not by the scheduler report alone.
 - `/admin/health` = one monitoring page (the user's choice): checks + **Background jobs** card (`Platform\QueueOverview`, read
   from Horizon's Redis repositories: per minute, last hour, waiting, failed 7 days, latest failed with **Retry** → `POST
   admin.health.retry` → `Actions\RetryFailedJob` (Horizon's retry + removes the `failed_jobs` row, logged `JobRetried`, limiter

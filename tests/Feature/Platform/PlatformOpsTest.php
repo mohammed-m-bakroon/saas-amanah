@@ -20,10 +20,12 @@ use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
     Notification::fake();
+    Storage::fake('backups');
     $this->admin = User::factory()->create(['name' => 'Ada Admin', 'locale' => 'en']);
     $this->admin->forceFill(['is_super_admin' => true])->save();
 
@@ -55,6 +57,7 @@ describe('system health', function () {
         finishTask('reporting:refresh-summaries --days=2');
         finishTask('exports:prune');
         finishTask('backup:database');
+        Storage::disk('backups')->put('database/amanah-today.sql.gz', 'dump');
 
         expect(SystemHealth::overall(SystemHealth::checks()))->toBe(SystemHealth::OK);
     });

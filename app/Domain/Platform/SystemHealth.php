@@ -2,12 +2,15 @@
 
 namespace App\Domain\Platform;
 
+use App\Console\Commands\BackupDatabase;
 use App\Domain\Donations\Models\WebhookEvent;
 use Illuminate\Console\Scheduling\Event as ScheduledTask;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Number;
 use Laravel\Horizon\Contracts\MasterSupervisorRepository;
 use Throwable;
 
@@ -213,6 +216,13 @@ final class SystemHealth
         foreach (self::tasks() as $name => $label) {
             /** @var array{at?: string, ok?: bool}|null $run */
             $run = Cache::get(self::cacheKey($name));
+
+            if ($name === 'backup:database') {
+                $checks[] = self::backup($label, $run);
+
+                continue;
+            }
+
             $at = isset($run['at']) ? Carbon::parse($run['at']) : null;
 
             [$status, $value] = match (true) {
@@ -232,5 +242,55 @@ final class SystemHealth
         }
 
         return $checks;
+    }
+
+    /**
+     * The backup is judged by the newest file on the backup disk, so a backup run by hand counts
+     * too; a scheduled run that failed after that file was written is still a problem.
+     *
+     * @param  array{at?: string, ok?: bool}|null  $run  the scheduler's last report
+     * @return array{key: string, label: string, status: string, value: string, help: string|null}
+     */
+    private static function backup(string $label, ?array $run): array
+    {
+        $newest = null;
+        $size = 0;
+
+        try {
+            $disk = Storage::disk((string) config('filesystems.backup_disk'));
+            foreach ($disk->files(BackupDatabase::FOLDER) as $file) {
+                if (! str_ends_with($file, '.sql.gz')) {
+                    continue;
+                }
+
+                $modified = $disk->lastModified($file);
+                if ($newest === null || $modified > $newest) {
+                    [$newest, $size] = [$modified, $disk->size($file)];
+                }
+            }
+        } catch (Throwable $e) {
+            report($e);
+
+            return ['key' => 'task:backup:database', 'label' => $label, 'status' => self::PROBLEM,
+                'value' => __('Not reachable'), 'help' => __('The backup storage cannot be read. Check BACKUP_DISK.')];
+        }
+
+        $at = $newest !== null ? Carbon::createFromTimestamp($newest) : null;
+        $failedAt = ($run['ok'] ?? true) === false && isset($run['at']) ? Carbon::parse($run['at']) : null;
+
+        [$status, $value] = match (true) {
+            $failedAt !== null && ($at === null || $failedAt->gt($at)) => [self::PROBLEM, __('Failed :when', ['when' => $failedAt->diffForHumans()])],
+            $at === null => [self::WARNING, __('No backup yet')],
+            $at->lt(now()->subHours(self::TASK_LATE_HOURS)) => [self::WARNING, __('Late · last backup :when', ['when' => $at->diffForHumans()])],
+            default => [self::OK, __('Last backup :when · :size', ['when' => $at->diffForHumans(), 'size' => Number::fileSize($size, precision: 1)])],
+        };
+
+        return [
+            'key' => 'task:backup:database',
+            'label' => $label,
+            'status' => $status,
+            'value' => $value,
+            'help' => $status === self::OK ? null : __('Run one now with `sail artisan backup:database`. Every night the scheduler runs it (locally `sail artisan schedule:work`; in production a cron).'),
+        ];
     }
 }
