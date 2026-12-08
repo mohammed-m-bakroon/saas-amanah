@@ -14,6 +14,8 @@
     $role = TenantRole::tryFrom((string) $user->getRoleNames()->first());
     // FR-24: a Super Admin looking at this charity from /admin (read-only).
     $inspecting = app(\App\Domain\Platform\Inspection::class)->active();
+    // The public demo charity: everyone may look, nobody can change anything.
+    $demo = $currentTenant->isDemo() && ! $inspecting;
     $myCharities = $user->tenants()->orderBy('name')->get();
     $canSeeCampaigns = $user->can('viewCampaigns', $currentTenant);
     $initials = collect(preg_split('/\s+/u', trim($user->name)) ?: [])->filter()->take(2)
@@ -54,9 +56,11 @@
     data-error-messages="{{ json_encode([
         403 => __('You do not have permission to do that.'),
         404 => __('This page is no longer available. Please refresh it.'),
-        423 => $inspecting
-            ? __('You are viewing this charity as a platform admin, so nothing can be changed.')
-            : __('Your charity is read-only, so changes are paused. The Owner can reactivate it from Billing.'),
+        423 => match (true) {
+            $inspecting => __('You are viewing this charity as a platform admin, so nothing can be changed.'),
+            $demo => __('This is a demo charity: you can look around, but changes are turned off.'),
+            default => __('Your charity is read-only, so changes are paused. The Owner can reactivate it from Billing.'),
+        },
         429 => __('Too many requests. Please wait a moment and try again.'),
         'default' => __('Something went wrong. Please try again.'),
         'close' => __('Close'),
@@ -147,6 +151,17 @@
                         <x-icon name="logout" class="size-4 rtl:-scale-x-100" />{{ __('Back to admin') }}
                     </button>
                 </form>
+            </div>
+        @elseif ($demo)
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-primary px-4 py-2.5 text-sm text-on-primary sm:px-6 lg:px-8" role="status">
+                <x-icon name="info" class="size-5 shrink-0" />
+                <p class="min-w-0 flex-1">
+                    <span class="font-semibold">{{ __('You are exploring a demo charity.') }}</span>
+                    <span class="opacity-90">{{ __('Open any page you like: changes are turned off, so nothing is saved.') }}</span>
+                </p>
+                <a href="{{ route('register') }}" class="inline-flex min-h-10 items-center gap-2 rounded-full bg-on-primary/15 px-4 font-semibold text-on-primary transition-colors duration-150 hover:bg-on-primary/25">
+                    {{ __('Register your charity') }}
+                </a>
             </div>
         @endif
         <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/60 bg-card/90 px-4 backdrop-blur sm:px-6 lg:px-8">

@@ -10,6 +10,7 @@ use App\Domain\Tenancy\TenantManager;
 use App\Models\User;
 use App\Support\Locale;
 use Database\Factories\TenantFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -105,6 +106,32 @@ class Tenant extends Model
     public function isReadOnly(): bool
     {
         return $this->status === TenantStatus::ReadOnly;
+    }
+
+    /**
+     * The public demo charity (`demo:seed`): visitors may look at everything and change nothing.
+     */
+    public function isDemo(): bool
+    {
+        return $this->subdomain === config('tenancy.demo_subdomain');
+    }
+
+    /**
+     * Real charities only: the platform numbers leave the demo charity out.
+     *
+     * @param  Builder<Tenant>  $query
+     */
+    public function scopeWithoutDemo(Builder $query): void
+    {
+        $query->where('subdomain', '!=', config('tenancy.demo_subdomain'));
+    }
+
+    /**
+     * The demo charity shows the donation form like a real one; sending it is refused.
+     */
+    public function showsDonationForm(): bool
+    {
+        return $this->acceptsDonations() || $this->isDemo();
     }
 
     /**

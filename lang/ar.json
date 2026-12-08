@@ -838,5 +838,17 @@
     ":percent funded": "تحقق :percent",
     "Newest campaign": "أحدث حملة",
     "See all campaigns": "كل الحملات",
-    "Recent gifts": "أحدث التبرعات"
+    "Recent gifts": "أحدث التبرعات",
+    "This is a demo charity, so no real donations are taken.": "هذه جمعية تجريبية، لذلك لا تُستقبل تبرعات حقيقية.",
+    "This is a demo charity: you can look around, but changes are turned off.": "هذه جمعية تجريبية: يمكنك التجول فيها، لكن التعديلات متوقفة.",
+    "You are exploring a demo charity.": "أنت تستكشف جمعية تجريبية.",
+    "Open any page you like: changes are turned off, so nothing is saved.": "افتح أي صفحة تريدها: التعديلات متوقفة، فلن يُحفظ شيء.",
+    "Just looking?": "تريد الاطلاع فقط؟",
+    "Open the dashboard of a demo charity, no account needed. You can look at every page; nothing can be changed.": "افتح لوحة تحكم جمعية تجريبية دون حساب. يمكنك رؤية كل الصفحات، ولا يمكن تغيير أي شيء.",
+    "Try the demo": "جرّب النسخة التجريبية",
+    "Want to see it first?": "تريد أن تراه أولاً؟",
+    "Visit a demo charity site": "زر موقع جمعية تجريبية",
+    "Try its dashboard": "جرّب لوحة تحكمها",
+    "Demo": "تجريبية",
+    "Demo charity rebuild": "إعادة بناء الجمعية التجريبية"
 }

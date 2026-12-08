@@ -27,7 +27,7 @@ class OverviewController
 
         return view('platform.overview', [
             'metrics' => PlatformMetrics::compute($prices),
-            'newest' => Tenant::query()->latest()->latest('id')->limit(self::NEWEST_CHARITIES)->get(),
+            'newest' => Tenant::query()->withoutDemo()->latest()->latest('id')->limit(self::NEWEST_CHARITIES)->get(),
             'signups' => $this->signupsPerDay(PlatformMetrics::RECENT_DAYS),
             'trialsEnding' => PlatformMetrics::trialsEndingSoon(),
             'conversion' => PlatformMetrics::conversion(),
@@ -47,7 +47,7 @@ class OverviewController
     private function signupsPerDay(int $days): array
     {
         $since = now()->utc()->startOfDay()->subDays($days - 1);
-        $counts = Tenant::query()->where('created_at', '>=', $since)->pluck('created_at')
+        $counts = Tenant::query()->withoutDemo()->where('created_at', '>=', $since)->pluck('created_at')
             ->countBy(fn (mixed $createdAt): string => Carbon::parse($createdAt)->utc()->toDateString());
 
         $series = [];

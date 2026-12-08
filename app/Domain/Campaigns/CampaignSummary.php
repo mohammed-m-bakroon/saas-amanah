@@ -32,7 +32,7 @@ final class CampaignSummary
                 $daysLeft === 0 => __('Last day to give'),
                 default => trans_choice('{1} :count day left|[2,*] :count days left', $daysLeft, ['count' => (string) Number::format($daysLeft, locale: $locale)]),
             },
-            'action' => $tenant->acceptsDonations() ? __('Donate') : __('View campaign'),
+            'action' => $tenant->showsDonationForm() ? __('Donate') : __('View campaign'),
         ];
     }
 }

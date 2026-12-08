@@ -50,6 +50,7 @@ final class SystemHealth
             'reporting:refresh-summaries' => __('Dashboard donation summaries'),
             'exports:prune' => __('Deleting expired donation exports'),
             'backup:database' => __('Database backup'),
+            'demo:seed' => __('Demo charity rebuild'),
         ];
     }
 

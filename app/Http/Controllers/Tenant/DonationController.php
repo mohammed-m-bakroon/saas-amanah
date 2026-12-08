@@ -45,7 +45,7 @@ class DonationController
         return view('tenant.donate', [
             'tenant' => $tenant,
             'campaign' => $campaign,
-            'canDonate' => $tenant->acceptsDonations() && $campaign->isOpenForDonations(),
+            'canDonate' => $tenant->showsDonationForm() && $campaign->isOpenForDonations(),
             'presets' => array_map('intval', (array) config('donations.preset_amounts')),
             'updates' => CampaignUpdate::query()
                 ->where('campaign_id', $campaign->id)
@@ -64,6 +64,10 @@ class DonationController
     {
         $this->ensurePublished($campaign);
         $tenant = $this->tenant();
+
+        if ($tenant->isDemo()) {
+            return $this->backWithError($campaign, __('This is a demo charity, so no real donations are taken.'));
+        }
 
         if (! $tenant->acceptsDonations() || ! $campaign->isOpenForDonations()) {
             return $this->backWithError($campaign, __('This campaign is not taking donations right now.'));
