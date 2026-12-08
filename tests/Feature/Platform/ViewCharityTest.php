@@ -103,3 +103,11 @@ it('offers the button on the charity page', function () {
         ->assertSee('Open dashboard (read-only)')
         ->assertSee('action="http://amanah.test/admin/charities/'.$this->tenant->id.'/view"', false);
 });
+
+it('opens the read-only view on the Activity page from "See the full log"', function () {
+    $this->actingAs($this->admin)
+        ->post('http://amanah.test/admin/charities/'.$this->tenant->id.'/view', ['to' => 'activity'])
+        ->assertRedirect('http://sawt.amanah.test/activity');
+
+    $this->get('http://sawt.amanah.test/activity')->assertOk()->assertSee('Viewing Sawt as a platform admin.');
+});

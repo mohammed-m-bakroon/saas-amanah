@@ -850,5 +850,10 @@
     "Visit a demo charity site": "زر موقع جمعية تجريبية",
     "Try its dashboard": "جرّب لوحة تحكمها",
     "Demo": "تجريبية",
-    "Demo charity rebuild": "إعادة بناء الجمعية التجريبية"
+    "Demo charity rebuild": "إعادة بناء الجمعية التجريبية",
+    "Numbers": "الأرقام",
+    "Recent charity activity": "آخر نشاط الجمعية",
+    "What the charity's team changed, newest first.": "ما غيّره فريق الجمعية، الأحدث أولاً.",
+    "See the full log": "السجل الكامل",
+    "The charity's team has not changed anything yet.": "لم يغيّر فريق الجمعية أي شيء بعد."
 }

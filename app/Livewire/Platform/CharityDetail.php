@@ -9,6 +9,7 @@ use App\Domain\Platform\Actions\ReactivateCharity;
 use App\Domain\Platform\Actions\ResendVerification;
 use App\Domain\Platform\Actions\SuspendCharity;
 use App\Domain\Platform\Models\AdminAction;
+use App\Domain\Reporting\Models\Activity;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
@@ -27,6 +28,7 @@ use Livewire\Component;
  *
  * @property-read Tenant $tenant
  * @property-read Collection<int, AdminAction> $history
+ * @property-read Collection<int, Activity> $activity
  */
 #[Layout('components.layouts.admin')]
 class CharityDetail extends Component
@@ -34,6 +36,8 @@ class CharityDetail extends Component
     public const REASON_MAX = 500;
 
     public const HISTORY_LIMIT = 10;
+
+    public const ACTIVITY_LIMIT = 10;
 
     #[Locked]
     public int $tenantId;
@@ -166,6 +170,20 @@ class CharityDetail extends Component
     {
         return AdminAction::query()->with('admin')->where('charity_id', $this->tenantId)
             ->latest('created_at')->latest('id')->limit(self::HISTORY_LIMIT)->get();
+    }
+
+    /**
+     * FR-23 seen from the panel: the latest entries of the charity's own activity log (what its
+     * team changed), read with the charity bound. Read only; the full log opens in the
+     * read-only dashboard.
+     *
+     * @return Collection<int, Activity>
+     */
+    #[Computed]
+    public function activity(): Collection
+    {
+        return app(TenantManager::class)->runAs($this->tenant, fn (): Collection => Activity::query()->with('user')
+            ->latest('created_at')->latest('id')->limit(self::ACTIVITY_LIMIT)->get());
     }
 
     public function render(): View
