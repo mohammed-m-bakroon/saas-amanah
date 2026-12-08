@@ -11,6 +11,8 @@ use App\Domain\Platform\Notifications\CharityReactivated;
 use App\Domain\Platform\Notifications\CharitySuspended;
 use App\Domain\Platform\PlatformMetrics;
 use App\Domain\Platform\PriceCatalog;
+use App\Domain\Reporting\ActivityLog;
+use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Enums\TenantStatus;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
@@ -195,4 +197,20 @@ it('grants and revokes Super Admin only from the command line', function () {
 
     // Never through mass assignment (e.g. a registration form).
     expect((new User)->fill(['is_super_admin' => true])->is_super_admin)->not->toBeTrue();
+});
+
+it('shows the latest entries of the charity activity log, and only its own', function () {
+    $sawt = $this->tenant;
+    $fajr = Tenant::factory()->create(['name' => 'Fajr', 'subdomain' => 'fajr']);
+    $owner = addMember($sawt, TenantRole::Owner, ['name' => 'Huda Owner']);
+    $other = addMember($fajr, TenantRole::Owner, ['name' => 'Omar Other']);
+    asTenant($sawt, fn () => app(ActivityLog::class)->record(ActivityAction::SiteUpdated, user: $owner));
+    asTenant($fajr, fn () => app(ActivityLog::class)->record(ActivityAction::SiteUpdated, user: $other));
+
+    $this->actingAs($this->admin)->get('http://amanah.test/admin/charities/'.$sawt->id)->assertOk()
+        ->assertSee('Numbers')
+        ->assertSee('Recent charity activity')
+        ->assertSee('Huda Owner updated the public site.')
+        ->assertDontSee('Omar Other')
+        ->assertSee('See the full log');
 });

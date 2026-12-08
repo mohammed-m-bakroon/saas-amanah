@@ -261,7 +261,9 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   caches it **forever** (Stripe prices are immutable); if Stripe fails it uses the plan's monthly price and the card
   says "estimated".
 - `/admin/charities` (`Livewire\Platform\Charities`, WithPagination, `#[Url]` search name/subdomain/member email +
-  status filter) and `/admin/charities/{tenant}` (`CharityDetail`: owners, plan, Stripe, numbers read inside `runAs`).
+  status filter) and `/admin/charities/{tenant}` (`CharityDetail`: owners, plan, Stripe, "Numbers" card read inside `runAs`,
+  "Recent charity activity" = latest 10 entries of the charity's own FR-23 log (read inside `runAs`) with "See the full log"
+  → read-only view started on `/activity` (`POST admin.charities.inspect` with `to=activity`), then "Admin history").
 - Cross-tenant reads: `Model::withoutTenancy()` or `withoutGlobalScope(TenantScope::class)` inside eager loads/whereHas.
 - **View a charity read-only** (`Platform\Inspection`, chosen by the user over full access/impersonation): "Open dashboard
   (read-only)" on `/admin/charities/{tenant}` → `POST admin.charities.inspect` stores the tenant id in the shared session

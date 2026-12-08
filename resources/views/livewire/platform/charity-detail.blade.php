@@ -121,7 +121,7 @@
             </section>
 
             <section class="{{ $card }} p-5" aria-labelledby="numbers-heading">
-                <h2 id="numbers-heading" class="font-semibold text-foreground">{{ __('Activity') }}</h2>
+                <h2 id="numbers-heading" class="font-semibold text-foreground">{{ __('Numbers') }}</h2>
                 <dl class="mt-2 divide-y divide-border">
                     <div class="{{ $row }}">
                         <dt class="text-muted-foreground">{{ __('Campaigns') }}</dt>
@@ -137,6 +137,24 @@
                     </div>
                 </dl>
             </section>
+
+            {{-- FR-23: what the charity's own team changed (read only). --}}
+            <x-card :heading="__('Recent charity activity')" :description="__('What the charity\'s team changed, newest first.')" :padded="false">
+                @if ($tenant->status !== TenantStatus::Suspended)
+                    <x-slot:actions>
+                        <form method="POST" action="{{ route('admin.charities.inspect', $tenant) }}">
+                            @csrf
+                            <input type="hidden" name="to" value="activity">
+                            <button type="submit" class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary-hover">{{ __('See the full log') }}</button>
+                        </form>
+                    </x-slot:actions>
+                @endif
+                @if ($this->activity->isEmpty())
+                    <p class="px-5 py-6 text-sm text-muted-foreground">{{ __('The charity\'s team has not changed anything yet.') }}</p>
+                @else
+                    <x-activity-list :activities="$this->activity" />
+                @endif
+            </x-card>
 
             {{-- FR-24: what Super Admins did to this charity. --}}
             <x-card :heading="__('Admin history')" :padded="false">

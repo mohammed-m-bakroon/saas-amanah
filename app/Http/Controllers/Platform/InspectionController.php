@@ -26,7 +26,8 @@ class InspectionController
         $admin = $request->user();
         $inspection->start($admin, $tenant);
 
-        return redirect()->away($tenant->url('dashboard'));
+        // "See the full log" on the charity page starts on its Activity page.
+        return redirect()->away($tenant->url($request->input('to') === 'activity' ? 'activity' : 'dashboard'));
     }
 
     public function destroy(Inspection $inspection): RedirectResponse
