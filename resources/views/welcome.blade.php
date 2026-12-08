@@ -12,5 +12,16 @@
                 {{ __('Log in') }}
             </a>
         </div>
+        @php
+            $demo = \App\Domain\Platform\DemoCharity::find();
+        @endphp
+        @if ($demo)
+            <p class="mt-6 text-sm text-muted-foreground">
+                {{ __('Want to see it first?') }}
+                <a href="{{ $demo->url() }}" class="font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Visit a demo charity site') }}</a>
+                ·
+                <a href="{{ route('login') }}" class="font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Try its dashboard') }}</a>
+            </p>
+        @endif
     </section>
 </x-layouts.app>

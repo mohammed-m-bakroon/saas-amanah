@@ -125,14 +125,15 @@ Money: always integer minor units (halalas/cents).
 
 ## Week 8 — Hardening & launch (NFR-01 → NFR-10)
 
-- [ ] Seeder: 500k fake donations across tenants
-- [ ] k6 on donation page, donations list, dashboard → target p95 < 300 ms, 200 req/s (NFR-02); record real numbers
-- [ ] Security pass: OWASP Top 10 checklist, rate limits on login, CSRF, no card data stored (NFR-04)
-- [ ] Sentry + Horizon + UptimeRobot (NFR-05, NFR-09)
-- [ ] Daily DB backup, 7-day retention (NFR-06)
+- [x] Seeder: 500k fake donations across tenants (`loadtest:seed`)
+- [x] k6 on donation page, donations list, dashboard → target p95 < 300 ms, 200 req/s (NFR-02); local numbers in `docs/hardening.md`, real run after deploy
+- [x] Security pass: OWASP Top 10 checklist, rate limits on login, CSRF, no card data stored (NFR-04)
+- [x] Sentry + Horizon (NFR-09); UptimeRobot (NFR-05) after deploy
+- [x] Daily DB backup, 7-day retention (NFR-06)
 - [ ] CD: merge to `main` → deploy (Forge + Hetzner or Laravel Cloud)
-- [ ] Demo tenant with seeded data + demo login
-- [ ] README with architecture diagram; 2-minute demo video
+- [x] Demo tenant with seeded data + demo login (`demo:seed`, "Try the demo" on the login page, look only)
+- [x] README with architecture diagram and screenshots
+- [ ] 2-minute demo video
 - [ ] Fill in the CV line with measured numbers
 
 **Acceptance:** all NFRs verified; public link works for any visitor.

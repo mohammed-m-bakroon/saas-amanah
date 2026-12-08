@@ -97,6 +97,23 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   .env, test runs had sent their deliberate errors to Sentry. Local Sentry: org `amanah-s0`, project slug `php-laravel` (EU).
 - Ubuntu's disk (with Docker + MySQL data) lives on `D:\WSL\Ubuntu` since 2026-12-05 (C: had filled up).
 
+## Week 8 — demo (`week-8/demo`)
+
+- `sail artisan demo:seed` builds/rebuilds the demo charity "Al-Noor Community Aid" on `tenancy.demo_subdomain` (`demo`,
+  also reserved): team (Owner `demo-owner@example.com`, Admin, Accountant; random passwords), 5 campaigns, ~1,250 gifts over
+  90 days, monthly gifts, updates, activity, site content, a 1-year trial. Same numbers every run (`mt_srand`), dated from today;
+  keeps the tenant row (wipes every `tenant_id` table). Scheduled daily 04:00 as `demo:seed --refresh` (only if it exists;
+  in `SystemHealth::tasks()`).
+- **Look only:** `Tenant::isDemo()` → `ReadOnlyGuard` applies the Inspection rule (only `$` helpers and
+  `#[AllowedWhenReadOnly]` with `storesNothing` true), blue banner in the dashboard layout, donation form shown
+  (`Tenant::showsDonationForm()`) but POST refused. "Try the demo" on `/login` (`Login::enterDemo()`) logs in as the Owner
+  without a password (`App\Domain\Platform\DemoCharity`); welcome page links to the demo site.
+- Admin panel: "Demo" badge on the charities list + detail page; **every platform number leaves the demo out**
+  (`Tenant::query()->withoutDemo()`, `DemoCharity::leaveOut($query)` for donations/summaries): counts, trials, conversion,
+  donation totals, newest charities, sign-up chart, `/admin/donations`. New platform numbers → use them too.
+- README screenshots (`docs/screenshots/`) were taken with headless Chrome on Windows over CDP. Windows Chrome/Edge refuse
+  `lvh.me` (ERR_BLOCKED_BY_CLIENT), so the script used `*.localhost` names and answered them through Node from `*.lvh.me`.
+
 ## Billing (app/Domain/Billing)
 
 - Plans + placeholder prices (Starter $19 / Pro $49 / Enterprise $99, yearly = 10×) and limits in `config/billing.php`;

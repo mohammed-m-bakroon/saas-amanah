@@ -57,6 +57,7 @@ describe('system health', function () {
         finishTask('reporting:refresh-summaries --days=2');
         finishTask('exports:prune');
         finishTask('backup:database');
+        finishTask('demo:seed --refresh');
         Storage::disk('backups')->put('database/amanah-today.sql.gz', 'dump');
 
         expect(SystemHealth::overall(SystemHealth::checks()))->toBe(SystemHealth::OK);
@@ -94,7 +95,7 @@ describe('system health', function () {
             ->assertSee('Not run yet')
             ->assertSee('sail artisan schedule:work');
 
-        $this->get('http://amanah.test/admin')->assertSee('System health')->assertSee('4 checks need attention');
+        $this->get('http://amanah.test/admin')->assertSee('System health')->assertSee('5 checks need attention');
     });
 });
 

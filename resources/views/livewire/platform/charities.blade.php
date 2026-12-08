@@ -78,7 +78,10 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="{{ $td }}"><x-badge :color="$charity->status->color()">{{ $charity->status->label() }}</x-badge></td>
+                            <td class="{{ $td }}"><x-badge :color="$charity->status->color()">{{ $charity->status->label() }}</x-badge>
+                                @if ($charity->isDemo())
+                                    <x-badge color="primary">{{ __('Demo') }}</x-badge>
+                                @endif</td>
                             <td class="{{ $td }} text-foreground">
                                 {{ $plan?->name() ?? __('No plan') }}
                                 @if ($plan !== null && ! $charity->subscription()?->valid())

@@ -17,6 +17,7 @@ use Illuminate\Support\Collection;
  *
  * MRR = monthly value of subscriptions that are billing now (active or past due, not set to
  * end), in the billing currency. Trials and subscriptions cancelled at period end don't count.
+ * The demo charity (DemoCharity) is left out of every number.
  */
 final readonly class PlatformMetrics
 {
@@ -55,7 +56,7 @@ final readonly class PlatformMetrics
     public static function compute(PriceCatalog $prices): self
     {
         /** @var array<string, int> $byStatus */
-        $byStatus = Tenant::query()->selectRaw('status, count(*) as total')->groupBy('status')
+        $byStatus = Tenant::query()->withoutDemo()->selectRaw('status, count(*) as total')->groupBy('status')
             ->pluck('total', 'status')->map(fn (mixed $total): int => (int) $total)->all();
 
         $billing = self::subscriptions()->whereIn('stripe_status', self::BILLING_STATUSES)->whereNull('ends_at')->with('items')->get();
@@ -73,7 +74,7 @@ final readonly class PlatformMetrics
         return new self(
             charitiesByStatus: $byStatus,
             charityCount: array_sum($byStatus),
-            newCharities: Tenant::query()->where('created_at', '>=', now()->subDays(self::RECENT_DAYS))->count(),
+            newCharities: Tenant::query()->withoutDemo()->where('created_at', '>=', now()->subDays(self::RECENT_DAYS))->count(),
             onTrial: self::onFreeTrial()->count(),
             paying: $billing->pluck('tenant_id')->unique()->count(),
             mrr: (int) round($mrr),
@@ -91,7 +92,7 @@ final readonly class PlatformMetrics
      */
     public static function donationTotals(): array
     {
-        return DailySummary::withoutTenancy()
+        return DemoCharity::leaveOut(DailySummary::withoutTenancy())
             ->whereDate('date', '>=', now()->subDays(self::RECENT_DAYS - 1)->toDateString())
             ->selectRaw('currency, SUM(amount_total) as total')->groupBy('currency')->orderBy('currency')
             ->toBase()->pluck('total', 'currency')->map(fn (mixed $total): int => (int) $total)->all();
@@ -146,7 +147,7 @@ final readonly class PlatformMetrics
      */
     public static function unverified(int $limit = 5): Collection
     {
-        return Tenant::query()->where('status', TenantStatus::Pending)->oldest()->oldest('id')->limit($limit)->get();
+        return Tenant::query()->withoutDemo()->where('status', TenantStatus::Pending)->oldest()->oldest('id')->limit($limit)->get();
     }
 
     /**
@@ -157,7 +158,7 @@ final readonly class PlatformMetrics
      */
     public static function conversion(int $months = self::CONVERSION_MONTHS): array
     {
-        $verified = fn (): Builder => Tenant::query()->where('status', '!=', TenantStatus::Pending);
+        $verified = fn (): Builder => Tenant::query()->withoutDemo()->where('status', '!=', TenantStatus::Pending);
         $everPaid = fn (Builder $query) => $query->withoutGlobalScope(TenantScope::class);
 
         $total = $verified()->count();
@@ -188,7 +189,7 @@ final readonly class PlatformMetrics
      */
     private static function onFreeTrial(): Builder
     {
-        return Tenant::query()->where('trial_ends_at', '>', now())
+        return Tenant::query()->withoutDemo()->where('trial_ends_at', '>', now())
             ->whereDoesntHave('subscriptions', fn (Builder $query) => $query->withoutGlobalScope(TenantScope::class)
                 ->whereIn('stripe_status', [...self::BILLING_STATUSES, 'trialing']));
     }

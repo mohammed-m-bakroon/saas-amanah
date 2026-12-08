@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Platform;
 
 use App\Domain\Donations\Models\Donation;
+use App\Domain\Platform\DemoCharity;
 use App\Domain\Platform\PlatformMetrics;
 use App\Domain\Reporting\Models\DailySummary;
 use App\Domain\Tenancy\Models\Tenant;
@@ -24,14 +25,14 @@ class DonationsController
     {
         $since = now()->subDays(PlatformMetrics::RECENT_DAYS - 1)->toDateString();
 
-        $top = DailySummary::withoutTenancy()->whereDate('date', '>=', $since)
+        $top = DemoCharity::leaveOut(DailySummary::withoutTenancy())->whereDate('date', '>=', $since)
             ->selectRaw('tenant_id, currency, SUM(amount_total) as total, SUM(donations_count) as gifts')
             ->groupBy('tenant_id', 'currency')->orderByDesc('total')->limit(self::TOP_CHARITIES)
             ->toBase()->get();
         $charities = Tenant::query()->whereKey($top->pluck('tenant_id')->all())->get()->keyBy('id');
 
         return view('platform.donations', [
-            'donations' => Donation::withoutTenancy()
+            'donations' => DemoCharity::leaveOut(Donation::withoutTenancy())
                 ->with(['tenant', 'campaign' => fn ($query) => $query->withoutGlobalScope(TenantScope::class)])
                 ->orderByDesc('paid_at')->orderByDesc('id')
                 ->cursorPaginate(self::PER_PAGE),

@@ -28,6 +28,9 @@
             <p class="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
                 {{ $tenant->name }}
                 <x-badge :color="$tenant->status->color()">{{ $tenant->status->label() }}</x-badge>
+                @if ($tenant->isDemo())
+                    <x-badge color="primary">{{ __('Demo') }}</x-badge>
+                @endif
             </p>
             <a href="{{ $tenant->url() }}" dir="ltr" class="text-sm text-muted-foreground underline-offset-2 hover:underline">{{ $tenant->subdomain }}.{{ config('tenancy.central_domain') }}</a>
         </div>

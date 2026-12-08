@@ -12,8 +12,14 @@ return [
     | Subdomains a charity may never register (FR-01).
     */
     'reserved_subdomains' => [
-        'www', 'app', 'admin', 'api', 'mail', 'static', 'assets', 'cdn', 'status', 'help', 'support',
+        'www', 'app', 'admin', 'demo', 'api', 'mail', 'static', 'assets', 'cdn', 'status', 'help', 'support',
     ],
+
+    /*
+    | The demo charity (`demo:seed`): anyone can open its dashboard from the login page, but only
+    | to look (ReadOnlyGuard refuses every change). Keep this name in reserved_subdomains.
+    */
+    'demo_subdomain' => env('TENANCY_DEMO_SUBDOMAIN', 'demo'),
 
     /*
     | Currencies a charity can collect donations in (FR-03), with the number of

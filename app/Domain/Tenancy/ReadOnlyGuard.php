@@ -22,6 +22,7 @@ use function Livewire\on;
  *
  * FR-24: while a Super Admin views a charity (Inspection), only actions marked as storing
  * nothing and Livewire's `$` helpers run; uploads, billing and exports are refused too.
+ * The public demo charity follows the same rule for everyone.
  */
 final class ReadOnlyGuard
 {
@@ -37,6 +38,10 @@ final class ReadOnlyGuard
         on('call', function (Component $component, string $method): void {
             if ($this->inspection->active() && ! $this->allowsWhileInspecting($component, $method)) {
                 throw new HttpException(self::STATUS, 'Platform admins can only look at a charity.');
+            }
+
+            if ($this->tenants->current()?->isDemo() && ! $this->allowsWhileInspecting($component, $method)) {
+                throw new HttpException(self::STATUS, 'This is a demo charity: changes are turned off.');
             }
 
             if ($this->tenants->current()?->isReadOnly() && ! $this->allows($component, $method)) {

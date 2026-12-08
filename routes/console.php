@@ -27,6 +27,9 @@ Schedule::command('exports:prune')->dailyAt('03:30')->onOneServer();
 // NFR-06: daily database backup, 7 days kept.
 Schedule::command('backup:database')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
 
+// Week 8: rebuild the demo charity (only if it exists) so its numbers stay dated from today.
+Schedule::command('demo:seed --refresh')->dailyAt('04:00')->withoutOverlapping()->onOneServer();
+
 // NFR-09: Horizon's throughput/wait-time graphs.
 Schedule::command('horizon:snapshot')->everyFiveMinutes()->onOneServer();
 

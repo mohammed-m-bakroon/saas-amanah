@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Domain\Platform\DemoCharity;
 use App\Models\User;
 use App\Support\FieldNames;
 use Illuminate\Contracts\View\View;
@@ -64,6 +65,28 @@ class Login extends Component
     }
 
     /**
+     * "Try the demo": opens the demo charity's dashboard as its Owner. Safe without a password
+     * because nothing can be changed there (ReadOnlyGuard).
+     */
+    public function enterDemo(): void
+    {
+        if (Auth::check()) {
+            $this->redirect(Auth::user()->homeUrl());
+
+            return;
+        }
+
+        $tenant = DemoCharity::find();
+        $user = $tenant === null ? null : DemoCharity::owner($tenant);
+        abort_if($tenant === null || $user === null, 404);
+
+        Auth::login($user);
+        session()->regenerate();
+
+        $this->redirect($tenant->url('dashboard'));
+    }
+
+    /**
      * @return array<string, string>
      */
     public function validationAttributes(): array
@@ -73,6 +96,6 @@ class Login extends Component
 
     public function render(): View
     {
-        return view('livewire.auth.login')->title(__('Log in'));
+        return view('livewire.auth.login', ['demoAvailable' => DemoCharity::find() !== null])->title(__('Log in'));
     }
 }
