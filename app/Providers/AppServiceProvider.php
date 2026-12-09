@@ -60,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('donation-start', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('donation-thanks', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
         RateLimiter::for('donor-links', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        // Peer-to-peer: starting a fundraising page, per supporter.
+        RateLimiter::for('fundraiser-start', fn (Request $request) => Limit::perHour(10)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('invitation-links', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('email-verification', fn (Request $request) => Limit::perMinute(6)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         // FR-24: the charities CSV export (Owners' emails), per Super Admin.

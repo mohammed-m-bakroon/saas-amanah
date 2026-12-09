@@ -4,6 +4,7 @@ use App\Http\Controllers\Tenant\ActivityController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DonationController;
 use App\Http\Controllers\Tenant\ExportController;
+use App\Http\Controllers\Tenant\FundraiserController;
 use App\Http\Controllers\Tenant\HomeController;
 use App\Http\Controllers\Tenant\InvitationController;
 use App\Http\Controllers\Tenant\LegalPageController;
@@ -39,6 +40,15 @@ Route::get('/terms', [LegalPageController::class, 'terms'])->name('tenant.terms'
 Route::get('/donate/{campaign}', [DonationController::class, 'show'])->name('tenant.donate');
 Route::post('/donate/{campaign}', [DonationController::class, 'store'])->middleware('throttle:donation-start')->name('tenant.donate.start');
 Route::get('/donate/{campaign}/thanks', [DonationController::class, 'thanks'])->middleware('throttle:donation-thanks')->name('tenant.donate.thanks');
+
+// Peer-to-peer fundraising: a supporter's own page under a campaign. Starting one needs an account (any
+// verified user, not a member); giving through a live page works like the campaign page.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/donate/{campaign}/fundraise', [FundraiserController::class, 'create'])->name('tenant.fundraisers.create');
+    Route::post('/donate/{campaign}/fundraise', [FundraiserController::class, 'store'])->middleware('throttle:fundraiser-start')->name('tenant.fundraisers.store');
+});
+Route::get('/fundraisers/{fundraiser:slug}', [FundraiserController::class, 'show'])->name('tenant.fundraisers.show');
+Route::post('/fundraisers/{fundraiser:slug}', [DonationController::class, 'storeForFundraiser'])->middleware('throttle:donation-start')->name('tenant.fundraisers.donate');
 
 // Links from the donor's receipt email (FR-16/17). Signed with no expiry; the POST goes to the same signed URL.
 Route::middleware(['signed', 'throttle:donor-links'])->group(function () {

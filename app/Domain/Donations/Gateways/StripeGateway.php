@@ -10,6 +10,7 @@ use App\Domain\Donations\Enums\DonationFrequency;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donations\Models\WebhookEvent;
+use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -49,7 +50,7 @@ final class StripeGateway implements PaymentGateway
         }
     }
 
-    public function donationCheckoutUrl(Tenant $tenant, Campaign $campaign, int $amount, DonationFrequency $frequency, string $successUrl, string $cancelUrl, bool $anonymous = false): string
+    public function donationCheckoutUrl(Tenant $tenant, Campaign $campaign, int $amount, DonationFrequency $frequency, string $successUrl, string $cancelUrl, bool $anonymous = false, ?Fundraiser $fundraiser = null): string
     {
         $accountId = $tenant->stripe_account_id ?? throw new PaymentGatewayError('The charity has no Stripe account.');
         $monthly = $frequency === DonationFrequency::Monthly;
@@ -61,6 +62,10 @@ final class StripeGateway implements PaymentGateway
             'anonymous' => $anonymous ? '1' : '0',
             'locale' => app()->getLocale(),
         ];
+        if ($fundraiser !== null) {
+            // A monthly gift keeps counting toward the page: every invoice reads the subscription's metadata.
+            $metadata['fundraiser_id'] = (string) $fundraiser->id;
+        }
         $name = __('Donation: :campaign', ['campaign' => $campaign->title]);
 
         $params = [
@@ -176,7 +181,7 @@ final class StripeGateway implements PaymentGateway
 
         if ($session->mode === 'payment' && $session->payment_status === 'paid') {
             app(RecordDonation::class)->handle($campaign, (int) $session->amount_total, strtoupper((string) $session->currency),
-                DonationFrequency::Once, $session->id, $donor);
+                DonationFrequency::Once, $session->id, $donor, fundraiser: $this->fundraiserFrom($session->metadata, $campaign));
         }
 
         if ($session->mode === 'subscription' && is_string($session->subscription)) {
@@ -214,7 +219,8 @@ final class StripeGateway implements PaymentGateway
 
         app(RecordDonation::class)->handle($campaign, (int) $invoice->amount_paid, strtoupper((string) $invoice->currency),
             DonationFrequency::Monthly, $invoice->id, $donor, $recurring,
-            is_int($paidAt) ? Carbon::createFromTimestamp($paidAt) : null);
+            is_int($paidAt) ? Carbon::createFromTimestamp($paidAt) : null,
+            $this->fundraiserFrom($subscription->metadata, $campaign));
     }
 
     private function subscriptionEnded(Subscription $subscription): void
@@ -269,6 +275,19 @@ final class StripeGateway implements PaymentGateway
         $campaignId = $metadata['campaign_id'] ?? null;
 
         return is_numeric($campaignId) ? Campaign::query()->find((int) $campaignId) : null;
+    }
+
+    /**
+     * The supporter's page named in the metadata, only when it is a page of that campaign. A page in any
+     * status counts: the gift was made on it, even if the charity hid it since.
+     */
+    private function fundraiserFrom(?StripeObject $metadata, Campaign $campaign): ?Fundraiser
+    {
+        $fundraiserId = $metadata['fundraiser_id'] ?? null;
+
+        return is_numeric($fundraiserId)
+            ? Fundraiser::query()->where('campaign_id', $campaign->id)->find((int) $fundraiserId)
+            : null;
     }
 
     private function recurringFor(string $subscriptionId, Campaign $campaign, int $amount, string $currency, DonorDetails $donor, ?string $customerId): RecurringDonation

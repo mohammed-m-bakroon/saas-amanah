@@ -8,6 +8,8 @@ use App\Domain\Campaigns\Models\CampaignUpdate;
 use App\Domain\Donations\Contracts\PaymentGateway;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
 use App\Domain\Donations\Models\Donation;
+use App\Domain\Fundraising\Actions\StartFundraiser;
+use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use App\Http\Requests\StartDonationRequest;
@@ -46,6 +48,7 @@ class DonationController
             'tenant' => $tenant,
             'campaign' => $campaign,
             'canDonate' => $tenant->showsDonationForm() && $campaign->isOpenForDonations(),
+            'canFundraise' => app(StartFundraiser::class)->isAllowed($tenant, $campaign),
             'presets' => array_map('intval', (array) config('donations.preset_amounts')),
             'updates' => CampaignUpdate::query()
                 ->where('campaign_id', $campaign->id)
@@ -63,14 +66,39 @@ class DonationController
     public function store(StartDonationRequest $request, Campaign $campaign, PaymentGateway $gateway): Response
     {
         $this->ensurePublished($campaign);
+
+        return $this->startCheckout($request, $campaign, $gateway, route('tenant.donate', $campaign));
+    }
+
+    /**
+     * A gift on a supporter's fundraising page: the same checkout, and the gift counts toward the page too.
+     */
+    public function storeForFundraiser(StartDonationRequest $request, Fundraiser $fundraiser, PaymentGateway $gateway): Response
+    {
+        $campaign = $fundraiser->campaign;
+        $this->ensurePublished($campaign);
+        $page = route('tenant.fundraisers.show', $fundraiser);
+
+        if (! $fundraiser->acceptsDonations()) {
+            return $this->backWithError($page, __('This fundraising page is not taking donations right now.'));
+        }
+
+        return $this->startCheckout($request, $campaign, $gateway, $page, $fundraiser);
+    }
+
+    /**
+     * `$page` = where the form is: the donor returns there when they cancel or something is wrong.
+     */
+    private function startCheckout(StartDonationRequest $request, Campaign $campaign, PaymentGateway $gateway, string $page, ?Fundraiser $fundraiser = null): Response
+    {
         $tenant = $this->tenant();
 
         if ($tenant->isDemo()) {
-            return $this->backWithError($campaign, __('This is a demo charity, so no real donations are taken.'));
+            return $this->backWithError($page, __('This is a demo charity, so no real donations are taken.'));
         }
 
         if (! $tenant->acceptsDonations() || ! $campaign->isOpenForDonations()) {
-            return $this->backWithError($campaign, __('This campaign is not taking donations right now.'));
+            return $this->backWithError($page, __('This campaign is not taking donations right now.'));
         }
 
         try {
@@ -81,13 +109,14 @@ class DonationController
                 $request->frequency(),
                 // Stripe fills in {CHECKOUT_SESSION_ID}; the braces must stay unencoded.
                 successUrl: route('tenant.donate.thanks', $campaign).'?session_id={CHECKOUT_SESSION_ID}',
-                cancelUrl: route('tenant.donate', $campaign),
+                cancelUrl: $page,
                 anonymous: $request->isAnonymous(),
+                fundraiser: $fundraiser,
             );
         } catch (PaymentGatewayError $e) {
             report($e);
 
-            return $this->backWithError($campaign, __('Payments are not available right now. Please try again in a few minutes.'));
+            return $this->backWithError($page, __('Payments are not available right now. Please try again in a few minutes.'));
         }
 
         return redirect()->away($url, 303);
@@ -122,8 +151,8 @@ class DonationController
         return $this->tenants->current() ?? abort(404);
     }
 
-    private function backWithError(Campaign $campaign, string $message): RedirectResponse
+    private function backWithError(string $page, string $message): RedirectResponse
     {
-        return redirect()->route('tenant.donate', $campaign)->withInput()->withErrors(['donation' => $message]);
+        return redirect()->to($page)->withInput()->withErrors(['donation' => $message]);
     }
 }

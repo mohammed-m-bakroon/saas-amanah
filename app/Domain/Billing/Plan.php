@@ -13,12 +13,14 @@ final readonly class Plan
 {
     /**
      * @param  array<string, int|null>  $limits  null = unlimited
+     * @param  array<string, bool>  $features  on/off features (e.g. peer_to_peer)
      */
     public function __construct(
         public string $key,
         public int $monthlyAmount,
         public int $yearlyAmount,
         public array $limits,
+        public array $features = [],
     ) {}
 
     /**
@@ -34,6 +36,7 @@ final readonly class Plan
                 (int) $plan['monthly'],
                 (int) $plan['yearly'],
                 (array) $plan['limits'],
+                array_map('boolval', (array) ($plan['features'] ?? [])),
             );
         }
 
@@ -98,6 +101,14 @@ final readonly class Plan
     public function limit(string $name): ?int
     {
         return $this->limits[$name] ?? null;
+    }
+
+    /**
+     * An on/off feature of the plan; unknown features are off.
+     */
+    public function allows(string $feature): bool
+    {
+        return $this->features[$feature] ?? false;
     }
 
     public function productId(): string
