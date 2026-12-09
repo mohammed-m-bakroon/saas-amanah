@@ -56,6 +56,22 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   2. `week-7/dashboard` (built): FR-22 summaries + FR-23 activity log, see "Reporting" below.
   3. `week-7/admin` (built): FR-24 Super Admin panel, see "Platform" below.
 
+## Week 9 — peer-to-peer fundraising (`app/Domain/Fundraising`, 3 PRs)
+
+- Decided with the user: supporters need an **account** (any verified user, not a member; central `/join` = `Auth\Join`,
+  no charity created; verify → back to `url.intended`), **approval on by default**, plan feature `peer_to_peer`
+  (`features` in config/billing.php, `Plan::allows()`, `PlanLimits::allowsFundraising()`): Starter off, Pro/Enterprise/trial on.
+- PR 1 `week-9/fundraisers` (built): `Fundraiser` (tenant-scoped; slug `name-xxxxxx`; one per user per campaign;
+  `FundraiserStatus` pending/live/hidden/closed; title/story in one language; goal/raised/donations_count in minor units).
+  `campaigns.fundraising_enabled` (default off) + `fundraisers_need_approval` (default on) — no dashboard UI yet (PR 2).
+  `Actions\StartFundraiser` holds every rule (charity accepts donations, not read-only/demo, campaign open + enabled, plan).
+  Public: `GET/POST /donate/{campaign}/fundraise` (auth+verified, `throttle:fundraiser-start`), `GET /fundraisers/{slug}`
+  (pending/hidden = owner only), `POST /fundraisers/{slug}` → `DonationController::storeForFundraiser`. The gift form is
+  `tenant/partials/donation-form`. Checkout metadata `fundraiser_id` (session + subscription) → `StripeGateway::fundraiserFrom()`
+  (same campaign only) → `RecordDonation(fundraiser:)` sets `donations.fundraiser_id` + increments the page in the same transaction.
+- PR 2: dashboard (campaign toggles, approve/hide/close, Fundraisers list, activity log). PR 3: leaderboard, "My fundraisers",
+  "someone gave on your page" email, sitemap.
+
 ## Week 8 — hardening (`week-8/hardening`, results in `docs/hardening.md`)
 
 - Security: `SecurityHeaders` middleware (appended globally; HSTS only on HTTPS in production); login limited per

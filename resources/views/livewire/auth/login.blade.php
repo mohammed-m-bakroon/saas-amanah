@@ -27,4 +27,8 @@
         {{ __('New here?') }}
         <a href="{{ route('register') }}" class="font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Register your charity') }}</a>
     </p>
+    <p class="mt-2 text-center text-sm text-muted-foreground">
+        {{ __('Fundraising for a charity?') }}
+        <a href="{{ route('join') }}" class="font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Create a supporter account') }}</a>
+    </p>
 </div>

@@ -9,6 +9,7 @@ use App\Http\Controllers\Platform\InspectionController;
 use App\Http\Controllers\Platform\OverviewController;
 use App\Http\Controllers\Platform\SystemHealthController;
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Livewire\Auth\Join;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Platform\Charities;
@@ -23,6 +24,8 @@ Route::view('/', 'welcome')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', Register::class)->name('register');
+    // Supporters (peer-to-peer fundraisers): an account without a charity.
+    Route::get('/join', Join::class)->name('join');
     Route::get('/login', Login::class)->name('login');
 });
 

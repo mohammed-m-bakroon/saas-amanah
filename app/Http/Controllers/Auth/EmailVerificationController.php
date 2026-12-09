@@ -22,11 +22,15 @@ class EmailVerificationController
             : view('auth.verify-email');
     }
 
+    /**
+     * Back to the page that asked for an account (e.g. "Fundraise for this campaign" on a charity site, stored
+     * by the auth/verified middleware), otherwise home. url.intended is only ever written by the server.
+     */
     public function verify(EmailVerificationRequest $request): RedirectResponse
     {
         $request->fulfill();
 
-        return redirect()->away($this->user($request)->homeUrl());
+        return redirect()->away((string) $request->session()->pull('url.intended', $this->user($request)->homeUrl()));
     }
 
     public function resend(Request $request): RedirectResponse

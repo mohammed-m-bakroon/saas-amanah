@@ -31,6 +31,14 @@ class CampaignFactory extends Factory
         return $this->status(CampaignStatus::Published);
     }
 
+    /**
+     * Supporters may start their own pages; `$approval` = new pages wait for the charity.
+     */
+    public function withFundraising(bool $approval = true): static
+    {
+        return $this->state(['fundraising_enabled' => true, 'fundraisers_need_approval' => $approval]);
+    }
+
     public function completed(): static
     {
         return $this->status(CampaignStatus::Completed);

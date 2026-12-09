@@ -15,6 +15,7 @@ use App\Domain\Campaigns\Models\CampaignUpdate;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donors\Models\Donor;
+use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Reporting\Models\Activity;
 use App\Domain\Reporting\Models\DailySummary;
 use App\Domain\Tenancy\Exceptions\MissingTenantException;
@@ -70,6 +71,10 @@ dataset('tenantModels', [
     'Activity' => [
         Activity::class,
         fn (): Model => Activity::factory()->create(),
+    ],
+    'Fundraiser' => [
+        Fundraiser::class,
+        fn (): Model => Fundraiser::factory()->create(),
     ],
 ]);
 

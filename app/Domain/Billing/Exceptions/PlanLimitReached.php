@@ -24,6 +24,14 @@ final class PlanLimitReached extends DomainException
         ));
     }
 
+    /**
+     * Shown to the supporter, not to the charity: no plan names, no upgrade advice.
+     */
+    public static function fundraising(): self
+    {
+        return new self(__('This charity is not taking new fundraising pages right now.'));
+    }
+
     public static function teamMembers(?Plan $plan, int $seatsLeft): self
     {
         if ($plan === null) {

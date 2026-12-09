@@ -34,6 +34,8 @@ use Spatie\Translatable\HasTranslations;
  * @property string $currency
  * @property CampaignStatus $status
  * @property Carbon|null $ends_at
+ * @property bool $fundraising_enabled supporters may start their own pages (peer-to-peer)
+ * @property bool $fundraisers_need_approval a new supporter page waits for the charity's approval
  * @property Carbon $created_at
  */
 class Campaign extends Model
@@ -62,11 +64,15 @@ class Campaign extends Model
         'goal_amount',
         'currency',
         'ends_at',
+        'fundraising_enabled',
+        'fundraisers_need_approval',
     ];
 
     protected $attributes = [
         'status' => 'draft',
         'raised_amount' => 0,
+        'fundraising_enabled' => false,
+        'fundraisers_need_approval' => true,
     ];
 
     protected function casts(): array
@@ -76,6 +82,8 @@ class Campaign extends Model
             'goal_amount' => 'integer',
             'raised_amount' => 'integer',
             'ends_at' => 'datetime',
+            'fundraising_enabled' => 'boolean',
+            'fundraisers_need_approval' => 'boolean',
         ];
     }
 
@@ -122,6 +130,15 @@ class Campaign extends Model
     public function isOpenForDonations(): bool
     {
         return $this->status === CampaignStatus::Published && ! ($this->ends_at?->isPast() ?? false);
+    }
+
+    /**
+     * Supporters can start a fundraising page while the campaign takes donations and the charity turned
+     * fundraising on. The charity's plan is checked separately (PlanLimits::allowsFundraising()).
+     */
+    public function isOpenForFundraisers(): bool
+    {
+        return $this->fundraising_enabled && $this->isOpenForDonations();
     }
 
     /**

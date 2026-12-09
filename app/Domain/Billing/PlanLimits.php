@@ -25,7 +25,29 @@ final class PlanLimits
 
     public const TEAM_MEMBERS = 'team_members';
 
+    /** On/off feature: supporters may start their own fundraising pages. */
+    public const FUNDRAISING = 'peer_to_peer';
+
     public function __construct(private readonly TenantManager $tenants) {}
+
+    /**
+     * Peer-to-peer fundraising. Only new pages need it: after a downgrade, existing pages keep
+     * taking gifts (downgrades never take anything down).
+     */
+    public function allowsFundraising(Tenant $tenant): bool
+    {
+        return $tenant->currentPlan()?->allows(self::FUNDRAISING) ?? false;
+    }
+
+    /**
+     * @throws PlanLimitReached
+     */
+    public function ensureAllowsFundraising(Tenant $tenant): void
+    {
+        if (! $this->allowsFundraising($tenant)) {
+            throw PlanLimitReached::fundraising();
+        }
+    }
 
     /**
      * @return array{used: int, limit: int|null}

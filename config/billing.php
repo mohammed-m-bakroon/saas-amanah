@@ -35,22 +35,26 @@ return [
 
     /*
     | Amounts are integer minor units (cents). A limit of null means unlimited.
+    | `features` are on/off: peer_to_peer = supporters may start their own fundraising pages.
     */
     'plans' => [
         'starter' => [
             'monthly' => 1900,
             'yearly' => 19000,
             'limits' => ['active_campaigns' => 3, 'team_members' => 2],
+            'features' => ['peer_to_peer' => false],
         ],
         'pro' => [
             'monthly' => 4900,
             'yearly' => 49000,
             'limits' => ['active_campaigns' => 20, 'team_members' => 5],
+            'features' => ['peer_to_peer' => true],
         ],
         'enterprise' => [
             'monthly' => 9900,
             'yearly' => 99000,
             'limits' => ['active_campaigns' => null, 'team_members' => null],
+            'features' => ['peer_to_peer' => true],
         ],
     ],
 

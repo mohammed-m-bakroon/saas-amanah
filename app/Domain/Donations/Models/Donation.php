@@ -5,6 +5,7 @@ namespace App\Domain\Donations\Models;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Enums\DonationFrequency;
 use App\Domain\Donors\Models\Donor;
+use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use App\Support\Locale;
 use Database\Factories\DonationFactory;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\URL;
  * @property int $campaign_id
  * @property int|null $donor_id null when Stripe gave no email (FR-20)
  * @property int|null $recurring_donation_id
+ * @property int|null $fundraiser_id given on a supporter's fundraising page
  * @property int $amount minor units of `currency`
  * @property string $currency
  * @property DonationFrequency $frequency
@@ -52,6 +54,7 @@ class Donation extends Model
         'campaign_id',
         'donor_id',
         'recurring_donation_id',
+        'fundraiser_id',
         'amount',
         'currency',
         'frequency',
@@ -102,6 +105,14 @@ class Donation extends Model
     public function recurringDonation(): BelongsTo
     {
         return $this->belongsTo(RecurringDonation::class);
+    }
+
+    /**
+     * @return BelongsTo<Fundraiser, $this>
+     */
+    public function fundraiser(): BelongsTo
+    {
+        return $this->belongsTo(Fundraiser::class);
     }
 
     /**
