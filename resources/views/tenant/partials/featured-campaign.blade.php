@@ -17,7 +17,7 @@
             @if ($facts['time'])<span class="text-muted-foreground">{{ $facts['time'] }}</span>@endif
         </p>
         <a href="{{ $facts['url'] }}" aria-describedby="featured-campaign"
-            class="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl bg-gold px-6 py-3 text-lg font-bold text-on-gold shadow-sm transition-colors duration-150 hover:bg-gold-hover">
+            class="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 py-3 text-lg font-bold text-on-gold shadow-sm transition-colors duration-150 hover:bg-gold-hover">
             {{ $facts['action'] }}
         </a>
     </div>

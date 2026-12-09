@@ -25,11 +25,11 @@
             @if ($campaign->ends_at)
                 <p class="mt-1 flex flex-wrap justify-between gap-x-3 text-sm text-muted-foreground">
                     <span>{{ __('Ends on :date', ['date' => $campaign->ends_at->translatedFormat('j F Y')]) }}</span>
-                    @if ($facts['time'])<span class="font-semibold text-gold">{{ $facts['time'] }}</span>@endif
+                    @if ($facts['time'])<span class="font-semibold text-site">{{ $facts['time'] }}</span>@endif
                 </p>
             @endif
             <a href="{{ $facts['url'] }}" aria-describedby="campaign-{{ $campaign->id }}"
-                class="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-gold px-4 py-2 font-bold text-on-gold transition-colors duration-150 hover:bg-gold-hover">
+                class="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-4 py-2 font-bold text-on-gold transition-colors duration-150 hover:bg-gold-hover">
                 {{ $facts['action'] }}
             </a>
         </div>

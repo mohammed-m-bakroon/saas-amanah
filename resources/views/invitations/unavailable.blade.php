@@ -8,6 +8,6 @@
                 {{ __('This invitation has expired. Ask the charity to send you a new one.') }}
             @endif
         </p>
-        <a href="{{ route('login') }}" class="mt-6 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Log in') }}</a>
+        <a href="{{ route('login') }}" class="mt-6 inline-flex min-h-11 items-center font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Log in') }}</a>
     </div>
 </x-layouts.app>

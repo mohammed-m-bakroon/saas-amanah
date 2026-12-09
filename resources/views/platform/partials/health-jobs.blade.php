@@ -1,7 +1,7 @@
 {{-- Week 8: background jobs from Horizon's records (App\Domain\Platform\QueueOverview), on /admin/health. --}}
 <x-card class="mt-6" :heading="__('Background jobs')" :description="__('Receipts, exports and Stripe donation events, as Horizon sees them.')" :padded="false">
     <x-slot:actions>
-        <a href="{{ route('horizon.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-muted">
+        <a href="{{ route('horizon.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-primary-ink hover:bg-muted">
             <x-icon name="external" class="size-4" />{{ __('Open queue dashboard') }}
         </a>
     </x-slot:actions>

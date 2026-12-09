@@ -32,7 +32,7 @@
                 <ol class="divide-y divide-border">
                     @foreach ($topCharities as $row)
                         <li class="flex items-center gap-3 px-5 py-3">
-                            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-hover">{{ Number::format($loop->iteration, locale: $locale) }}</span>
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-ink">{{ Number::format($loop->iteration, locale: $locale) }}</span>
                             <div class="min-w-0 flex-1">
                                 <a href="{{ route('admin.charities.show', $row['tenant']) }}" class="block truncate text-sm font-medium text-foreground hover:underline">{{ $row['tenant']->name }}</a>
                                 <p class="text-xs text-muted-foreground">{{ trans_choice(':count gift|:count gifts', $row['gifts']) }}</p>

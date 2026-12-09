@@ -18,7 +18,7 @@
         @foreach (\App\Livewire\Tenant\OnboardingWizard::STEPS as $index => $key)
             <li @class([
                 'border-b-4 pb-1',
-                'border-primary text-foreground' => $index + 1 <= $step,
+                'border-primary-ink text-foreground' => $index + 1 <= $step,
                 'border-border text-muted-foreground' => $index + 1 > $step,
             ]) @if ($index + 1 === $step) aria-current="step" @endif>
                 {{ $labels[$key] }}
@@ -26,7 +26,7 @@
         @endforeach
     </ol>
 
-    <form wire:submit="next" class="mt-6 space-y-5 rounded-2xl border border-border/60 bg-card p-6 shadow-soft">
+    <form wire:submit="next" class="mt-6 space-y-5 rounded-3xl border border-border/60 bg-card p-6 shadow-soft">
         @if ($current === 'logo')
             <div>
                 <label for="logo" class="block text-sm font-medium text-foreground">
@@ -75,7 +75,7 @@
                 <div class="mt-2 space-y-1">
                     @foreach ($locales as $code => $nativeName)
                         <label class="flex min-h-11 cursor-pointer items-center gap-3">
-                            <input type="radio" wire:model="locale" value="{{ $code }}" name="locale" class="size-5 accent-primary">
+                            <input type="radio" wire:model="locale" value="{{ $code }}" name="locale" class="size-5 accent-primary-ink">
                             <span lang="{{ $code }}">{{ $nativeName }}</span>
                         </label>
                     @endforeach

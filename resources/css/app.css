@@ -9,89 +9,97 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Amanah design tokens — see design-system/amanah/MASTER.md (contrast ratios are documented there).
- * Use the utilities (bg-primary, text-muted-foreground, border-input…), never raw hex in views.
- * The public charity sites use the site-* and gold tokens (same for every charity).
+ * Amanah design tokens, Wise look (design/wise): DESIGN.md in the project root is the base,
+ * design-system/amanah/MASTER.md lists Amanah's adjustments and the contrast ratios.
+ * Use the utilities (bg-primary, text-primary-ink, text-muted-foreground…), never raw hex in views.
+ *
+ * Lime green is a FILL only (buttons, active pills, bars, tints) with ink text on it: lime text on white is
+ * 1.5:1. Text, icons, links, borders and focus rings in the brand color use `primary-ink` (forest green).
+ * Inter for Latin letters; Arabic letters fall through to Cairo (Inter has no Arabic glyphs).
  */
 @theme {
-    --font-sans: 'Cairo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter', 'Cairo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-primary: #0e7490;
-    --color-primary-hover: #155e75;
-    --color-on-primary: #ffffff;
-    --color-accent: #c2410c;
-    --color-accent-hover: #9a3412;
-    --color-on-accent: #ffffff;
-    --color-background: #f8fafc;
-    --color-foreground: #0f172a;
+    --color-primary: #9fe870;
+    --color-primary-hover: #cdffad;
+    --color-on-primary: #0e0f0c;
+    --color-primary-ink: #163300;
+    --color-primary-ink-hover: #0e0f0c;
+    --color-accent: #9fe870;
+    --color-accent-hover: #cdffad;
+    --color-on-accent: #0e0f0c;
+    --color-background: #e8ebe6;
+    --color-foreground: #0e0f0c;
     --color-card: #ffffff;
-    --color-muted: #f1f5f9;
-    --color-muted-foreground: #475569;
-    --color-border: #e2e8f0;
-    --color-input: #64748b;
-    --color-destructive: #dc2626;
-    --color-success: #065f46;
-    --color-success-bg: #ecfdf5;
-    --color-warning: #b45309;
-    --color-warning-bg: #fffbeb;
-    --color-ring: #0e7490;
-    --color-canvas: #f4f6f9;
+    --color-muted: #eef0ec;
+    --color-muted-foreground: #454745;
+    --color-border: #dcdfd9;
+    --color-input: #868685;
+    --color-destructive: #d03238;
+    --color-success: #054d28;
+    --color-success-bg: #e2f6d5;
+    --color-warning: #8a5300;
+    --color-warning-bg: #fff4c2;
+    --color-ring: #163300;
+    --color-canvas: #e8ebe6;
     --color-info: #1d4ed8;
 
     /*
-     * Public charity sites: one look for every charity (the user chose "giving green + gold").
-     * Green carries structure (progress, selected choices, links); gold is only for Donate actions.
-     * White on site = 7.1:1, white on gold = 5.0:1, site on site-soft = 6.4:1.
+     * Public charity sites: one look for every charity. Forest green carries structure (progress, selected
+     * choices, links); lime (the "gold" token, kept for its name) is only for Donate actions, with ink text.
+     * White on site = 13.9:1, ink on gold = 13.1:1, site on site-soft = 12.2:1.
      */
-    --color-site: #166534;
-    --color-site-hover: #14532d;
-    --color-site-deep: #0f3d24;
+    --color-site: #163300;
+    --color-site-hover: #0e0f0c;
+    --color-site-deep: #0e0f0c;
     --color-on-site: #ffffff;
-    --color-site-soft: #e8f1ea;
-    --color-site-canvas: #f5f7f4;
-    --color-gold: #b45309;
-    --color-gold-hover: #92400e;
-    --color-on-gold: #ffffff;
+    --color-site-soft: #e2f6d5;
+    --color-site-canvas: #e8ebe6;
+    --color-gold: #9fe870;
+    --color-gold-hover: #cdffad;
+    --color-on-gold: #0e0f0c;
 
-    /* Soft look (ui/dashboard-soft): cards float on the page with a wide, faint shadow instead of a hard border. */
-    --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 24px -6px rgb(15 23 42 / 0.08);
+    /* Wise is flat: white cards on the sage page; the surface contrast is the elevation. */
+    --shadow-soft: 0 1px 2px rgb(14 15 12 / 0.04);
 }
 
 /*
  * Dark mode for the dashboards only: the charity dashboard and the admin layouts set data-theme on <html>
  * (partials/theme-script, resources/js/theme.js). Same token names, so every view follows without changes.
- * Primary turns light cyan with dark text on it, so links, buttons and tints keep their contrast.
+ * On the near-black page lime is readable as text too, so primary-ink turns lime.
  */
 [data-theme='dark'] {
     color-scheme: dark;
-    --color-primary: #22d3ee;
-    --color-primary-hover: #67e8f9;
-    --color-on-primary: #083344;
-    --color-accent: #fb923c;
-    --color-accent-hover: #fdba74;
-    --color-on-accent: #431407;
-    --color-background: #0b1220;
-    --color-foreground: #e2e8f0;
-    --color-card: #121b2d;
-    --color-muted: #1b2639;
-    --color-muted-foreground: #94a3b8;
-    --color-border: #24324a;
-    --color-input: #64748b;
-    --color-destructive: #f87171;
-    --color-success: #34d399;
-    --color-success-bg: #06281f;
-    --color-warning: #fbbf24;
-    --color-warning-bg: #2b2108;
-    --color-ring: #22d3ee;
-    --color-canvas: #0b1220;
-    --color-info: #60a5fa;
-    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 28px -8px rgb(0 0 0 / 0.5);
+    --color-primary: #9fe870;
+    --color-primary-hover: #cdffad;
+    --color-on-primary: #0e0f0c;
+    --color-primary-ink: #9fe870;
+    --color-primary-ink-hover: #cdffad;
+    --color-accent: #9fe870;
+    --color-accent-hover: #cdffad;
+    --color-on-accent: #0e0f0c;
+    --color-background: #0e0f0c;
+    --color-foreground: #e8ebe6;
+    --color-card: #181a16;
+    --color-muted: #22251f;
+    --color-muted-foreground: #a7aaa3;
+    --color-border: #2d3129;
+    --color-input: #74786f;
+    --color-destructive: #ff7a7f;
+    --color-success: #8ee6a3;
+    --color-success-bg: #10291a;
+    --color-warning: #ffd11a;
+    --color-warning-bg: #2b2408;
+    --color-ring: #9fe870;
+    --color-canvas: #0e0f0c;
+    --color-info: #7cc8ff;
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
 /*
- * Dashboard v4: one look for every charity. Dashboards, the Super Admin panel and the auth pages all use
- * the Amanah tokens above. The public charity sites use the shared site-* / gold tokens (no per-charity colors).
+ * One look for every charity. Dashboards, the Super Admin panel and the auth pages use the tokens above.
+ * The public charity sites use the shared site-* / gold tokens (no per-charity colors).
  */
 
 @layer base {

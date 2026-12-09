@@ -16,7 +16,7 @@
         @endif
     </div>
 
-    <section class="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Donors') }}">
+    <section class="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Donors') }}">
         <div class="flex flex-wrap items-center gap-3 p-4">
             <div class="relative min-w-0 flex-1 sm:max-w-sm">
                 <label for="donor-search" class="sr-only">{{ __('Search donors') }}</label>
@@ -29,13 +29,13 @@
         @if (trim($search) !== '')
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-canvas/60 px-4 py-2 sm:px-6">
                 <p class="text-sm text-foreground" role="status">{{ __('Donors matching “:search”', ['search' => trim($search)]) }}</p>
-                <button type="button" wire:click="clearSearch" class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Clear search') }}</button>
+                <button type="button" wire:click="clearSearch" class="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Clear search') }}</button>
             </div>
         @endif
 
         @if ($donors->isEmpty())
             <div class="flex flex-col items-center border-t border-border px-6 py-16 text-center">
-                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-hover"><x-icon name="heart" class="size-6" /></span>
+                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-ink"><x-icon name="heart" class="size-6" /></span>
                 @if (trim($search) !== '')
                     <h2 class="mt-3 font-semibold text-foreground">{{ __('No donors match your search') }}</h2>
                 @else
@@ -92,7 +92,7 @@
     </section>
 
     {{-- FR-21 --}}
-    <section class="rounded-2xl border border-border/60 bg-card p-4 shadow-soft sm:p-6" aria-labelledby="export-heading">
+    <section class="rounded-3xl border border-border/60 bg-card p-4 shadow-soft sm:p-6" aria-labelledby="export-heading">
         <h2 id="export-heading" class="font-semibold text-foreground">{{ __('Export donations') }}</h2>
         <p class="mt-0.5 text-sm text-muted-foreground">{{ __('A CSV file (opens in Excel) with every donation between two dates. We email you a link when it is ready.') }}</p>
 

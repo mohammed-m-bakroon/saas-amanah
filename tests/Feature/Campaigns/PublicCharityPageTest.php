@@ -146,7 +146,7 @@ describe('site content', function () {
         $this->get('http://sawt.amanah.test/')
             ->assertOk()
             ->assertSee('tenants/1/site/cover.jpg')
-            ->assertSee('<h1 class="text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight">Warm clothes for every family</h1>', false)
+            ->assertSee('<h1 class="text-4xl font-black leading-tight tracking-tight sm:text-6xl sm:leading-none">Warm clothes for every family</h1>', false)
             ->assertSee('We help families in winter.')
             ->assertSee('href="#campaigns"', false)
             ->assertSee("Founded in 2010.\nRun by volunteers.")
@@ -178,7 +178,7 @@ describe('site content', function () {
         $this->tenant->update(['settings' => ['locale' => 'en']]);
 
         $this->get('http://sawt.amanah.test/')
-            ->assertSee('<h1 class="text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight">Sawt Charity</h1>', false)
+            ->assertSee('<h1 class="text-4xl font-black leading-tight tracking-tight sm:text-6xl sm:leading-none">Sawt Charity</h1>', false)
             ->assertSee('site-pattern bg-site-deep', false)
             ->assertDontSee('Contact us')
             ->assertDontSee('About Sawt Charity')

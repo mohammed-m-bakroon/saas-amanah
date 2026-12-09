@@ -18,16 +18,16 @@
 <head>
     <meta charset="utf-8">
     <style>
-        body { font-size: 11pt; color: #0f172a; }
+        body { font-size: 11pt; color: #0e0f0c; }
         /* mPDF has no CSS variables: the site-deep and gold tokens of app.css, the same for every charity. */
-        .band { background-color: #0f3d24; color: #ffffff; padding: 28px 40px; }
-        .accent { background-color: #b45309; height: 5px; }
+        .band { background-color: #0e0f0c; color: #ffffff; padding: 28px 40px; }
+        .accent { background-color: #9fe870; height: 5px; }
         .content { padding: 32px 40px; }
-        .muted { color: #475569; }
+        .muted { color: #454745; }
         table.details { width: 100%; border-collapse: collapse; margin-top: 18px; }
-        table.details td { padding: 9px 0; border-bottom: 1px solid #e2e8f0; text-align: {{ $align }}; }
-        table.details td.label { width: 38%; color: #475569; }
-        .total { margin-top: 26px; padding: 18px 20px; background-color: #f1f5f9; }
+        table.details td { padding: 9px 0; border-bottom: 1px solid #dcdfd9; text-align: {{ $align }}; }
+        table.details td.label { width: 38%; color: #454745; }
+        .total { margin-top: 26px; padding: 18px 20px; background-color: #e8ebe6; }
     </style>
 </head>
 <body>

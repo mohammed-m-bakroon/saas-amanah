@@ -349,6 +349,11 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
 
 ## UI / design system
 
+- **Wise look (`design/wise`, the user's choice, overrides the colors/fonts/shapes described below):** `DESIGN.md` in the
+  root (Wise-inspired, from VoltAgent/awesome-design-md, MIT) is the base; mapping + contrast in MASTER.md's first section.
+  Lime `primary`/`accent`/`gold` is a **fill only** with ink text; brand-colored **text/icons/links/borders/rings use
+  `text-primary-ink`** (`hover:text-primary-ink-hover`), never `text-primary` (1.5:1). Sage page, white cards
+  `rounded-3xl`, pill buttons `rounded-full`, Inter (Latin) + Cairo (Arabic). Site tokens: forest `site`, ink `site-deep`.
 - Source of truth: `design-system/amanah/MASTER.md` (made with the ui-ux-pro-max skill; its "Amanah adjustments"
   table overrides the generated values). Tokens are Tailwind `@theme` colors in `resources/css/app.css`: use
   `bg-primary`, `text-muted-foreground`, `border-input`, `bg-accent` (main conversion CTA only)… never raw hex or

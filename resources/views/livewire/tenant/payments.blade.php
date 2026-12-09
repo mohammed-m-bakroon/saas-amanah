@@ -2,7 +2,7 @@
     $toneClasses = [
         'success' => 'bg-success-bg text-success ring-success/20',
         'warning' => 'bg-warning-bg text-warning ring-warning/20',
-        'primary' => 'bg-primary/10 text-primary-hover ring-primary/20',
+        'primary' => 'bg-primary/10 text-primary-ink ring-primary-ink/20',
     ];
 @endphp
 
@@ -51,7 +51,7 @@
     </section>
 
     {{-- How donations work --}}
-    <section class="rounded-2xl border border-border/60 bg-card p-5 shadow-soft" aria-labelledby="how-heading">
+    <section class="rounded-3xl border border-border/60 bg-card p-5 shadow-soft" aria-labelledby="how-heading">
         <h2 id="how-heading" class="text-lg font-semibold text-foreground">{{ __('How donations work') }}</h2>
         <ul class="mt-3 space-y-3 text-sm text-foreground">
             @foreach ([

@@ -9,7 +9,7 @@
     $initials = fn (string $name): string => collect(preg_split('/\s+/u', trim($name)) ?: [])->filter()->take(2)
         ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 
-    $tableCard = 'overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft';
+    $tableCard = 'overflow-hidden rounded-3xl border border-border/60 bg-card shadow-soft';
     $th = 'px-4 py-3 text-start text-xs font-semibold text-muted-foreground';
     $td = 'px-4 py-3 text-sm';
     $rowAction = 'inline-flex min-h-11 items-center gap-1 rounded-xl px-2.5 text-sm font-medium transition-colors duration-150';
@@ -48,13 +48,13 @@
                         </p>
                         <p class="mt-1 text-foreground">{{ __('Remove a member or cancel an invitation, or upgrade your plan.') }}</p>
                         @can('manageBilling', $this->tenant)
-                            <a href="{{ route('tenant.billing') }}" class="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('See plans') }}</a>
+                            <a href="{{ route('tenant.billing') }}" class="mt-1 inline-flex min-h-11 items-center font-semibold text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('See plans') }}</a>
                         @endcan
                     </div>
                 </div>
             @elseif ($seatsLeft !== null)
                 <p class="flex items-start gap-2 rounded-xl bg-canvas p-3 text-sm text-muted-foreground">
-                    <x-icon name="info" class="mt-0.5 size-5 shrink-0 text-primary-hover" />
+                    <x-icon name="info" class="mt-0.5 size-5 shrink-0 text-primary-ink" />
                     <span>
                         {{ __('Your :plan plan allows :count team members, including pending invitations.', ['plan' => $plan->name(), 'count' => $plan->limit(\App\Domain\Billing\PlanLimits::TEAM_MEMBERS)]) }}
                         <span class="font-semibold text-foreground">{{ trans_choice('You can invite :count more person.|You can invite :count more people.', $seatsLeft) }}</span>
@@ -94,7 +94,7 @@
             @if ($seatsLeft === 0)
                 {{-- Nothing to add: the notice above explains why. --}}
             @elseif (count($invites) < $maxRows)
-                <button type="button" wire:click="addRow" class="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border-2 border-dashed border-foreground/15 text-sm font-medium text-primary transition-colors duration-150 hover:border-primary hover:bg-primary/5">
+                <button type="button" wire:click="addRow" class="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border-2 border-dashed border-foreground/15 text-sm font-medium text-primary-ink transition-colors duration-150 hover:border-primary-ink hover:bg-primary/5">
                     <x-icon name="plus" class="size-4" />
                     {{ __('Add another member') }}
                 </button>
@@ -139,7 +139,7 @@
                         <tr class="transition-colors duration-75 hover:bg-canvas/50" wire:key="member-{{ $member->id }}">
                             <td class="{{ $td }} sm:ps-6">
                                 <div class="flex items-center gap-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary-hover" aria-hidden="true">{{ $initials($member->name) }}</span>
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary-ink" aria-hidden="true">{{ $initials($member->name) }}</span>
                                     <div class="min-w-0">
                                         <p class="font-medium text-foreground">
                                             {{ $member->name }}
@@ -178,7 +178,7 @@
 
         @if ($this->invitations->isEmpty())
             <div class="flex flex-col items-center border-t border-border px-6 py-12 text-center">
-                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-hover"><x-icon name="envelope-open" class="size-6" /></span>
+                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-ink"><x-icon name="envelope-open" class="size-6" /></span>
                 <p class="mt-3 font-medium text-foreground">{{ __('No pending invitations.') }}</p>
                 <p class="mt-1 text-sm text-muted-foreground">{{ __('Invitations you send appear here until they are accepted.') }}</p>
             </div>
@@ -208,7 +208,7 @@
                                 <td class="{{ $td }} sm:pe-6">
                                     <div class="flex justify-end gap-1">
                                         @can('inviteAs', [$this->tenant, $invitation->role])
-                                            <button type="button" wire:click="resend({{ $invitation->id }})" class="{{ $rowAction }} text-primary hover:bg-primary/10">
+                                            <button type="button" wire:click="resend({{ $invitation->id }})" class="{{ $rowAction }} text-primary-ink hover:bg-primary/10">
                                                 <x-icon name="arrow-path" class="size-4" />
                                                 {{ __('Resend') }}
                                             </button>

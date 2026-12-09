@@ -12,38 +12,37 @@
 
 ---
 
-## Amanah adjustments (override the generated values below)
+## Wise look (design/wise, 2026-12-09) — overrides everything below
 
-The generated palette was checked for WCAG contrast and adjusted. **These values win**; they live as
-Tailwind tokens in `resources/css/app.css` (`@theme`) — use `bg-primary`, `text-muted-foreground`,
-`border-input`… never raw hex in Blade.
+The user chose to restyle the whole app (public sites, dashboards, admin, auth) after the Wise-inspired
+`DESIGN.md` in the project root (from VoltAgent/awesome-design-md, MIT). That file is the base; the table below
+is how it maps onto Amanah's tokens in `resources/css/app.css` (`@theme`). Never raw hex in Blade.
 
-| Token | Hex | Why |
-|-------|-----|-----|
-| `primary` | `#0E7490` | `#0891B2` + white text is 3.7:1 (fails). `#0E7490` + white = 5.36:1 |
-| `primary-hover` | `#155E75` | 7.27:1 with white |
-| `accent` | `#C2410C` | Orange CTA. `#EA580C` + white is 3.56:1 (fails); `#C2410C` = 5.18:1. Main conversion CTA only |
-| `background` | `#F8FAFC` | Neutral, not cyan: the same layout hosts charity dashboards that use their own brand colors |
-| `foreground` | `#0F172A` | 17:1 on background |
-| `muted-foreground` | `#475569` | 7.58:1 on white (helper text, secondary links) |
-| `border` | `#E2E8F0` | Decorative card/section borders only |
-| `input` | `#64748B` | Form-control borders must reach 3:1 (WCAG 1.4.11); 4.76:1. `#A5F3FC` was 1.25:1 |
-| `destructive` | `#DC2626` | 4.83:1 on white |
-| `ring` | `#0E7490` | Global 3px `:focus-visible` outline |
-| `canvas` | `#F3F4F6` | Dashboard page background behind the floating white cards |
-| `info` | `#1D4ED8` | Edit row actions in tables (6.7:1 on white) |
+| Token | Light | Dark | Why |
+|-------|-------|------|-----|
+| `primary` / `accent` | `#9FE870` lime | same | Wise green. **Fill only** (buttons, active pills, bars, tints) with `on-primary` ink text: 13.1:1 |
+| `primary-hover` | `#CDFFAD` | same | Wise's lighter active green |
+| `primary-ink` | `#163300` forest | `#9FE870` | Brand color as **text, icons, links, borders, rings, checkboxes**: lime text on white is 1.5:1. 13.9:1 on white |
+| `primary-ink-hover` | `#0E0F0C` | `#CDFFAD` | Link hover |
+| `background` / `canvas` | `#E8EBE6` sage | `#0E0F0C` | Page; white cards on sage = the elevation (flat, almost no shadow) |
+| `foreground` | `#0E0F0C` ink | `#E8EBE6` | 16:1 |
+| `muted-foreground` | `#454745` | `#A7AAA3` | 9.4:1 / 7.5:1 on the card. Wise's `#868685` mute fails for text |
+| `input` | `#868685` | `#74786F` | Control borders ≥ 3:1 |
+| `destructive` | `#D03238` | `#FF7A7F` | 5.0:1 / 7.0:1 |
+| `success` on `success-bg` | `#054D28` on `#E2F6D5` | `#8EE6A3` on `#10291A` | |
+| `warning` on `warning-bg` | `#8A5300` on `#FFF4C2` | `#FFD11A` on `#2B2408` | Wise's `#B86700` is 3.5:1 on white (fails) |
+| `ring` | `#163300` | `#9FE870` | Global 3px focus outline (a lime ring would be invisible on white) |
+| `site` / `site-deep` | `#163300` / `#0E0F0C` | — | Public site structure (progress, selected, links) / dark hero band |
+| `site-soft` / `site-canvas` | `#E2F6D5` / `#E8EBE6` | — | Tints / page |
+| `gold` (name kept) | `#9FE870` + ink text | — | Donate actions only |
 
-**Charity dashboard (v3):** the body has `.theme-dashboard`, which makes `primary` / `primary-hover` / `ring`
-orange (`#C2410C` / `#9A3412`) on dashboard pages only. Layout: grey `canvas`, floating white sidebar card,
-separate top-bar card, page content in white `rounded-2xl` cards, outlined status pills with a dot
-(`<x-badge>`), tables with a light header and coloured icon actions (info = edit, primary = state change,
-destructive = delete).
-
-- **Font:** Cairo for both languages (chosen by the user in v4; Lexend / Source Sans 3 have no Arabic glyphs).
-  Loaded from Bunny Fonts (GDPR-friendly Google Fonts mirror).
-- **Charity branding stays separate:** `--brand-primary` / `--brand-secondary` (FR-03) colour the header
-  and the public donation site of a tenant. The tokens above are Amanah's own UI.
+- **Shapes:** buttons and Donate links are pills (`rounded-full`), cards `rounded-3xl` (24px), inputs `rounded-xl`.
+- **Type:** Inter for Latin (Wise's open substitute for Wise Sans), Cairo for Arabic (Inter has no Arabic glyphs:
+  `--font-sans: 'Inter', 'Cairo', …`, both from Bunny Fonts). Public hero headline `font-black` (900), like Wise.
+- **Receipt PDF** (mPDF, no CSS variables) uses the same hex: ink band, lime line.
 - **RTL:** use logical utilities (`ms-*`, `pe-*`, `start-*`, `end-*`, `rounded-s-*`), never `left/right`.
+
+Everything below this section is the original generated file (history).
 
 ---
 

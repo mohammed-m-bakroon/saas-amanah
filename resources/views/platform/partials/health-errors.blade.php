@@ -5,7 +5,7 @@
 <x-card class="mt-6" :heading="__('Latest errors')" :description="__('Unresolved errors reported to Sentry in the last 14 days.')" :padded="false">
     @if ($sentry['link'])
         <x-slot:actions>
-            <a href="{{ $sentry['link'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-muted">
+            <a href="{{ $sentry['link'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-primary-ink hover:bg-muted">
                 <x-icon name="external" class="size-4" />{{ __('Open Sentry') }}
             </a>
         </x-slot:actions>
@@ -22,7 +22,7 @@
             @forelse ($sentry['issues'] as $issue)
                 <li class="flex items-start gap-3 px-5 py-3">
                     <div class="min-w-0 flex-1">
-                        <a href="{{ $issue['url'] }}" target="_blank" rel="noopener noreferrer" class="block truncate font-medium text-foreground hover:text-primary hover:underline" dir="ltr" title="{{ $issue['title'] }}">{{ $issue['title'] }}</a>
+                        <a href="{{ $issue['url'] }}" target="_blank" rel="noopener noreferrer" class="block truncate font-medium text-foreground hover:text-primary-ink hover:underline" dir="ltr" title="{{ $issue['title'] }}">{{ $issue['title'] }}</a>
                         @if ($issue['culprit'] !== '')
                             <p class="truncate text-sm text-muted-foreground" dir="ltr">{{ $issue['culprit'] }}</p>
                         @endif

@@ -17,7 +17,7 @@
         .','.round($height - 2 - ($value / $max) * ($height - 6), 2);
 @endphp
 <svg viewBox="0 0 100 {{ $height }}" preserveAspectRatio="none" role="img" aria-label="{{ $label }}"
-    {{ $attributes->class('h-12 w-full text-primary rtl:-scale-x-100') }}>
+    {{ $attributes->class('h-12 w-full text-primary-ink rtl:-scale-x-100') }}>
     @if ($count === 0)
         <line x1="0" y1="{{ $height - 2 }}" x2="100" y2="{{ $height - 2 }}" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5" vector-effect="non-scaling-stroke" />
     @elseif ($type === 'bars')

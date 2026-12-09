@@ -6,7 +6,7 @@
 --}}
 <span {{ $attributes->class([
     'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold',
-    'bg-primary/10 text-primary-hover' => $color === 'primary',
+    'bg-primary/10 text-primary-ink' => $color === 'primary',
     'bg-success-bg text-success' => $color === 'success',
     'bg-warning-bg text-warning' => $color === 'warning',
     'bg-destructive/10 text-destructive' => $color === 'danger',

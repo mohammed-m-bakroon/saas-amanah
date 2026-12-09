@@ -18,7 +18,7 @@
     </x-slot:actions>
 </x-page-header>
 
-<section class="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Charities') }}">
+<section class="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Charities') }}">
     <div class="flex flex-wrap items-center gap-4 p-4">
         <div class="flex w-full flex-wrap gap-2">
             <div class="relative min-w-0 flex-1 sm:max-w-sm">
@@ -40,13 +40,13 @@
     @if ($filtered)
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/60 px-4 py-2 sm:px-6">
             <p class="text-sm text-foreground" role="status">{{ trans_choice(':count charity found|:count charities found', $charities->total()) }}</p>
-            <button type="button" wire:click="clearFilters" class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Clear filters') }}</button>
+            <button type="button" wire:click="clearFilters" class="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Clear filters') }}</button>
         </div>
     @endif
 
     @if ($charities->isEmpty())
         <div class="flex flex-col items-center border-t border-border px-6 py-16 text-center">
-            <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-hover"><x-icon name="building" class="size-6" /></span>
+            <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-ink"><x-icon name="building" class="size-6" /></span>
             <h2 class="mt-3 font-semibold text-foreground">{{ $filtered ? __('No charities match') : __('No charities yet') }}</h2>
         </div>
     @else
@@ -70,7 +70,7 @@
                                     @if ($charity->logoUrl())
                                         <img src="{{ $charity->logoUrl() }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-xl border border-border bg-white object-contain p-0.5">
                                     @else
-                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($charity->name, 0, 1) }}</span>
+                                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary-ink" aria-hidden="true">{{ mb_substr($charity->name, 0, 1) }}</span>
                                     @endif
                                     <div class="min-w-0">
                                         <a href="{{ route('admin.charities.show', $charity) }}" class="font-medium text-foreground underline-offset-2 hover:underline">{{ $charity->name }}</a>
