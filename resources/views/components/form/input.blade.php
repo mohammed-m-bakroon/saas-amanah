@@ -19,7 +19,7 @@
     <div @class([
         'flex min-h-11 overflow-hidden rounded-xl bg-card shadow-sm ring-1 transition duration-75 focus-within:ring-2',
         'ring-destructive focus-within:ring-destructive' => $error,
-        'ring-foreground/15 focus-within:ring-primary' => ! $error,
+        'ring-foreground/15 focus-within:ring-primary-ink' => ! $error,
     ])>
         @if ($prefixIcon)
             <span class="flex shrink-0 items-center ps-3 text-muted-foreground"><x-icon :name="$prefixIcon" class="size-5" /></span>

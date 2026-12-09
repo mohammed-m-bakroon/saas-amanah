@@ -4,7 +4,7 @@
     <section aria-labelledby="recent-gifts-heading" class="border-b border-border/60 bg-card">
         <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4">
             <h2 id="recent-gifts-heading" class="flex shrink-0 items-center gap-2 text-sm font-bold text-foreground">
-                <x-icon name="heart" class="size-5 text-gold" />{{ __('Recent gifts') }}
+                <x-icon name="heart" class="size-5 text-site" />{{ __('Recent gifts') }}
             </h2>
             {{-- Phones: a row that scrolls sideways (focusable, so keyboards can scroll it); wide screens: five even columns. --}}
             <ul tabindex="0" aria-labelledby="recent-gifts-heading" class="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">

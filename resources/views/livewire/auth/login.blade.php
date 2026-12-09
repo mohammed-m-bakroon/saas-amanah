@@ -6,7 +6,7 @@
         <x-field name="password" type="password" :label="__('Password')" wire:model="password" required autocomplete="current-password" dir="ltr" />
 
         <label class="flex min-h-11 items-center gap-3 text-sm text-foreground">
-            <input type="checkbox" wire:model="remember" class="size-5 rounded border-input accent-primary">
+            <input type="checkbox" wire:model="remember" class="size-5 rounded border-input accent-primary-ink">
             {{ __('Remember me') }}
         </label>
 
@@ -25,6 +25,6 @@
 
     <p class="mt-6 text-center text-sm text-muted-foreground">
         {{ __('New here?') }}
-        <a href="{{ route('register') }}" class="font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Register your charity') }}</a>
+        <a href="{{ route('register') }}" class="font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Register your charity') }}</a>
     </p>
 </div>

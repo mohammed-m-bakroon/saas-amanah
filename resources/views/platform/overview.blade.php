@@ -5,7 +5,7 @@
 
     /** @var \App\Domain\Platform\PlatformMetrics $metrics */
     $locale = app()->getLocale();
-    $sectionLink = 'inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary transition-colors duration-150 hover:text-primary-hover';
+    $sectionLink = 'inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary-ink transition-colors duration-150 hover:text-primary-ink-hover';
     $readOnly = $metrics->charitiesByStatus[TenantStatus::ReadOnly->value] ?? 0;
     $suspended = $metrics->charitiesByStatus[TenantStatus::Suspended->value] ?? 0;
 
@@ -48,7 +48,7 @@
 <x-layouts.admin :title="__('Overview')">
     <x-page-header :title="__('Platform overview')" :description="__('Every charity on Amanah at a glance.')">
         <x-slot:actions>
-            <a href="{{ route('admin.charities') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+            <a href="{{ route('admin.charities') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                 <x-icon name="building" class="size-5" />{{ __('All charities') }}
             </a>
         </x-slot:actions>
@@ -123,7 +123,7 @@
                     <p class="mt-2 text-sm text-muted-foreground">{{ __('No new charities in the last 30 days.') }}</p>
                 </div>
             @else
-                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" preserveAspectRatio="none" class="h-40 w-full text-primary rtl:-scale-x-100"
+                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" preserveAspectRatio="none" class="h-40 w-full text-primary-ink rtl:-scale-x-100"
                     role="img" aria-label="{{ __('New charities per day over the last 30 days, :count in total.', ['count' => $signupTotal]) }}">
                     @foreach ($signups as $index => $day)
                         @php
@@ -276,7 +276,7 @@
                 @forelse ($newest as $tenant)
                     <li>
                         <a href="{{ route('admin.charities.show', $tenant) }}" class="flex items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-muted/50">
-                            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary-ink" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-sm font-medium text-foreground">{{ $tenant->name }}</span>
                                 <span class="block text-xs text-muted-foreground">{{ $tenant->created_at?->diffForHumans() }}</span>

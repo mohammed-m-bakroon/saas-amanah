@@ -56,7 +56,7 @@ enum AdminActionType: string
         return match ($this) {
             self::CharitySuspended => 'bg-destructive/10 text-destructive',
             self::CharityReactivated => 'bg-success-bg text-success',
-            self::DashboardViewed => 'bg-primary/10 text-primary-hover',
+            self::DashboardViewed => 'bg-primary/10 text-primary-ink',
             self::TrialExtended => 'bg-warning-bg text-warning',
             self::VerificationResent, self::CharitiesExported, self::JobRetried => 'bg-muted text-muted-foreground',
         };

@@ -11,7 +11,7 @@
     $canManageCampaigns = $user->can('manageCampaigns', $tenant);
     $canManageTeam = $user->can('manageTeam', $tenant);
     $currency = $donationStats->currency;
-    $sectionLink = 'inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary transition-colors duration-150 hover:text-primary-hover';
+    $sectionLink = 'inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary-ink transition-colors duration-150 hover:text-primary-ink-hover';
 
     // FR-22: donation numbers (UTC month), from the daily summaries.
     $other = collect($donationStats->otherCurrencies)->map(fn (int $amount, string $code): string => Money::format($amount, $code))->implode(' · ');
@@ -69,7 +69,7 @@
     <x-page-header :title="__('Overview')" :description="__('Welcome back, :name.', ['name' => $user->name])">
         @if ($canManageCampaigns)
             <x-slot:actions>
-                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                     <x-icon name="plus" class="size-5" />{{ __('New campaign') }}
                 </a>
             </x-slot:actions>
@@ -94,7 +94,7 @@
                     <p class="mt-2 text-sm text-muted-foreground">{{ __('No donations in the last 30 days yet.') }}</p>
                 </div>
             @else
-                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" preserveAspectRatio="none" class="h-40 w-full text-primary rtl:-scale-x-100"
+                <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" preserveAspectRatio="none" class="h-40 w-full text-primary-ink rtl:-scale-x-100"
                     role="img" aria-label="{{ __('Donations per day over the last 30 days, :amount in total.', ['amount' => Money::format($chartTotal, $currency)]) }}">
                     @foreach ($dailyDonations as $index => $day)
                         @php($barHeight = $day['amount'] > 0 ? max(3, round($day['amount'] / $chartMax * ($chartHeight - 4))) : 2)
@@ -126,7 +126,7 @@
                             <span @class([
                                 'flex size-8 shrink-0 items-center justify-center rounded-full',
                                 'bg-warning-bg text-warning' => $warning,
-                                'bg-primary/10 text-primary-hover' => ! $warning,
+                                'bg-primary/10 text-primary-ink' => ! $warning,
                             ])>
                                 <x-icon :name="$warning ? 'warning' : 'clock'" class="size-4" />
                             </span>
@@ -179,7 +179,7 @@
                 @foreach ($quickActions as $action)
                     <li>
                         <a href="{{ $action['url'] }}" class="flex min-h-12 items-center gap-3 px-5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted">
-                            <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-hover"><x-icon :name="$action['icon']" class="size-4" /></span>
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-ink"><x-icon :name="$action['icon']" class="size-4" /></span>
                             <span class="flex-1">{{ $action['label'] }}</span>
                             <x-icon name="chevron-down" class="size-4 -rotate-90 text-muted-foreground rtl:rotate-90" />
                         </a>
@@ -246,7 +246,7 @@
 
             {{-- The charity at a glance --}}
             <x-card :heading="__('Your charity')">
-                <a href="{{ $tenant->url() }}" dir="ltr" class="block truncate text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ $tenant->subdomain }}.{{ config('tenancy.central_domain') }}</a>
+                <a href="{{ $tenant->url() }}" dir="ltr" class="block truncate text-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ $tenant->subdomain }}.{{ config('tenancy.central_domain') }}</a>
                 <dl class="mt-4 divide-y divide-border text-sm">
                     <div class="flex justify-between gap-4 py-2">
                         <dt class="text-muted-foreground">{{ __('Drafts') }}</dt>

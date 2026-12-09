@@ -15,7 +15,7 @@
     <x-page-header :title="__('Campaigns')" :description="__('Plan and follow your fundraising campaigns.')" class="!mb-2">
         @if ($canManage)
             <x-slot:actions>
-                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                <a href="{{ route('tenant.campaigns.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                     <x-icon name="plus" class="size-5" />
                     {{ __('New campaign') }}
                 </a>
@@ -30,13 +30,13 @@
             </p>
         @endif
         @if ($error)
-            <p class="flex items-center gap-2 rounded-2xl bg-card p-3 text-sm font-medium text-destructive ring-1 ring-destructive/30" role="alert">
+            <p class="flex items-center gap-2 rounded-3xl bg-card p-3 text-sm font-medium text-destructive ring-1 ring-destructive/30" role="alert">
                 <x-icon name="warning" class="size-5" />{{ $error }}
             </p>
         @endif
     </div>
 
-    <section class="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Campaigns') }}">
+    <section class="overflow-hidden rounded-3xl border border-border/60 bg-card shadow-soft" aria-label="{{ __('Campaigns') }}">
         <div class="flex flex-wrap items-center gap-3 p-4">
             <div class="relative min-w-0 flex-1 sm:max-w-sm">
                 <label for="campaign-search" class="sr-only">{{ __('Search campaigns') }}</label>
@@ -51,13 +51,13 @@
                 <p class="text-sm text-foreground" role="status">
                     {{ trans_choice(':count campaign matches “:search”.|:count campaigns match “:search”.', $this->campaigns->count(), ['search' => trim($search)]) }}
                 </p>
-                <button type="button" wire:click="clearSearch" class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Clear search') }}</button>
+                <button type="button" wire:click="clearSearch" class="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Clear search') }}</button>
             </div>
         @endif
 
         @if ($this->campaigns->isEmpty())
             <div class="flex flex-col items-center border-t border-border px-6 py-16 text-center">
-                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-hover"><x-icon name="megaphone" class="size-6" /></span>
+                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-ink"><x-icon name="megaphone" class="size-6" /></span>
                 @if (trim($search) !== '')
                     <h2 class="mt-3 font-semibold text-foreground">{{ __('No campaigns match your search') }}</h2>
                     <p class="mt-1 text-sm text-muted-foreground">{{ __('Try another word, in Arabic or English.') }}</p>
@@ -124,7 +124,7 @@
                                                 @case(CampaignStatus::Draft)
                                                     <button type="button" wire:click="publish({{ $campaign->id }})"
                                                         wire:confirm="{{ __('Publish this campaign? It will be visible to the public.') }}"
-                                                        class="{{ $iconAction }} text-primary hover:bg-primary/10"
+                                                        class="{{ $iconAction }} text-primary-ink hover:bg-primary/10"
                                                         aria-label="{{ __('Publish') }}" title="{{ __('Publish') }}"><x-icon name="paper-airplane" class="size-4 rtl:-scale-x-100" /></button>
                                                     <button type="button" wire:click="delete({{ $campaign->id }})"
                                                         wire:confirm="{{ __('Delete this draft? This cannot be undone.') }}"
@@ -134,7 +134,7 @@
                                                 @case(CampaignStatus::Published)
                                                     <button type="button" wire:click="complete({{ $campaign->id }})"
                                                         wire:confirm="{{ __('Mark this campaign as completed? It will stop accepting donations.') }}"
-                                                        class="{{ $iconAction }} text-primary hover:bg-primary/10"
+                                                        class="{{ $iconAction }} text-primary-ink hover:bg-primary/10"
                                                         aria-label="{{ __('Mark as completed') }}" title="{{ __('Mark as completed') }}"><x-icon name="flag" class="size-4" /></button>
                                                     @break
                                                 @case(CampaignStatus::Completed)

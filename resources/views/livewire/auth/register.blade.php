@@ -38,6 +38,6 @@
 
     <p class="mt-6 text-center text-sm text-muted-foreground">
         {{ __('Already have an account?') }}
-        <a href="{{ route('login') }}" class="font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ __('Log in') }}</a>
+        <a href="{{ route('login') }}" class="font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ __('Log in') }}</a>
     </p>
 </div>

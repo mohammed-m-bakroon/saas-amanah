@@ -8,7 +8,7 @@
     $locale = app()->getLocale();
     $plan = app(\App\Domain\Tenancy\TenantManager::class)->runAs($tenant, fn () => $tenant->currentPlan());
     $subscription = $details['subscription'];
-    $card = 'rounded-2xl border border-border/60 bg-card shadow-soft';
+    $card = 'rounded-3xl border border-border/60 bg-card shadow-soft';
     $row = 'flex justify-between gap-4 py-2 text-sm';
     $canSuspend = in_array($tenant->status, [TenantStatus::Active, TenantStatus::ReadOnly], true);
     $canExtendTrial = \App\Domain\Platform\Actions\ExtendTrial::canExtend($tenant, app(\App\Domain\Tenancy\TenantManager::class));
@@ -18,11 +18,11 @@
     <x-page-header :title="$tenant->name" :breadcrumbs="[route('admin.charities') => __('Charities'), $tenant->name]" class="!mb-0" />
 
     {{-- Who this charity is, and the way into its dashboard (read-only). --}}
-    <section class="flex flex-wrap items-center gap-4 rounded-2xl border border-border/60 bg-card p-5 shadow-soft" aria-label="{{ __('Charity') }}">
+    <section class="flex flex-wrap items-center gap-4 rounded-3xl border border-border/60 bg-card p-5 shadow-soft" aria-label="{{ __('Charity') }}">
         @if ($tenant->logoUrl())
             <img src="{{ $tenant->logoUrl() }}" alt="" width="56" height="56" class="size-14 shrink-0 rounded-xl border border-border bg-white object-contain p-1">
         @else
-            <span class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl font-bold text-primary-hover" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
+            <span class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl font-bold text-primary-ink" aria-hidden="true">{{ mb_substr($tenant->name, 0, 1) }}</span>
         @endif
         <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
@@ -41,7 +41,7 @@
             @if ($tenant->status !== TenantStatus::Suspended)
                 <form method="POST" action="{{ route('admin.charities.inspect', $tenant) }}">
                     @csrf
-                    <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
+                    <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover">
                         <x-icon name="eye" class="size-5" />{{ __('Open dashboard (read-only)') }}
                     </button>
                 </form>
@@ -64,7 +64,7 @@
                 <dl class="mt-2 divide-y divide-border">
                     <div class="{{ $row }}">
                         <dt class="text-muted-foreground">{{ __('Site') }}</dt>
-                        <dd><a href="{{ $tenant->url() }}" dir="ltr" class="font-medium text-primary underline underline-offset-2 hover:text-primary-hover">{{ $tenant->subdomain }}.{{ config('tenancy.central_domain') }}</a></dd>
+                        <dd><a href="{{ $tenant->url() }}" dir="ltr" class="font-medium text-primary-ink underline underline-offset-2 hover:text-primary-ink-hover">{{ $tenant->subdomain }}.{{ config('tenancy.central_domain') }}</a></dd>
                     </div>
                     <div class="{{ $row }}">
                         <dt class="text-muted-foreground">{{ __('Owners') }}</dt>
@@ -145,7 +145,7 @@
                         <form method="POST" action="{{ route('admin.charities.inspect', $tenant) }}">
                             @csrf
                             <input type="hidden" name="to" value="activity">
-                            <button type="submit" class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary-hover">{{ __('See the full log') }}</button>
+                            <button type="submit" class="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink hover:text-primary-ink-hover">{{ __('See the full log') }}</button>
                         </form>
                     </x-slot:actions>
                 @endif
@@ -159,7 +159,7 @@
             {{-- FR-24: what Super Admins did to this charity. --}}
             <x-card :heading="__('Admin history')" :padded="false">
                 <x-slot:actions>
-                    <a href="{{ route('admin.activity') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary-hover">{{ __('All admin activity') }}</a>
+                    <a href="{{ route('admin.activity') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink hover:text-primary-ink-hover">{{ __('All admin activity') }}</a>
                 </x-slot:actions>
                 @if ($this->history->isEmpty())
                     <p class="px-5 py-6 text-sm text-muted-foreground">{{ __('No admin has changed or opened this charity yet.') }}</p>

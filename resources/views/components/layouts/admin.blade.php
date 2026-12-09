@@ -26,7 +26,7 @@
 
     // Soft look, same as the charity dashboard shell.
     $navLink = 'relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors duration-150';
-    $navActive = 'bg-primary/10 font-semibold text-primary-hover before:absolute before:inset-y-2 before:-start-3 before:w-1 before:rounded-e-full before:bg-primary';
+    $navActive = 'bg-primary/10 font-semibold text-primary-ink before:absolute before:inset-y-2 before:-start-3 before:w-1 before:rounded-e-full before:bg-primary';
     $iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground';
     $menuItem = 'flex min-h-11 w-full items-center gap-3 px-4 text-sm text-foreground transition-colors duration-150 hover:bg-muted';
 @endphp
@@ -46,7 +46,7 @@
         'default' => __('Something went wrong. Please try again.'),
         'close' => __('Close'),
     ], JSON_UNESCAPED_UNICODE) }}">
-    <a href="#main" class="sr-only rounded-md bg-primary px-4 py-2 font-semibold text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]">
+    <a href="#main" class="sr-only rounded-full bg-primary px-4 py-2 font-semibold text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60]">
         {{ __('Skip to content') }}
     </a>
 
@@ -62,7 +62,7 @@
             </span>
             <div class="min-w-0 flex-1 leading-tight">
                 <p class="truncate font-semibold text-foreground">{{ config('app.name') }}</p>
-                <p class="truncate text-xs font-medium text-primary-hover">{{ __('Platform admin') }}</p>
+                <p class="truncate text-xs font-medium text-primary-ink">{{ __('Platform admin') }}</p>
             </div>
             <button type="button" data-sidebar-close class="{{ $iconButton }} lg:hidden" aria-label="{{ __('Close menu') }}">
                 <x-icon name="close" />
@@ -131,14 +131,14 @@
                 <details class="relative">
                     <summary class="flex min-h-11 list-none items-center gap-2 rounded-full px-2 transition-colors duration-150 hover:bg-muted [&::-webkit-details-marker]:hidden"
                         aria-label="{{ __('Account menu') }}">
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-hover" aria-hidden="true">{{ $initials }}</span>
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-ink" aria-hidden="true">{{ $initials }}</span>
                         <span class="hidden min-w-0 text-start leading-tight md:block">
                             <span class="block max-w-40 truncate text-sm font-semibold text-foreground">{{ $user->name }}</span>
                             <span class="block text-xs text-muted-foreground">{{ __('Super Admin') }}</span>
                         </span>
                         <x-icon name="chevron-down" class="hidden size-4 text-muted-foreground md:block" />
                     </summary>
-                    <div class="absolute end-0 z-40 mt-2 w-60 overflow-hidden rounded-2xl border border-border/60 bg-card py-1 shadow-soft">
+                    <div class="absolute end-0 z-40 mt-2 w-60 overflow-hidden rounded-3xl border border-border/60 bg-card py-1 shadow-soft">
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="{{ $menuItem }}">

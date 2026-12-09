@@ -18,7 +18,7 @@
         'default' => __('Something went wrong. Please try again.'),
         'close' => __('Close'),
     ], JSON_UNESCAPED_UNICODE) }}">
-    <a href="#main" class="sr-only rounded-md bg-primary px-4 py-2 font-semibold text-on-primary focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50">
+    <a href="#main" class="sr-only rounded-full bg-primary px-4 py-2 font-semibold text-on-primary focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50">
         {{ __('Skip to content') }}
     </a>
 
@@ -56,7 +56,7 @@
                                             @if ($currentTenant?->is($charity)) aria-current="page" @endif
                                             @class([
                                                 'block px-4 py-3 hover:bg-muted',
-                                                'font-semibold text-primary' => $currentTenant?->is($charity),
+                                                'font-semibold text-primary-ink' => $currentTenant?->is($charity),
                                             ])>{{ $charity->name }}</a>
                                     </li>
                                 @endforeach

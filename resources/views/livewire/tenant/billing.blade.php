@@ -3,7 +3,7 @@
         'success' => 'bg-success-bg text-success ring-success/20',
         'warning' => 'bg-warning-bg text-warning ring-warning/20',
         'danger' => 'bg-destructive/10 text-destructive ring-destructive/20',
-        'primary' => 'bg-primary/10 text-primary-hover ring-primary/20',
+        'primary' => 'bg-primary/10 text-primary-ink ring-primary-ink/20',
     ];
     $hasSubscription = $this->activeSubscription !== null;
     $perInterval = $selectedInterval === \App\Domain\Billing\Enums\BillingInterval::Yearly ? __('per year') : __('per month');
@@ -54,7 +54,7 @@
                     $full = $item['limit'] !== null && $item['used'] >= $item['limit'];
                     $percent = $item['limit'] ? (int) min(100, round($item['used'] * 100 / $item['limit'])) : 0;
                 @endphp
-                <div class="rounded-2xl border border-border/60 bg-card p-5 shadow-soft">
+                <div class="rounded-3xl border border-border/60 bg-card p-5 shadow-soft">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <dt class="text-sm text-muted-foreground">{{ $item['label'] }}</dt>
@@ -70,7 +70,7 @@
                                 @endif
                             </dd>
                         </div>
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-hover"><x-icon :name="$item['icon']" /></span>
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-ink"><x-icon :name="$item['icon']" /></span>
                     </div>
                     @if ($item['limit'] !== null)
                         <x-progress-bar class="mt-4 h-1.5" :value="$percent" :label="$item['label']" :fill="$full ? 'bg-destructive' : 'bg-primary'" />
@@ -94,7 +94,7 @@
                 <p class="text-sm text-muted-foreground">{{ __('Every plan includes your donation site, Arabic and English, and unlimited donors.') }}</p>
             </div>
 
-            <div class="inline-flex rounded-2xl border border-border/60 bg-card p-1 shadow-soft" role="radiogroup" aria-label="{{ __('Billing period') }}">
+            <div class="inline-flex rounded-3xl border border-border/60 bg-card p-1 shadow-soft" role="radiogroup" aria-label="{{ __('Billing period') }}">
                 @foreach (\App\Domain\Billing\Enums\BillingInterval::cases() as $option)
                     @php($checked = $selectedInterval === $option)
                     <button type="button" role="radio" aria-checked="{{ $checked ? 'true' : 'false' }}"
@@ -119,8 +119,8 @@
             @foreach ($plans as $plan)
                 @php($isCurrent = $currentPlan?->key === $plan->key && $hasSubscription)
                 <li wire:key="plan-{{ $plan->key }}" @class([
-                    'flex flex-col rounded-2xl bg-card p-6 shadow-soft',
-                    'ring-2 ring-primary' => $isCurrent,
+                    'flex flex-col rounded-3xl bg-card p-6 shadow-soft',
+                    'ring-2 ring-primary-ink' => $isCurrent,
                     'border border-border' => ! $isCurrent,
                 ])>
                     <div class="flex items-center justify-between gap-2">

@@ -7,7 +7,7 @@
     <x-card :padded="false">
         @if ($activities->isEmpty())
             <div class="flex flex-col items-center px-6 py-16 text-center">
-                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-hover"><x-icon name="clock" class="size-6" /></span>
+                <span class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary-ink"><x-icon name="clock" class="size-6" /></span>
                 <h2 class="mt-3 font-semibold text-foreground">{{ __('Nothing here yet') }}</h2>
                 <p class="mt-1 text-sm text-muted-foreground">{{ __('Changes to campaigns, the team and your site will appear here.') }}</p>
             </div>

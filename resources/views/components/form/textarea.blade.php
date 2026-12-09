@@ -13,6 +13,6 @@
         {{ $attributes->class([
             'block w-full rounded-xl border-0 bg-card px-3 py-2 text-base text-foreground shadow-sm ring-1 transition duration-75 placeholder:text-muted-foreground/70 focus:ring-2 focus-visible:outline-none',
             'ring-destructive focus:ring-destructive' => $error,
-            'ring-foreground/15 focus:ring-primary' => ! $error,
+            'ring-foreground/15 focus:ring-primary-ink' => ! $error,
         ]) }}></textarea>
 </x-form.field>

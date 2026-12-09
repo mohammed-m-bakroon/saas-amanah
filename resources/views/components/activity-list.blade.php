@@ -4,7 +4,7 @@
 <ul {{ $attributes->class('divide-y divide-border') }}>
     @foreach ($activities as $activity)
         <li class="flex gap-3 px-5 py-3">
-            <span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-hover">
+            <span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-ink">
                 <x-icon :name="$activity->action->icon()" class="size-4" />
             </span>
             <div class="min-w-0">
