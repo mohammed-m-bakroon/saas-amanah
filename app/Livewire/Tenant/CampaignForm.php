@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Tenant;
 
+use App\Domain\Billing\PlanLimits;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Reporting\ActivityLog;
 use App\Domain\Reporting\Enums\ActivityAction;
@@ -54,6 +55,12 @@ class CampaignForm extends Component
     #[Locked]
     public string $currency = '';
 
+    /** Peer-to-peer: supporters may start their own pages. Saved only while the plan includes it. */
+    public bool $fundraising_enabled = false;
+
+    /** Peer-to-peer: new supporter pages wait for approval. */
+    public bool $fundraisers_need_approval = true;
+
     public function mount(?Campaign $campaign = null): void
     {
         $this->authorize('manageCampaigns', $this->tenant);
@@ -75,6 +82,8 @@ class CampaignForm extends Component
         $this->currency = $campaign->currency;
         $this->goal = Money::toInput($campaign->goal_amount, $campaign->currency);
         $this->ends_at = $campaign->ends_at?->format('Y-m-d') ?? '';
+        $this->fundraising_enabled = $campaign->fundraising_enabled;
+        $this->fundraisers_need_approval = $campaign->fundraisers_need_approval;
         foreach (array_keys(Locale::supported()) as $locale) {
             $this->title[$locale] = (string) $campaign->getTranslation('title', $locale, false);
             $this->description[$locale] = (string) $campaign->getTranslation('description', $locale, false);
@@ -109,6 +118,14 @@ class CampaignForm extends Component
             'goal_amount' => Money::toMinor($this->goal, $this->currency),
             'ends_at' => $this->ends_at === '' ? null : $this->ends_at.' 23:59:59',
         ]);
+
+        // Without the plan feature the switches are not shown, so the stored choice stays as it was.
+        if (app(PlanLimits::class)->allowsFundraising($this->tenant)) {
+            $campaign->fill([
+                'fundraising_enabled' => $this->fundraising_enabled,
+                'fundraisers_need_approval' => $this->fundraisers_need_approval,
+            ]);
+        }
 
         if ($this->image !== null) {
             $oldImage = $campaign->image_path;
@@ -157,6 +174,8 @@ class CampaignForm extends Component
             'goal' => ['required', 'string', 'regex:'.Money::pattern($this->currency), $this->greaterThanZero()],
             'ends_at' => ['nullable', 'date_format:Y-m-d', 'after:today'],
             'image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'fundraising_enabled' => ['boolean'],
+            'fundraisers_need_approval' => ['boolean'],
         ];
     }
 
@@ -207,6 +226,7 @@ class CampaignForm extends Component
     {
         return view('livewire.tenant.campaign-form', [
             'locales' => Locale::supported(),
+            'fundraisingInPlan' => app(PlanLimits::class)->allowsFundraising($this->tenant),
         ])->title($this->campaignId === null ? __('New campaign') : __('Edit campaign'));
     }
 

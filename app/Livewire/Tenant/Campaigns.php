@@ -7,12 +7,14 @@ use App\Domain\Billing\PlanLimits;
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Exceptions\InvalidCampaignTransition;
 use App\Domain\Campaigns\Models\Campaign;
+use App\Domain\Fundraising\Enums\FundraiserStatus;
 use App\Domain\Reporting\ActivityLog;
 use App\Domain\Reporting\Enums\ActivityAction;
 use App\Domain\Tenancy\Attributes\AllowedWhenReadOnly;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
@@ -63,7 +65,9 @@ class Campaigns extends Component
         $order = array_flip(array_column(CampaignStatus::cases(), 'value'));
         $needle = trim($this->search);
 
-        return Campaign::query()->latest()->get()
+        return Campaign::query()
+            ->withCount(['fundraisers as pending_fundraisers_count' => fn (Builder $query) => $query->where('status', FundraiserStatus::Pending)])
+            ->latest()->get()
             ->when($needle !== '', fn (Collection $campaigns): Collection => $campaigns->filter(
                 fn (Campaign $campaign): bool => collect($campaign->getTranslations('title'))
                     ->contains(fn (mixed $title): bool => is_string($title) && mb_stripos($title, $needle) !== false)

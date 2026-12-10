@@ -119,6 +119,12 @@
                                             @if ($campaign->isPublic())
                                                 <a href="{{ route('tenant.campaigns.updates', $campaign) }}" class="{{ $iconAction }} text-foreground hover:bg-muted"
                                                     aria-label="{{ __('Post updates') }}" title="{{ __('Post updates') }}"><x-icon name="newspaper" class="size-4" /></a>
+                                                <a href="{{ route('tenant.campaigns.fundraisers', $campaign) }}" class="{{ $iconAction }} relative text-foreground hover:bg-muted"
+                                                    aria-label="{{ __('Fundraisers') }}" title="{{ __('Fundraisers') }}"><x-icon name="users" class="size-4" />
+                                                    @if ($campaign->pending_fundraisers_count > 0)
+                                                        <span class="absolute end-1 top-1 min-w-4 rounded-full bg-warning-bg px-1 text-center text-[10px] font-bold leading-4 text-warning ring-1 ring-warning/40">{{ $campaign->pending_fundraisers_count }}<span class="sr-only"> {{ __('waiting for approval') }}</span></span>
+                                                    @endif
+                                                </a>
                                             @endif
                                             @switch($campaign->status)
                                                 @case(CampaignStatus::Draft)

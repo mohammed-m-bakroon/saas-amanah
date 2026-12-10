@@ -15,6 +15,7 @@ use App\Http\Middleware\EnsureTenantMember;
 use App\Http\Middleware\EnsureTenantOnboarded;
 use App\Livewire\Tenant\Billing;
 use App\Livewire\Tenant\CampaignForm;
+use App\Livewire\Tenant\CampaignFundraisers;
 use App\Livewire\Tenant\Campaigns;
 use App\Livewire\Tenant\CampaignUpdates;
 use App\Livewire\Tenant\Donors;
@@ -79,6 +80,7 @@ Route::middleware(['auth', 'verified', EnsureTenantMember::class])->group(functi
         Route::get('/campaigns/create', CampaignForm::class)->name('tenant.campaigns.create');
         Route::get('/campaigns/{campaign}/edit', CampaignForm::class)->name('tenant.campaigns.edit');
         Route::get('/campaigns/{campaign}/updates', CampaignUpdates::class)->name('tenant.campaigns.updates');
+        Route::get('/campaigns/{campaign}/fundraisers', CampaignFundraisers::class)->name('tenant.campaigns.fundraisers');
 
         // FR-20/21: donors and the donations export. Every member, checked in the component / controller.
         Route::get('/donors', Donors::class)->name('tenant.donors');

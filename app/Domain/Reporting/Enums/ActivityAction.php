@@ -21,6 +21,10 @@ enum ActivityAction: string
     case SiteUpdated = 'site.updated';
     case BrandingUpdated = 'branding.updated';
     case DonationsExported = 'donations.exported';
+    case FundraiserApproved = 'fundraiser.approved';
+    case FundraiserHidden = 'fundraiser.hidden';
+    case FundraiserShown = 'fundraiser.shown';
+    case FundraiserClosed = 'fundraiser.closed';
 
     /**
      * "Edited" actions repeat while someone works on a form; one entry per person and subject is
@@ -35,7 +39,7 @@ enum ActivityAction: string
     }
 
     /**
-     * @param  array<string, string>  $replace  `user` plus the entry's own details (`title`, `email`, `role`, `from`, `to`)
+     * @param  array<string, string>  $replace  `user` plus the entry's own details (`title`, `name`, `email`, `role`, `from`, `to`)
      */
     public function sentence(array $replace): string
     {
@@ -54,6 +58,10 @@ enum ActivityAction: string
             self::SiteUpdated => __(':user updated the public site.', $replace),
             self::BrandingUpdated => __(':user updated the branding and settings.', $replace),
             self::DonationsExported => __(':user exported the donations from :from to :to.', $replace),
+            self::FundraiserApproved => __(':user approved the fundraising page “:title” by :name.', $replace),
+            self::FundraiserHidden => __(':user hid the fundraising page “:title” by :name.', $replace),
+            self::FundraiserShown => __(':user showed the fundraising page “:title” by :name again.', $replace),
+            self::FundraiserClosed => __(':user closed the fundraising page “:title” by :name.', $replace),
         };
     }
 
@@ -67,6 +75,9 @@ enum ActivityAction: string
             self::SiteUpdated => 'globe',
             self::BrandingUpdated => 'swatch',
             self::DonationsExported => 'arrow-down-tray',
+            self::FundraiserApproved, self::FundraiserShown => 'check-circle',
+            self::FundraiserHidden => 'eye-slash',
+            self::FundraiserClosed => 'flag',
         };
     }
 }
