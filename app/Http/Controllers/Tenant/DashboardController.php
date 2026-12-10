@@ -8,6 +8,8 @@ use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donors\Models\Donor;
+use App\Domain\Fundraising\Enums\FundraiserStatus;
+use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Reporting\DonationStats;
 use App\Domain\Reporting\Models\Activity;
 use App\Domain\Tenancy\Models\Tenant;
@@ -129,6 +131,22 @@ class DashboardController extends Controller
                     'body' => __('It ends on :date. Share it once more before then.', ['date' => $campaign->ends_at?->translatedFormat('j F Y')]),
                     'url' => route('tenant.campaigns.edit', $campaign),
                     'action' => __('Edit campaign'),
+                ];
+            }
+
+            $pending = Fundraiser::query()->where('status', FundraiserStatus::Pending)
+                ->selectRaw('campaign_id, count(*) as aggregate')->groupBy('campaign_id')->pluck('aggregate', 'campaign_id');
+            if ($pending->isNotEmpty()) {
+                $count = (int) $pending->sum();
+                $alerts[] = [
+                    'tone' => 'warning',
+                    'title' => trans_choice(':count fundraising page is waiting for your approval|:count fundraising pages are waiting for your approval', $count),
+                    'body' => __('Supporters made their own pages for your campaigns. Nobody else sees them until you approve them.'),
+                    // One campaign → straight to its waiting pages; several → the campaigns list (badges show where).
+                    'url' => $pending->count() === 1
+                        ? route('tenant.campaigns.fundraisers', ['campaign' => $pending->keys()->first(), 'filter' => FundraiserStatus::Pending->value])
+                        : route('tenant.campaigns'),
+                    'action' => __('Review pages'),
                 ];
             }
 

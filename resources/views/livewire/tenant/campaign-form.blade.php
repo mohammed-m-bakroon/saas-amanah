@@ -25,6 +25,25 @@
             </div>
         </x-form.section>
 
+        <x-form.section :heading="__('Supporter fundraising')" :description="__('Let supporters make their own page for this campaign and share it with friends. Every gift goes to your charity.')">
+            @if ($fundraisingInPlan)
+                <div>
+                    <x-form.toggle id="fundraising_enabled" :label="__('Let supporters start their own pages')" wire:model.live="fundraising_enabled" />
+                    <p class="text-sm text-muted-foreground">{{ __('Turning it off stops new pages. Pages already made keep working.') }}</p>
+                </div>
+                <div @class(['opacity-60' => ! $fundraising_enabled])>
+                    <x-form.toggle id="fundraisers_need_approval" :label="__('Check new pages before they go public')" wire:model="fundraisers_need_approval" />
+                    <p class="text-sm text-muted-foreground">{{ __('Recommended. A new page stays private until you approve it on the campaign’s Fundraisers page.') }}</p>
+                </div>
+            @else
+                <p class="flex items-start gap-2 rounded-2xl bg-muted p-3 text-sm text-muted-foreground">
+                    <x-icon name="lock" class="mt-0.5 size-5 shrink-0" />
+                    <span>{{ __('Available on the Pro and Enterprise plans.') }}
+                        @can('manageBilling', $this->tenant)<a href="{{ route('tenant.billing') }}" class="font-semibold text-primary-ink underline">{{ __('See plans') }}</a>@endcan</span>
+                </p>
+            @endif
+        </x-form.section>
+
         <x-form.section :heading="__('Image')" :description="__('Optional. PNG, JPG or WebP, up to 4 MB. A wide photo (16:9) looks best.')">
             <x-form.file id="image" :label="__('Campaign image')" wire:model="image"
                 :preview="$preview" :preview-alt="__('Campaign image preview')">

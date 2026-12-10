@@ -4,11 +4,13 @@ namespace App\Domain\Campaigns\Models;
 
 use App\Domain\Campaigns\Enums\CampaignStatus;
 use App\Domain\Campaigns\Exceptions\InvalidCampaignTransition;
+use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
 use Database\Factories\CampaignFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
@@ -36,6 +38,7 @@ use Spatie\Translatable\HasTranslations;
  * @property Carbon|null $ends_at
  * @property bool $fundraising_enabled supporters may start their own pages (peer-to-peer)
  * @property bool $fundraisers_need_approval a new supporter page waits for the charity's approval
+ * @property-read int|null $pending_fundraisers_count with Campaigns' withCount() only
  * @property Carbon $created_at
  */
 class Campaign extends Model
@@ -90,6 +93,16 @@ class Campaign extends Model
     protected static function newFactory(): CampaignFactory
     {
         return CampaignFactory::new();
+    }
+
+    /**
+     * Supporters' own pages under this campaign (peer-to-peer).
+     *
+     * @return HasMany<Fundraiser, $this>
+     */
+    public function fundraisers(): HasMany
+    {
+        return $this->hasMany(Fundraiser::class);
     }
 
     /**

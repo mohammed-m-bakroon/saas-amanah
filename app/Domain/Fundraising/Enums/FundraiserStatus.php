@@ -28,6 +28,33 @@ enum FundraiserStatus: string
     }
 
     /**
+     * What the charity may do next. Approve (pending → live), hide (pending/live → hidden), show again
+     * (hidden → live), close (live/hidden → closed). Closed is final.
+     */
+    public function canTransitionTo(self $next): bool
+    {
+        return in_array($next, match ($this) {
+            self::Pending => [self::Live, self::Hidden],
+            self::Live => [self::Hidden, self::Closed],
+            self::Hidden => [self::Live, self::Closed],
+            self::Closed => [],
+        }, true);
+    }
+
+    /**
+     * Badge color in the dashboard (<x-badge color>).
+     */
+    public function color(): string
+    {
+        return match ($this) {
+            self::Pending => 'warning',
+            self::Live => 'success',
+            self::Hidden => 'danger',
+            self::Closed => 'gray',
+        };
+    }
+
+    /**
      * Anyone may open the page (not only its owner).
      */
     public function isPublic(): bool

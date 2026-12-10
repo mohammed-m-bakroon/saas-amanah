@@ -83,6 +83,7 @@ class Activity extends Model
         return $this->action->sentence([
             'user' => $this->user !== null ? $this->user->name : __('A former member'),
             'title' => (string) $title,
+            'name' => (string) ($properties['name'] ?? ''),
             'email' => (string) ($properties['email'] ?? ''),
             'role' => $role !== null ? $role->label() : '',
             'from' => (string) ($properties['from'] ?? ''),

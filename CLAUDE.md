@@ -69,7 +69,16 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   (pending/hidden = owner only), `POST /fundraisers/{slug}` → `DonationController::storeForFundraiser`. The gift form is
   `tenant/partials/donation-form`. Checkout metadata `fundraiser_id` (session + subscription) → `StripeGateway::fundraiserFrom()`
   (same campaign only) → `RecordDonation(fundraiser:)` sets `donations.fundraiser_id` + increments the page in the same transaction.
-- PR 2: dashboard (campaign toggles, approve/hide/close, Fundraisers list, activity log). PR 3: leaderboard, "My fundraisers",
+- PR 2 `week-9/fundraisers-dashboard` (built): CampaignForm section "Supporter fundraising" (two `<x-form.toggle>`; saved only
+  when `PlanLimits::allowsFundraising()`, else a "Pro and Enterprise" note and the stored values stay). Livewire
+  `Tenant\CampaignFundraisers` at `/campaigns/{campaign}/fundraisers` (manageCampaigns = Owner/Admin): status filter + paging are
+  plain GET links (`#[Url] filter/page`, simplePaginate) so they work read-only; `changeStatus(id, to)` →
+  `Actions\ChangeFundraiserStatus` (`FundraiserStatus::canTransitionTo()`: pending→live/hidden, live→hidden/closed,
+  hidden→live/closed, closed final; `InvalidFundraiserTransition`) + activity `FundraiserApproved/Hidden/Shown/Closed`
+  (properties `title`, `name` = supporter; `:name` placeholder added to `Activity::sentence()`). `Campaign::fundraisers()`;
+  campaigns table "Fundraisers" icon with a pending-count badge; overview alert "N pages waiting for approval".
+  Tests: `tests/Feature/Fundraising/FundraisersDashboardTest.php`.
+- PR 3: leaderboard, "My fundraisers",
   "someone gave on your page" email, sitemap.
 
 ## Week 8 — hardening (`week-8/hardening`, results in `docs/hardening.md`)
