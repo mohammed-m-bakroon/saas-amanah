@@ -931,5 +931,22 @@
     "Available on the Pro and Enterprise plans.": "متاح في باقتي Pro وEnterprise.",
     ":count fundraising page is waiting for your approval|:count fundraising pages are waiting for your approval": "{1} صفحة جمع تبرعات واحدة بانتظار موافقتكم|{2} صفحتا جمع تبرعات بانتظار موافقتكم|[3,10] :count صفحات جمع تبرعات بانتظار موافقتكم|[11,*] :count صفحة جمع تبرعات بانتظار موافقتكم",
     "Supporters made their own pages for your campaigns. Nobody else sees them until you approve them.": "أنشأ داعمون صفحاتهم لحملاتكم. لن يراها أحد غيرهم حتى توافقوا عليها.",
-    "Review pages": "مراجعة الصفحات"
+    "Review pages": "مراجعة الصفحات",
+    "Name shown on your page": "الاسم الظاهر على صفحتك",
+    "Optional. Leave it empty to show “:name”. For example: “The Mostafa family”.": "اختياري. اتركه فارغًا ليظهر “:name”. مثال: “عائلة مصطفى”.",
+    "Shown as “:name”": "يظهر باسم “:name”",
+    "Top fundraisers": "أبرز جامعي التبرعات",
+    "Someone gave :amount on your fundraising page": "تبرع أحدهم بمبلغ :amount عبر صفحتك",
+    ":donor gave :amount on your page “:title”.": "تبرع :donor بمبلغ :amount عبر صفحتك “:title”.",
+    "Your page has now raised :raised of your :goal goal, from :count gift.|Your page has now raised :raised of your :goal goal, from :count gifts.": "{1} جمعت صفحتك حتى الآن :raised من هدفك :goal، من تبرع واحد.|{2} جمعت صفحتك حتى الآن :raised من هدفك :goal، من تبرعين.|[3,10] جمعت صفحتك حتى الآن :raised من هدفك :goal، من :count تبرعات.|[11,*] جمعت صفحتك حتى الآن :raised من هدفك :goal، من :count تبرعًا.",
+    "Open your page": "افتح صفحتك",
+    "Share it once more: every gift on your page goes to “:campaign”.": "شاركها مرة أخرى: كل تبرع عبر صفحتك يذهب إلى “:campaign”.",
+    "My fundraisers": "صفحاتي لجمع التبرعات",
+    "Your fundraising pages. Every gift on them goes straight to the charity.": "صفحاتك لجمع التبرعات. كل تبرع عبرها يذهب مباشرة إلى الجمعية.",
+    "You have no fundraising pages yet": "ليست لديك صفحات لجمع التبرعات بعد",
+    "Open a charity’s campaign and choose “Start a fundraising page”.": "افتح حملة لإحدى الجمعيات واختر “أنشئ صفحة لجمع التبرعات”.",
+    "Waiting for :charity to approve it. Only you can see it for now.": "بانتظار موافقة :charity. لا يراها غيرك حاليًا.",
+    "Open and share": "افتح وشارك",
+    "Open page": "افتح الصفحة",
+    "All my fundraising pages": "كل صفحاتي لجمع التبرعات"
 }

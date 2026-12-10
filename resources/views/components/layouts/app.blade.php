@@ -64,6 +64,11 @@
                         </details>
                     @endif
 
+                    @if (auth()->user()->hasVerifiedEmail() && \App\Domain\Fundraising\Models\Fundraiser::existsForUser(auth()->user()))
+                        <a href="{{ route('my-fundraisers') }}" @if (request()->routeIs('my-fundraisers')) aria-current="page" @endif
+                            class="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground">{{ __('My fundraisers') }}</a>
+                    @endif
+
                     <span class="text-muted-foreground">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

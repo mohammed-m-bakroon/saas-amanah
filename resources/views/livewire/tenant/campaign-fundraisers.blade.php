@@ -100,6 +100,9 @@
                                         {{ $fundraiser->title }}<span class="sr-only"> ({{ __('opens in a new tab') }})</span>
                                     </a>
                                     <p class="text-muted-foreground">{{ $fundraiser->user->name }} · <span dir="ltr">{{ $fundraiser->user->email }}</span></p>
+                                    @if ($fundraiser->display_name !== null)
+                                        <p class="text-xs text-muted-foreground">{{ __('Shown as “:name”', ['name' => $fundraiser->display_name]) }}</p>
+                                    @endif
                                 </td>
                                 <td class="{{ $td }}"><x-badge :color="$fundraiser->status->color()">{{ $fundraiser->status->label() }}</x-badge></td>
                                 <td class="{{ $td }}">

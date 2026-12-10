@@ -39,7 +39,7 @@ final class ChangeFundraiserStatus
 
         $this->activity->record($action, $fundraiser, [
             'title' => $fundraiser->title,
-            'name' => $fundraiser->user->name,
+            'name' => $fundraiser->publicName(),
         ]);
     }
 }

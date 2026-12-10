@@ -28,6 +28,10 @@
                 <form method="POST" action="{{ route('tenant.fundraisers.store', $campaign) }}" class="space-y-6" novalidate>
                     @csrf
 
+                    <x-field name="display_name" :label="__('Name shown on your page')" :value="old('display_name')" maxlength="60"
+                        :placeholder="auth()->user()->name"
+                        :hint="__('Optional. Leave it empty to show “:name”. For example: “The Mostafa family”.', ['name' => auth()->user()->name])" />
+
                     <x-field name="title" :label="__('Page title')" :value="old('title')" required maxlength="120"
                         :hint="__('For example: “My birthday fundraiser for winter clothes”.')" />
 

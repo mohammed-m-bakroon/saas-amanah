@@ -62,12 +62,13 @@ class FundraiserController
         $this->ensurePublished($campaign);
         $request->merge(['goal' => Money::normalize((string) $request->input('goal', ''))]);
 
-        /** @var array{title: string, story: string, goal: string} $data */
+        /** @var array{display_name?: string|null, title: string, story: string, goal: string} $data */
         $data = $request->validate([
+            'display_name' => ['nullable', 'string', 'max:60'],
             'title' => ['required', 'string', 'max:120'],
             'story' => ['required', 'string', 'max:2000'],
             'goal' => ['required', 'integer', 'min:'.self::MIN_GOAL, 'max:'.self::MAX_GOAL],
-        ], [], FieldNames::for(['title' => 'Page title', 'story' => 'Your story', 'goal' => 'Your goal']));
+        ], [], FieldNames::for(['display_name' => 'Name shown on your page', 'title' => 'Page title', 'story' => 'Your story', 'goal' => 'Your goal']));
 
         try {
             $fundraiser = $start->handle(
@@ -77,6 +78,7 @@ class FundraiserController
                 trim($data['title']),
                 trim($data['story']),
                 Money::toMinor($data['goal'], $campaign->currency),
+                $data['display_name'] ?? null,
             );
         } catch (FundraisingUnavailable|PlanLimitReached $e) {
             return back()->withInput()->withErrors(['fundraiser' => $e->getMessage()]);

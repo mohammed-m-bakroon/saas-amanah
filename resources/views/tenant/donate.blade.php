@@ -116,6 +116,28 @@
                 </section>
             @endif
 
+            @if ($topFundraisers->isNotEmpty())
+                {{-- Peer-to-peer leaderboard: the supporters' pages that raised the most (public pages only). --}}
+                <section aria-labelledby="top-fundraisers-heading" class="rounded-3xl border border-border/60 bg-card p-6 shadow-soft sm:p-8">
+                    <h2 id="top-fundraisers-heading" class="text-xl font-bold text-foreground">{{ __('Top fundraisers') }}</h2>
+                    <ol class="mt-4 divide-y divide-border/70">
+                        @foreach ($topFundraisers as $fundraiser)
+                            <li class="flex items-center gap-4 py-3">
+                                <span @class(['flex size-11 shrink-0 items-center justify-center rounded-full font-black', 'bg-gold text-on-gold' => $loop->first, $tint.' text-foreground' => ! $loop->first]) aria-hidden="true">{{ $loop->iteration }}</span>
+                                <div class="min-w-0 flex-1">
+                                    <a href="{{ route('tenant.fundraisers.show', $fundraiser) }}" class="block truncate font-semibold text-foreground hover:underline">{{ $fundraiser->publicName() }}</a>
+                                    <p class="truncate text-sm text-muted-foreground">{{ $fundraiser->title }}</p>
+                                </div>
+                                <div class="shrink-0 text-end">
+                                    <p class="font-bold text-foreground">{{ Money::format($fundraiser->raised_amount, $fundraiser->currency) }}</p>
+                                    <p class="text-sm text-muted-foreground">{{ trans_choice(':count gift|:count gifts', $fundraiser->donations_count) }}</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            @endif
+
             <section aria-labelledby="donors-heading" class="rounded-3xl border border-border/60 bg-card p-6 shadow-soft sm:p-8">
                 <h2 id="donors-heading" class="text-xl font-bold text-foreground">{{ __('Recent donors') }}</h2>
                 @if ($recentDonations->isEmpty())

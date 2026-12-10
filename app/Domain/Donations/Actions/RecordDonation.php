@@ -11,6 +11,7 @@ use App\Domain\Donations\Models\Donation;
 use App\Domain\Donations\Models\RecurringDonation;
 use App\Domain\Donors\Actions\AttachDonor;
 use App\Domain\Fundraising\Models\Fundraiser;
+use App\Domain\Fundraising\Notifications\FundraiserGiftReceived;
 use App\Domain\Reporting\Jobs\UpdateDailySummary;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -97,6 +98,12 @@ final class RecordDonation
             new GenerateReceiptPdf($donation->id),
             new SendReceiptEmail($donation->id),
         ])->dispatch();
+
+        // Peer-to-peer: tell the supporter someone gave on their page (not when they gave themselves).
+        if ($fundraiser !== null && $donation->fundraiser_id !== null
+            && mb_strtolower((string) $donor->email) !== mb_strtolower($fundraiser->user->email)) {
+            $fundraiser->user->notify(new FundraiserGiftReceived($fundraiser->id, $donation->id));
+        }
 
         // FR-22: the dashboard's summary of that day.
         UpdateDailySummary::dispatch($donation->paid_at->copy()->utc()->toDateString());

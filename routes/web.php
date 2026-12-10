@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\MyFundraisersController;
 use App\Http\Controllers\Platform\AdminActivityController;
 use App\Http\Controllers\Platform\CharityExportController;
 use App\Http\Controllers\Platform\DonationsController;
@@ -45,6 +46,9 @@ Route::middleware('auth')->group(function () {
 
     // FR-05: pick a charity when the user belongs to several.
     Route::view('/charities', 'charities')->middleware('verified')->name('charities');
+
+    // Peer-to-peer: a supporter's own pages across every charity.
+    Route::get('/my-fundraisers', MyFundraisersController::class)->middleware('verified')->name('my-fundraisers');
 });
 
 // FR-24: Super Admin panel. Everyone else gets a 404 (EnsureSuperAdmin).
