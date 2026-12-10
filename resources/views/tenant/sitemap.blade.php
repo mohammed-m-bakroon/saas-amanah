@@ -18,4 +18,11 @@
             <changefreq>{{ $campaign->isOpenForDonations() ? 'daily' : 'monthly' }}</changefreq>
         </url>
     @endforeach
+    @foreach ($fundraisers as $fundraiser)
+        <url>
+            <loc>{{ route('tenant.fundraisers.show', $fundraiser) }}</loc>
+            <lastmod>{{ $fundraiser->updated_at?->toAtomString() }}</lastmod>
+            <changefreq>{{ $fundraiser->status === \App\Domain\Fundraising\Enums\FundraiserStatus::Live ? 'daily' : 'monthly' }}</changefreq>
+        </url>
+    @endforeach
 </urlset>

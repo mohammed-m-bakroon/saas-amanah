@@ -5,6 +5,7 @@ namespace App\Domain\Fundraising\Models;
 use App\Domain\Campaigns\Models\Campaign;
 use App\Domain\Fundraising\Enums\FundraiserStatus;
 use App\Domain\Tenancy\Concerns\BelongsToTenant;
+use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
 use Database\Factories\FundraiserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +28,7 @@ use Illuminate\Support\Str;
  * @property int $tenant_id
  * @property int $campaign_id
  * @property int $user_id
+ * @property string|null $display_name the name shown on the page; null = the account name (publicName())
  * @property string $slug
  * @property string $title
  * @property string $story
@@ -38,6 +40,7 @@ use Illuminate\Support\Str;
  * @property Carbon $created_at
  * @property-read Campaign $campaign
  * @property-read User $user
+ * @property-read Tenant $tenant
  */
 class Fundraiser extends Model
 {
@@ -53,6 +56,7 @@ class Fundraiser extends Model
         'tenant_id',
         'campaign_id',
         'user_id',
+        'display_name',
         'slug',
         'title',
         'story',
@@ -111,6 +115,31 @@ class Fundraiser extends Model
         } while (self::query()->where('slug', $slug)->exists());
 
         return $slug;
+    }
+
+    /**
+     * The name visitors see: the one the supporter chose for the page, else their account name. The charity
+     * also sees the account name and email in its dashboard.
+     */
+    public function publicName(): string
+    {
+        return $this->display_name ?? $this->user->name;
+    }
+
+    /**
+     * The page's address on its charity's site; works without a bound tenant (e.g. "My fundraisers").
+     */
+    public function url(Tenant $tenant): string
+    {
+        return $tenant->url('fundraisers/'.$this->slug);
+    }
+
+    /**
+     * Whether the user started a page at any charity (cross-tenant; for "My fundraisers").
+     */
+    public static function existsForUser(User $user): bool
+    {
+        return self::withoutTenancy()->where('user_id', $user->id)->exists();
     }
 
     public function isOwnedBy(?User $user): bool

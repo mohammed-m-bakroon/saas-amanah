@@ -78,7 +78,15 @@ Full plan with week-by-week checklists: `PLAN.md` (derived from the SRS doc). Wo
   (properties `title`, `name` = supporter; `:name` placeholder added to `Activity::sentence()`). `Campaign::fundraisers()`;
   campaigns table "Fundraisers" icon with a pending-count badge; overview alert "N pages waiting for approval".
   Tests: `tests/Feature/Fundraising/FundraisersDashboardTest.php`.
-- PR 3: leaderboard, "My fundraisers",
+- PR 3 `week-9/fundraisers-growth` (built): `fundraisers.display_name` (≤60, null = account name) → `Fundraiser::publicName()`
+  everywhere visitors see the supporter (page, leaderboard, activity log); the dashboard shows the account + "Shown as".
+  "Top fundraisers" on the campaign page (`DonationController::TOP_FUNDRAISERS` = 5; live + closed pages with money, by
+  raised). `Notifications\FundraiserGiftReceived` (queued, ids only, donor by `Donation::publicName()`) sent by
+  `RecordDonation` for every new linked gift unless the donor email = the supporter's. Central `/my-fundraisers`
+  (`MyFundraisersController`, auth+verified, cross-tenant via `withoutTenancy()`, suspended charities left out);
+  `User::homeUrl()` sends member-less users with pages there (`Fundraiser::existsForUser()`), header link in
+  `<x-layouts.app>`. Sitemap lists live + closed pages. Tests: `tests/Feature/Fundraising/FundraisersGrowthTest.php`.
+- Earlier PR 3 plan: leaderboard, "My fundraisers",
   "someone gave on your page" email, sitemap.
 
 ## Week 8 — hardening (`week-8/hardening`, results in `docs/hardening.md`)

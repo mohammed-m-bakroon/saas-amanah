@@ -63,8 +63,13 @@ final class StartFundraiser
      * @throws FundraisingUnavailable
      * @throws PlanLimitReached
      */
-    public function handle(Tenant $tenant, Campaign $campaign, User $user, string $title, string $story, int $goalAmount): Fundraiser
+    /**
+     * @param  string|null  $displayName  the name shown on the page; null or empty = the account name
+     */
+    public function handle(Tenant $tenant, Campaign $campaign, User $user, string $title, string $story, int $goalAmount, ?string $displayName = null): Fundraiser
     {
+        $displayName = $displayName !== null && trim($displayName) !== '' ? trim($displayName) : null;
+
         if ($existing = self::existingPage($campaign, $user)) {
             return $existing;
         }
@@ -74,7 +79,8 @@ final class StartFundraiser
         $fundraiser = new Fundraiser([
             'campaign_id' => $campaign->id,
             'user_id' => $user->id,
-            'slug' => Fundraiser::newSlug($user->name),
+            'display_name' => $displayName,
+            'slug' => Fundraiser::newSlug($displayName ?? $user->name),
             'title' => $title,
             'story' => $story,
             'goal_amount' => $goalAmount,

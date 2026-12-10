@@ -9,6 +9,7 @@ use App\Domain\Donations\Contracts\PaymentGateway;
 use App\Domain\Donations\Exceptions\PaymentGatewayError;
 use App\Domain\Donations\Models\Donation;
 use App\Domain\Fundraising\Actions\StartFundraiser;
+use App\Domain\Fundraising\Enums\FundraiserStatus;
 use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Domain\Tenancy\TenantManager;
@@ -33,6 +34,9 @@ class DonationController
     /** Latest campaign updates on the campaign page. */
     private const UPDATES_SHOWN = 20;
 
+    /** Supporter pages in the campaign page's "Top fundraisers" list. */
+    public const TOP_FUNDRAISERS = 5;
+
     public function __construct(private readonly TenantManager $tenants) {}
 
     /**
@@ -54,6 +58,14 @@ class DonationController
                 ->where('campaign_id', $campaign->id)
                 ->latest()->latest('id')
                 ->limit(self::UPDATES_SHOWN)
+                ->get(),
+            'topFundraisers' => Fundraiser::query()
+                ->where('campaign_id', $campaign->id)
+                ->whereIn('status', [FundraiserStatus::Live, FundraiserStatus::Closed])
+                ->where('raised_amount', '>', 0)
+                ->orderByDesc('raised_amount')->orderBy('id')
+                ->limit(self::TOP_FUNDRAISERS)
+                ->with('user:id,name')
                 ->get(),
             'recentDonations' => Donation::query()
                 ->where('campaign_id', $campaign->id)

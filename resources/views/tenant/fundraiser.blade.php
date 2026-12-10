@@ -5,7 +5,7 @@
 
     $locale = app()->getLocale();
     $pageUrl = route('tenant.fundraisers.show', $fundraiser);
-    $owner = $fundraiser->user->name;
+    $owner = $fundraiser->publicName();
 @endphp
 {{--
     Peer-to-peer: a supporter's own page under a campaign. Their words and goal, their progress, the
@@ -33,6 +33,12 @@
             {{ $fundraiser->status === FundraiserStatus::Pending
                 ? __('Only you can see this page until :charity approves it.', ['charity' => $tenant->name])
                 : __(':charity has hidden this page. Only you can see it.', ['charity' => $tenant->name]) }}
+        </p>
+    @endif
+
+    @if ($isOwner)
+        <p class="mb-6 text-sm">
+            <a href="{{ route('my-fundraisers') }}" class="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4">{{ __('All my fundraising pages') }}</a>
         </p>
     @endif
 

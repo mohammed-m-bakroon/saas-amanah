@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Fundraising\Models\Fundraiser;
 use App\Domain\Tenancy\Models\Tenant;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -112,7 +113,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         $tenants = $this->tenants()->orderBy('tenants.id')->limit(2)->get();
 
         return match ($tenants->count()) {
-            0 => route('home'),
+            // A supporter (no charity of their own): their fundraising pages, if they made any.
+            0 => Fundraiser::existsForUser($this) ? route('my-fundraisers') : route('home'),
             1 => $tenants->first()->url('dashboard'),
             default => route('charities'), // FR-05: let them choose
         };
